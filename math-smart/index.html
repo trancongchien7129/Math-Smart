@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Math Smart - Hệ sinh thái học Toán 12 thông minh</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Thanh điều hướng -->
+  <header class="site-header">
+    <div class="container">
+      <a href="index.html" class="logo">Math Smart</a>
+      <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">
+        <span class="hamburger"></span>
+      </button>
+      <nav class="nav" id="nav-menu">
+        <a href="index.html">Trang chủ</a>
+        <a href="pages/hoc-toan.html">Học Toán 12</a>
+        <a href="pages/hanh-trinh.html">Luyện tập</a>
+        <a href="pages/ban-do-nang-luc.html">Bản đồ năng lực</a>
+        <a href="pages/phong-thi-nghiem.html">Phòng thí nghiệm</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Phần chào mừng và nhập tên -->
+    <section class="hero">
+      <div class="container">
+        <h1 class="hero-title">Math Smart</h1>
+        <p class="hero-desc">Hệ sinh thái học Toán 12 thông minh: học theo năng lực, tự phát hiện lỗi sai, hành trình 5 cấp độ, phòng thí nghiệm tương tác.</p>
+        
+        <div class="greeting" id="greeting-block">
+          <!-- Sẽ được điền bởi JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Lưới 5 thẻ phân hệ -->
+    <section class="subsystems">
+      <div class="container">
+        <h2 class="section-title">Các phân hệ</h2>
+        <div class="card-grid">
+          <!-- 01: Học Toán 12 - Có demo -->
+          <article class="card card-active">
+            <span class="card-icon">📚</span>
+            <h3 class="card-title">Học Toán 12</h3>
+            <p class="card-desc">Bài học, công thức, ví dụ của chương Toán 12.</p>
+            <a href="pages/hoc-toan.html" class="btn btn-primary">Vào học</a>
+          </article>
+
+          <!-- 02: Luyện tập thông minh - Có demo (cốt lõi) -->
+          <article class="card card-active">
+            <span class="card-icon">🎯</span>
+            <h3 class="card-title">Luyện tập thông minh</h3>
+            <p class="card-desc">Hành trình 5 cấp độ, sổ tay lỗi sai, nhật ký tiến bộ.</p>
+            <a href="pages/hanh-trinh.html" class="btn btn-primary">Bắt đầu</a>
+          </article>
+
+          <!-- 03: Bản đồ năng lực - Có demo -->
+          <article class="card card-active">
+            <span class="card-icon">📊</span>
+            <h3 class="card-title">Bản đồ năng lực</h3>
+            <p class="card-desc">Điểm mạnh, điểm yếu theo chuyên đề, gợi ý ôn tập.</p>
+            <a href="pages/ban-do-nang-luc.html" class="btn btn-primary">Xem bản đồ</a>
+          </article>
+
+          <!-- 04: Phòng thí nghiệm Toán - Có demo -->
+          <article class="card card-active">
+            <span class="card-icon">🔬</span>
+            <h3 class="card-title">Phòng thí nghiệm Toán</h3>
+            <p class="card-desc">Mô phỏng tương tác: đồ thị, đạo hàm, khoảng đồng biến.</p>
+            <a href="pages/phong-thi-nghiem.html" class="btn btn-primary">Thử ngay</a>
+          </article>
+
+          <!-- 05: Math Community - Sắp ra mắt -->
+          <article class="card card-disabled">
+            <span class="card-icon">👥</span>
+            <h3 class="card-title">Math Community</h3>
+            <p class="card-desc">Diễn đàn hỏi đáp, chia sẻ, thi đấu, bảng xếp hạng.</p>
+            <span class="badge-coming">Sắp ra mắt</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Khối tiến độ nhanh -->
+    <section class="quick-progress">
+      <div class="container">
+        <h2 class="section-title">Tiến độ của bạn</h2>
+        <div class="progress-grid" id="progress-block">
+          <!-- Sẽ được điền bởi JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Chân trang -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>Math Smart – bản demo dự án học tập</p>
+      <button class="btn btn-ghost btn-small" id="btn-clear-data">Xóa dữ liệu học tập</button>
+    </div>
+  </footer>
+
+  <!-- KaTeX CDN (sẽ dùng từ Day 2) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <script src="js/app.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    // Khởi tạo trang chủ
+    document.addEventListener('DOMContentLoaded', () => {
+      initGreeting();
+      initProgressBlock();
+      setupClearDataButton();
+    });
+
+    // 1. Khối chào mừng / nhập tên
+    function initGreeting() {
+      const block = document.getElementById('greeting-block');
+      try {
+        const name = localStorage.getItem('ms_name');
+        if (name) {
+          block.innerHTML = `<p class="greeting-text">Xin chào, <strong>${escapeHtml(name)}</strong>! <button class="btn btn-ghost btn-small" id="btn-change-name">Đổi tên</button></p>`;
+          document.getElementById('btn-change-name').addEventListener('click', () => {
+            localStorage.removeItem('ms_name');
+            initGreeting();
+          });
+        } else {
+          block.innerHTML = `
+            <div class="name-input-group">
+              <input type="text" id="input-name" placeholder="Nhập tên của bạn" maxlength="30">
+              <button class="btn btn-primary" id="btn-save-name">Lưu</button>
+            </div>
+          `;
+          document.getElementById('btn-save-name').addEventListener('click', saveName);
+          document.getElementById('input-name').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') saveName();
+          });
+        }
+      } catch (e) {
+        block.innerHTML = '<p class="greeting-text">Xin chào!</p>';
+      }
+    }
+
+    function saveName() {
+      const input = document.getElementById('input-name');
+      const name = input.value.trim();
+      if (name) {
+        try {
+          localStorage.setItem('ms_name', name);
+          initGreeting();
+        } catch (e) {
+          alert('Không thể lưu tên.');
+        }
+      }
+    }
+
+    // 2. Khối tiến độ nhanh
+    function initProgressBlock() {
+      const block = document.getElementById('progress-block');
+      try {
+        const progress = JSON.parse(localStorage.getItem('ms_progress') || '{"unlockedLevel":1}');
+        const mistakes = JSON.parse(localStorage.getItem('ms_mistakes') || '[]');
+        const unfixedCount = mistakes.filter(m => !m.fixed).length;
+
+        block.innerHTML = `
+          <div class="progress-item">
+            <span class="progress-label">Cấp độ đang mở</span>
+            <span class="progress-value">${progress.unlockedLevel || 1} / 5</span>
+          </div>
+          <div class="progress-item">
+            <span class="progress-label">Câu sai chưa khắc phục</span>
+            <span class="progress-value">${unfixedCount}</span>
+          </div>
+          <div class="progress-action">
+            <a href="pages/hanh-trinh.html" class="btn btn-primary">Tiếp tục luyện tập</a>
+          </div>
+        `;
+      } catch (e) {
+        block.innerHTML = `
+          <div class="progress-item">
+            <span class="progress-label">Cấp độ đang mở</span>
+            <span class="progress-value">1 / 5</span>
+          </div>
+          <div class="progress-item">
+            <span class="progress-label">Câu sai chưa khắc phục</span>
+            <span class="progress-value">0</span>
+          </div>
+          <div class="progress-action">
+            <a href="pages/hanh-trinh.html" class="btn btn-primary">Tiếp tục luyện tập</a>
+          </div>
+        `;
+      }
+    }
+
+    // 3. Nút xóa dữ liệu
+    function setupClearDataButton() {
+      document.getElementById('btn-clear-data').addEventListener('click', () => {
+        if (confirm('Bạn có chắc muốn xóa toàn bộ dữ liệu học tập?')) {
+          try {
+            localStorage.clear();
+            alert('Đã xóa dữ liệu.');
+            initGreeting();
+            initProgressBlock();
+          } catch (e) {
+            alert('Không thể xóa dữ liệu.');
+          }
+        }
+      });
+    }
+
+    // Helper: escape HTML
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

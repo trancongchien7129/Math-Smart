@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Luyện tập thông minh - Math Smart</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href="../index.html" class="logo">Math Smart</a>
+      <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">
+        <span class="hamburger"></span>
+      </button>
+      <nav class="nav" id="nav-menu">
+        <a href="../index.html">Trang chủ</a>
+        <a href="hoc-toan.html">Học Toán 12</a>
+        <a href="hanh-trinh.html">Luyện tập</a>
+        <a href="ban-do-nang-luc.html">Bản đồ năng lực</a>
+        <a href="phong-thi-nghiem.html">Phòng thí nghiệm</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <div class="container">
+      <div class="placeholder-card">
+        <h1>Hành trình chinh phục Toán 12</h1>
+        <p class="placeholder-text">Đang xây dựng</p>
+        <a href="../index.html" class="btn btn-primary">Quay về trang chủ</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Math Smart – bản demo dự án học tập</p>
+      <button class="btn btn-ghost btn-small" id="btn-clear-data">Xóa dữ liệu học tập</button>
+    </div>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/storage.js"></script>
+  <script>
+    document.getElementById('btn-clear-data').addEventListener('click', () => {
+      if (confirm('Bạn có chắc muốn xóa toàn bộ dữ liệu học tập?')) {
+        try { localStorage.clear(); alert('Đã xóa dữ liệu.'); } catch (e) { alert('Không thể xóa dữ liệu.'); }
+      }
+    });
+  </script>
+</body>
+</html>
