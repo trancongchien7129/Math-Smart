@@ -1,0 +1,309 @@
+/* =========================================
+   Math Smart - responsive.css
+   Responsive Breakpoints & Utilities
+   ========================================= */
+
+/* --- Breakpoints ---
+   Mobile:    < 640px
+   Tablet:    640px - 1023px
+   Desktop:   1024px - 1279px
+   Large:     >= 1280px
+*/
+
+/* --- Container Max Widths --- */
+@media (min-width: 640px) {
+  .container { max-width: 640px; }
+}
+
+@media (min-width: 1024px) {
+  .container { max-width: 1024px; }
+}
+
+@media (min-width: 1280px) {
+  .container { max-width: 1280px; }
+}
+
+/* --- Mobile First: Header --- */
+@media (max-width: 767px) {
+  .main-nav {
+    display: none !important;
+  }
+
+  .header-user,
+  .header-guest {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+  }
+
+  .mobile-nav-panel {
+    display: flex;
+  }
+}
+
+@media (min-width: 768px) {
+  .mobile-menu-btn {
+    display: none;
+  }
+
+  .mobile-nav-overlay,
+  .mobile-nav-panel {
+    display: none !important;
+  }
+
+  .main-nav {
+    display: flex !important;
+  }
+
+  .header-user {
+    display: block;
+  }
+
+  .header-guest {
+    display: flex;
+  }
+}
+
+/* --- Tablet Adjustments --- */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .chapters-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .subsystems-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .section-title {
+    font-size: 1.375rem;
+  }
+}
+
+/* --- Desktop Adjustments --- */
+@media (min-width: 1024px) {
+  .header-content {
+    height: 72px;
+  }
+
+  .nav-link {
+    padding: 0.625rem 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .chapters-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .subsystems-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .footer-content {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  .footer-brand {
+    align-items: flex-start;
+  }
+
+  .footer-nav {
+    justify-content: flex-start;
+  }
+}
+
+/* --- Large Desktop --- */
+@media (min-width: 1280px) {
+  .chapters-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .hero-stats {
+    padding: 2rem 0;
+  }
+}
+
+/* --- Print Styles --- */
+@media print {
+  .site-header,
+  .site-footer,
+  .btn,
+  .auth-card .social-login,
+  .mobile-menu-btn,
+  .toast-container,
+  .modal-overlay {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
+
+  .auth-card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+
+  .stat-card,
+  .chapter-card,
+  .subsystem-card,
+  .activity-list {
+    border: 1px solid #ddd;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .auth-main {
+    min-height: auto;
+    padding: 0;
+  }
+}
+
+/* --- Reduced Motion --- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- High Contrast --- */
+@media (prefers-contrast: high) {
+  :root {
+    --border: #444;
+    --border-light: #666;
+    --text-secondary: #ccc;
+    --text-muted: #aaa;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border: 2px solid var(--text-primary);
+  }
+
+  .input:focus {
+    border-width: 2px;
+  }
+}
+
+/* --- Dark Mode Only (already default) --- */
+/* Light mode not supported per SPECC */
+
+/* --- Touch Device Optimizations --- */
+@media (hover: none) and (pointer: coarse) {
+  .btn,
+  .nav-link,
+  .dropdown-item,
+  .chapter-card,
+  .subsystem-card,
+  .activity-item {
+    min-height: 48px;
+  }
+
+  .stat-card,
+  .chapter-lesson-tag {
+    min-height: auto;
+  }
+
+  .password-toggle {
+    padding: 0.5rem;
+  }
+
+  .checkbox-wrapper input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* --- Landscape Mobile --- */
+@media (max-width: 767px) and (orientation: landscape) {
+  .auth-main {
+    padding: 1rem;
+    align-items: flex-start;
+  }
+
+  .auth-card {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .hero-stats {
+    padding: 1rem 0;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .stat-card {
+    padding: 0.75rem;
+  }
+
+  .stat-value {
+    font-size: 1.25rem;
+  }
+}
+
+/* --- Form Factor: Small Screens (360px) --- */
+@media (max-width: 375px) {
+  .container {
+    padding: 0 0.875rem;
+  }
+
+  .auth-card {
+    padding: 1.5rem;
+  }
+
+  .chapter-card {
+    padding: 1.25rem;
+  }
+
+  .subsystem-card {
+    padding: 1.25rem;
+  }
+
+  .btn-lg {
+    padding: 0.875rem 1.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .section-title {
+    font-size: 1.125rem;
+  }
+}
+
+/* --- Focus Visible Polyfill --- */
+@supports not selector(:focus-visible) {
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+/* --- Container Queries (future-proof) --- */
+@supports (container-type: inline-size) {
+  .card-container {
+    container-type: inline-size;
+  }
+
+  @container (min-width: 400px) {
+    .stat-card {
+      flex-direction: row;
+    }
+  }
+}

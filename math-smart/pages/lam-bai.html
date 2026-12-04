@@ -3,50 +3,318 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Làm bài - Math Smart</title>
+  <title>Làm bài tập - Math Smart</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/quiz.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
-  <header class="site-header">
+  <!-- Header -->
+  <header class="site-header" role="banner">
     <div class="container">
-      <a href="../index.html" class="logo">Math Smart</a>
-      <button class="nav-toggle" aria-label="Mở menu" aria-expanded="false">
-        <span class="hamburger"></span>
-      </button>
-      <nav class="nav" id="nav-menu">
-        <a href="../index.html">Trang chủ</a>
-        <a href="hoc-toan.html">Học Toán 12</a>
-        <a href="hanh-trinh.html">Luyện tập</a>
-        <a href="ban-do-nang-luc.html">Bản đồ năng lực</a>
-        <a href="phong-thi-nghiem.html">Phòng thí nghiệm</a>
-      </nav>
+      <div class="header-content">
+        <a href="../index.html" class="logo" aria-label="Math Smart - Trang chủ">
+          <svg class="logo-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="url(#logoGradient)"/>
+            <path d="M8 16L14 22L24 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="logoGradient" x1="0" y1="0" x2="32" y2="32">
+                <stop offset="0%" stop-color="#6366F1"/>
+                <stop offset="100%" stop-color="#8B5CF6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="logo-text">Math Smart</span>
+        </a>
+
+        <nav class="main-nav" role="navigation" aria-label="Điều hướng chính">
+          <a href="../index.html" class="nav-link" data-page="dashboard">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Trang chủ</span>
+          </a>
+          <a href="hoc-toan.html" class="nav-link" data-page="hoc-toan">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Học Toán</span>
+          </a>
+          <a href="hanh-trinh.html" class="nav-link active" data-page="hanh-trinh">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <span>Luyện tập</span>
+          </a>
+          <a href="ban-do-nang-luc.html" class="nav-link" data-page="ban-do-nang-luc">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Bản đồ năng lực</span>
+          </a>
+          <a href="so-tay-loi.html" class="nav-link" data-page="so-tay-loi">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Sổ tay lỗi sai</span>
+          </a>
+          <a href="phong-thi-nghiem.html" class="nav-link" data-page="phong-thi-nghiem">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <span>Phòng thí nghiệm</span>
+          </a>
+        </nav>
+
+        <div class="header-user" id="headerUser">
+          <div class="user-menu-trigger" id="userMenuTrigger" aria-expanded="false" aria-haspopup="true">
+            <div class="avatar avatar-sm" id="userAvatar"></div>
+            <span class="user-name" id="userName">Tài khoản</span>
+            <svg class="chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="user-dropdown" id="userDropdown" role="menu" aria-hidden="true">
+            <div class="dropdown-header">
+              <div class="avatar avatar-md" id="dropdownAvatar"></div>
+              <div>
+                <p class="dropdown-name" id="dropdownName"></p>
+                <p class="dropdown-email" id="dropdownEmail"></p>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <a href="#" class="dropdown-item" id="btnProfile" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Hồ sơ</span>
+            </a>
+            <a href="#" class="dropdown-item" id="btnAchievements" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>Thành tích</span>
+            </a>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item danger" id="btnLogout" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Đăng xuất</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="header-guest" id="headerGuest">
+          <a href="../login.html" class="btn btn-ghost btn-sm">Đăng nhập</a>
+          <a href="../register.html" class="btn btn-primary btn-sm">Đăng ký</a>
+        </div>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu" aria-expanded="false" aria-controls="mainNav">
+          <svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+          <svg class="close-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="page-content">
-    <div class="container">
-      <div class="placeholder-card">
-        <h1>Làm bài tập</h1>
-        <p class="placeholder-text">Đang xây dựng</p>
-        <a href="../index.html" class="btn btn-primary">Quay về trang chủ</a>
+  <!-- Mobile Nav Overlay -->
+  <div class="mobile-nav-overlay" id="mobileNavOverlay" aria-hidden="true"></div>
+
+  <main id="mainContent" role="main">
+    <!-- Quiz Header (Progress Bar) -->
+    <div class="quiz-header" id="quizHeader" hidden>
+      <div class="container">
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="quizProgressFill" style="width: 0%"></div>
+        </div>
+        <div class="quiz-progress-info">
+          <span id="quizProgressText">Câu 1 / 4</span>
+          <span id="quizTimer" class="quiz-timer">00:00</span>
+        </div>
       </div>
+    </div>
+
+    <!-- Question View -->
+    <section class="quiz-section" id="questionView" aria-labelledby="questionTitle">
+      <div class="container">
+        <div class="quiz-card">
+          <header class="quiz-card-header">
+            <div class="quiz-meta">
+              <span class="quiz-chapter" id="quizChapter">Chương 1</span>
+              <span class="quiz-level" id="quizLevel">Cấp 1</span>
+            </div>
+            <h2 id="questionTitle" class="quiz-question-title">Nội dung câu hỏi</h2>
+          </header>
+
+          <div class="quiz-question-content" id="questionContent">
+            <!-- KaTeX rendered content -->
+          </div>
+
+          <div class="quiz-options" id="optionsContainer" role="radiogroup" aria-label="Các đáp án">
+            <!-- Options rendered by JS -->
+          </div>
+
+          <div class="quiz-actions">
+            <button class="btn btn-secondary btn-lg" id="btnPrevQuestion" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span>Câu trước</span>
+            </button>
+            <button class="btn btn-primary btn-lg" id="btnSubmitAnswer">
+              <span class="btn-text">Gửi đáp án</span>
+              <span class="btn-loading hidden"><span class="spinner"></span> Đang chấm...</span>
+            </button>
+            <button class="btn btn-secondary btn-lg" id="btnNextQuestion" hidden>
+              <span>Câu tiếp</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result View (per question) -->
+    <section class="quiz-section hidden" id="resultView" aria-labelledby="resultTitle">
+      <div class="container">
+        <div class="quiz-card result-card">
+          <div class="result-header" id="resultHeader">
+            <div class="result-icon" id="resultIcon"></div>
+            <h2 id="resultTitle" class="result-title">Đáp án đúng</h2>
+            <p id="resultSubtitle" class="result-subtitle">Chúc mừng! Bạn đã chọn đúng đáp án.</p>
+          </div>
+
+          <div class="result-explanation" id="resultExplanation">
+            <!-- Explanation content -->
+          </div>
+
+          <div class="result-mistake" id="resultMistake" hidden>
+            <h3 class="result-mistake-title">Lỗi thường gặp</h3>
+            <p id="resultMistakeText"></p>
+          </div>
+
+          <div class="quiz-actions">
+            <button class="btn btn-secondary btn-lg" id="btnPrevResult" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span>Câu trước</span>
+            </button>
+            <button class="btn btn-primary btn-lg" id="btnNextQuestionFromResult">
+              <span>Câu tiếp theo</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Result View -->
+    <section class="quiz-section hidden" id="finalResultView" aria-labelledby="finalResultTitle">
+      <div class="container">
+        <div class="quiz-card final-result-card">
+          <header class="final-result-header">
+            <div class="final-result-icon" id="finalResultIcon"></div>
+            <h2 id="finalResultTitle" class="final-result-title">Hoàn thành!</h2>
+            <p id="finalResultSubtitle" class="final-result-subtitle">Bạn đã hoàn thành bài luyện tập</p>
+          </header>
+
+          <div class="final-stats">
+            <div class="final-stat">
+              <span class="final-stat-value" id="finalCorrect">0</span>
+              <span class="final-stat-label">Đúng</span>
+            </div>
+            <div class="final-stat">
+              <span class="final-stat-value" id="finalTotal">4</span>
+              <span class="final-stat-label">Tổng câu</span>
+            </div>
+            <div class="final-stat">
+              <span class="final-stat-value" id="finalAccuracy">0%</span>
+              <span class="final-stat-label">Chính xác</span>
+            </div>
+            <div class="final-stat">
+              <span class="final-stat-value" id="finalXP">+0 XP</span>
+              <span class="final-stat-label">XP nhận được</span>
+            </div>
+          </div>
+
+          <div class="final-level-up" id="finalLevelUp" hidden>
+            <div class="level-up-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <h3>Chúc mừng! Bạn đã mở khóa Cấp <span id="newLevel">2</span></h3>
+            <p>Hãy tiếp tục chinh phục các cấp độ cao hơn!</p>
+          </div>
+
+          <div class="final-actions">
+            <button class="btn btn-secondary btn-lg" id="btnRetryQuiz">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+              <span>Làm lại</span>
+            </button>
+            <a href="hanh-trinh.html" class="btn btn-primary btn-lg" id="btnBackToPath">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span>Về hành trình</span>
+            </a>
+            <a href="so-tay-loi.html" class="btn btn-secondary btn-lg" id="btnViewMistakes">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>Xem sổ tay lỗi sai</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <div class="quiz-loading" id="quizLoading" hidden>
+      <div class="spinner"></div>
+      <p>Đang tải câu hỏi...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="quiz-error hidden" id="quizError">
+      <div class="error-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      </div>
+      <h3>Không thể tải bài tập</h3>
+      <p id="quizErrorMessage">Đã có lỗi xảy ra. Vui lòng thử lại.</p>
+      <a href="hanh-trinh.html" class="btn btn-primary">Quay lại hành trình</a>
     </div>
   </main>
 
-  <footer class="site-footer">
+  <!-- Footer -->
+  <footer class="site-footer" role="contentinfo">
     <div class="container">
-      <p>Math Smart – bản demo dự án học tập</p>
-      <button class="btn btn-ghost btn-small" id="btn-clear-data">Xóa dữ liệu học tập</button>
+      <div class="footer-content">
+        <div class="footer-brand">
+          <a href="../index.html" class="logo">
+            <svg class="logo-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="url(#logoGradient)"/>
+              <path d="M8 16L14 22L24 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="logo-text">Math Smart</span>
+          </a>
+          <p class="footer-tagline">Học Toán 10 Gamified - Kết nối tri thức với cuộc sống</p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="hoc-toan.html">Học Toán</a>
+          <a href="hanh-trinh.html">Luyện tập</a>
+          <a href="ban-do-nang-luc.html">Bản đồ năng lực</a>
+          <a href="so-tay-loi.html">Sổ tay lỗi sai</a>
+          <a href="phong-thi-nghiem.html">Phòng thí nghiệm</a>
+        </nav>
+        <div class="footer-social">
+          <a href="#" class="social-link" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+          </a>
+          <a href="#" class="social-link" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 Math Smart. Bản demo dự án học tập.</p>
+      </div>
     </div>
   </footer>
 
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/app.js"></script>
-  <script src="../js/storage.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../data/questions.js"></script>
+  <script src="../js/quiz.js"></script>
   <script>
-    document.getElementById('btn-clear-data').addEventListener('click', () => {
-      if (confirm('Bạn có chắc muốn xóa toàn bộ dữ liệu học tập?')) {
-        try { localStorage.clear(); alert('Đã xóa dữ liệu.'); } catch (e) { alert('Không thể xóa dữ liệu.'); }
-      }
+    document.addEventListener('DOMContentLoaded', () => {
+      MS_Quiz.init();
     });
   </script>
 </body>
