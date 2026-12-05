@@ -4,6 +4,8 @@
  */
 
 (function() {
+  const ROOT_PREFIX = (window.location.pathname.split('/').pop() === 'index.html') ? 'pages/' : '';
+  function adjustHref(href) { if (!href || href.startsWith('http') || href.startsWith('#') || href.startsWith('../') || href.startsWith('pages/')) return href; if (href === 'index.html') return ROOT_PREFIX ? 'index.html' : '../index.html'; return ROOT_PREFIX + href; }
   'use strict';
 
   // =========================================
@@ -216,7 +218,7 @@
     const isActive = item.id === state.currentPage;
     const badge = getNavBadge(item.id);
     return `
-      <a href="${item.href}"
+      <a href="${adjustHref(item.href)}"
          class="nav-item ${isActive ? 'active' : ''}"
          data-page="${item.id}"
          aria-current="${isActive ? 'page' : 'false'}">
@@ -255,7 +257,7 @@
     BOTTOM_NAV_ITEMS.forEach(item => {
       const isActive = item.id === state.currentPage;
       const badge = getNavBadge(item.id);
-      const href = item.isMore ? '#' : item.href;
+      const href = item.isMore ? '#' : adjustHref(item.href);
       const clickHandler = item.isMore ? 'onclick="window.Navigation.toggleMoreMenu(event)"' : '';
 
       html += `
@@ -316,7 +318,7 @@
       const isActive = item.id === state.currentPage;
       const badge = getNavBadge(item.id);
       html += `
-        <a href="${item.href}"
+<a href="${adjustHref(item.href)}"
            class="dropdown-item ${isActive ? 'active' : ''}"
            role="menuitem"
            aria-current="${isActive ? 'page' : 'false'}">
@@ -748,7 +750,7 @@
 
         const newItem = BOTTOM_NAV_ITEMS[newIndex];
         if (!newItem.isMore) {
-          window.location.href = newItem.href;
+          window.location.href = adjustHref(newItem.href);
           e.preventDefault();
         }
       }
@@ -849,7 +851,7 @@
     // Page navigation
     navigateTo: (pageId) => {
       const item = NAV_ITEMS.find(i => i.id === pageId);
-      if (item) window.location.href = item.href;
+      if (item) window.location.href = adjustHref(item.href);
     },
     getCurrentPage: () => state.currentPage,
     updatePageActiveState,
