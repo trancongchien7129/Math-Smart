@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bản đồ năng lực - Math Smart</title>
+  <title>Phòng thí nghiệm Toán - Math Smart</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/design-system.css">
-  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="../css/design-system.css">
+  <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
 </head>
 <body>
@@ -51,65 +51,39 @@
     <main class="page-content" id="mainContent" role="main">
       <header class="page-header">
         <div class="page-title-group">
-          <h1 class="page-title">Bản đồ năng lực</h1>
-          <p class="page-subtitle">Theo dõi điểm mạnh, điểm yếu theo chuyên đề. Nhận gợi ý ôn tập thông minh.</p>
-        </div>
-        <div class="page-actions">
-          <button class="btn btn-outline-primary" id="refreshMapBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-            Làm mới
-          </button>
+          <h1 class="page-title">Phòng thí nghiệm Toán</h1>
+          <p class="page-subtitle">Mô phỏng tương tác: đồ thị hàm số, hình học, xác suất thống kê</p>
         </div>
       </header>
 
-      <!-- Overall Competency Radar -->
-      <section class="radar-section" aria-labelledby="radarTitle">
-        <div class="section-header">
-          <h2 id="radarTitle" class="section-title">Tổng quan năng lực</h2>
-          <p class="section-subtitle">5 trục năng lực chính của Toán 10</p>
-        </div>
-        <div class="card">
-          <div class="card-body">
-            <div class="radar-chart-container" id="radarChart">
-              <canvas id="radarCanvas" width="400" height="400" aria-label="Biểu đồ radar năng lực"></canvas>
-            </div>
-            <div class="radar-legend" id="radarLegend"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Competency Map (Interactive) -->
-      <section class="competency-map-section" aria-labelledby="mapTitle">
-        <div class="section-header">
-          <h2 id="mapTitle" class="section-title">Bản đồ chuyên đề</h2>
-          <p class="section-subtitle">Click vào nút để xem chi tiết và ôn tập</p>
-        </div>
-        <div class="card">
-          <div class="card-body">
-            <div class="competency-map" id="competencyMap" role="application" aria-label="Bản đồ năng lực tương tác">
-              <!-- Rendered by JS -->
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Weak Areas & Recommendations -->
-      <section class="recommendations-section" aria-labelledby="recTitle">
-        <div class="section-header">
-          <h2 id="recTitle" class="section-title">Gợi ý ôn tập</h2>
-          <p class="section-subtitle">Dựa trên lịch sử làm bài của bạn</p>
-        </div>
-        <div class="grid grid-cols-1 grid-cols-2 grid-cols-3" id="recommendationsGrid">
+      <!-- Lab Tools Grid -->
+      <section class="lab-tools-section" aria-labelledby="toolsTitle">
+        <h2 id="toolsTitle" class="visually-hidden">Công cụ thí nghiệm</h2>
+        <div class="grid grid-cols-1 grid-cols-2 grid-cols-3 stagger-in" id="labToolsGrid">
           <!-- Rendered by JS -->
         </div>
       </section>
 
-      <!-- Detailed Breakdown -->
-      <section class="breakdown-section" aria-labelledby="breakdownTitle">
-        <div class="section-header">
-          <h2 id="breakdownTitle" class="section-title">Chi tiết theo chương</h2>
+      <!-- Active Tool Viewport -->
+      <section class="lab-viewport-section hidden" id="labViewportSection" aria-labelledby="viewportTitle">
+        <div class="viewport-header">
+          <h2 id="viewportTitle" class="viewport-title"></h2>
+          <button class="btn btn-ghost btn-icon" id="closeViewportBtn" aria-label="Đóng công cụ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
-        <div class="card" id="breakdownList">
+        <div class="viewport-container" id="viewportContainer">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- Lab Guides -->
+      <section class="lab-guides-section" aria-labelledby="guidesTitle">
+        <div class="section-header">
+          <h2 id="guidesTitle" class="section-title">Hướng dẫn sử dụng</h2>
+          <p class="section-subtitle">Tìm hiểu cách sử dụng các công cụ thí nghiệm hiệu quả</p>
+        </div>
+        <div class="accordion" id="guidesAccordion">
           <!-- Rendered by JS -->
         </div>
       </section>
@@ -121,22 +95,21 @@
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 
-  <script src="js/supabase.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/navigation.js"></script>
-  <script src="js/ban-do-nang-luc.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/navigation.js"></script>
+  <script src="../js/lab.js"></script>
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       if (window.Navigation) {
         window.Navigation.updateUserInfo();
       }
-      if (window.MS_CompetencyMap) {
-        window.MS_CompetencyMap.init();
+      if (window.MS_Lab) {
+        window.MS_Lab.init();
       }
     });
   </script>
