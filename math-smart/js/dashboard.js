@@ -11,9 +11,8 @@
   // =========================================
   let userData = null;
   let userStats = null;
-  let chaptersData = [];
+  let dashboardData = null;
   let subsystemsData = [];
-  let activitiesData = [];
 
   // =========================================
   // ELEMENTS
@@ -100,8 +99,7 @@
       icon: 'trophy',
       href: 'thanh-tich.html',
       color: 'accent',
-      enabled: false,
-      badge: 'Sắp ra mắt'
+      enabled: true
     },
     {
       id: 'community',
@@ -118,7 +116,7 @@
   // =========================================
   // ICONS MAP
   // =========================================
-  const ICONS = window.Navigation?.getIcon ? {} : {
+  const ICONS = {
     dashboard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
     'book-open': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
     map: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
@@ -143,18 +141,6 @@
     return num.toString();
   }
 
-  function calculateLevel(xp) {
-    return Math.floor(Math.sqrt(xp / 100)) + 1;
-  }
-
-  function xpForNextLevel(level) {
-    return (level * level) * 100;
-  }
-
-  function xpForCurrentLevel(level) {
-    return ((level - 1) * (level - 1)) * 100;
-  }
-
   function getIcon(name) {
     return ICONS[name] || '';
   }
@@ -165,96 +151,113 @@
     return template.content.firstElementChild;
   }
 
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `<span class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span><div class="toast-content"><p class="toast-message">${message}</p></div><button class="toast-close" aria-label="Đóng">&times;</button>`;
+    container.appendChild(toast);
+    toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
+    setTimeout(() => toast.remove(), 5000);
+  }
+
   // =========================================
   // RENDER FUNCTIONS
   // =========================================
   function renderXPBar() {
-    if (!userData) return;
+    if (!dashboardData?.gamification) return;
 
-    const xp = userData.xp || 0;
-    const level = calculateLevel(xp);
-    const currentLevelXP = xpForCurrentLevel(level);
-    const nextLevelXP = xpForNextLevel(level);
-    const progressXP = xp - currentLevelXP;
-    const neededXP = nextLevelXP - currentLevelXP;
-    const percent = Math.min(100, Math.max(0, (progressXP / neededXP) * 100));
+    const g = dashboardData.gamification;
+    const level = g.level || 1;
+    const currentXP = g.currentXP || 0;
+    const xpToNextLevel = g.xpToNextLevel || 115;
+    const percent = Math.min(100, Math.max(0, (currentXP / xpToNextLevel) * 100));
 
-    // Update elements
     if (elements.levelBadge) elements.levelBadge.textContent = level;
     if (elements.levelLabel) elements.levelLabel.textContent = `Cấp ${level}`;
-    if (elements.xpText) elements.xpText.textContent = `${formatNumber(progressXP)} / ${formatNumber(neededXP)} XP`;
+    if (elements.xpText) elements.xpText.textContent = `${formatNumber(currentXP)} / ${formatNumber(xpToNextLevel)} XP`;
     if (elements.xpFill) {
       elements.xpFill.style.width = `${percent}%`;
       elements.xpFill.setAttribute('aria-valuenow', Math.round(percent));
     }
-    if (elements.todayXP) elements.todayXP.textContent = formatNumber(userData.todayXP || 0);
-    if (elements.streakDays) elements.streakDays.textContent = userData.streak || 0;
+    if (elements.todayXP) elements.todayXP.textContent = formatNumber(g.stats?.todayXP || 0);
+    if (elements.streakDays) elements.streakDays.textContent = g.streak || 0;
   }
 
   function renderStats() {
-    if (!userData || !userStats) return;
+    if (!dashboardData?.gamification || !dashboardData?.chapters) return;
 
-    const xp = userData.xp || 0;
-    const level = calculateLevel(xp);
+    const g = dashboardData.gamification;
+    const xp = g.totalXP || 0;
+    const level = g.level || 1;
+    const streak = g.streak || 0;
 
     if (elements.statXP) elements.statXP.textContent = formatNumber(xp);
     if (elements.statLevel) elements.statLevel.textContent = level;
-    if (elements.statStreak) elements.statStreak.textContent = userData.streak || 0;
-    if (elements.statLessons) elements.statLessons.textContent = userStats.completedLessons || 0;
+    if (elements.statStreak) elements.statStreak.textContent = streak;
+
+    // Calculate completed lessons from chapters
+    let totalLessons = 0;
+    let completedLessons = 0;
+    dashboardData.chapters.forEach(c => {
+      totalLessons += c.totalLessons || 4;
+      completedLessons += Math.round((c.masteryPercent || 0) / 100 * (c.totalLessons || 4));
+    });
+
+    if (elements.statLessons) elements.statLessons.textContent = completedLessons;
 
     // Trends
-    if (elements.xpTrend) elements.xpTrend.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="stat-trend-icon"><polyline points="23 6 13.5 15.5 8.5 10.5"/></svg>+${formatNumber(userData.todayXP || 0)} hôm nay`;
+    if (elements.xpTrend) elements.xpTrend.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="stat-trend-icon"><polyline points="23 6 13.5 15.5 8.5 10.5"/></svg>+${formatNumber(g.stats?.todayXP || 0)} hôm nay`;
     if (elements.levelTrend) {
-      const nextLevelXP = xpForNextLevel(level);
-      const needed = nextLevelXP - xp;
+      const needed = g.xpToNextLevel - g.currentXP;
       elements.levelTrend.textContent = `Cần ${formatNumber(needed)} XP để lên cấp ${level + 1}`;
     }
-    if (elements.streakTrend) elements.streakTrend.textContent = `${userData.streak || 0} ngày liên tục`;
-    if (elements.lessonsTrend) elements.lessonsTrend.textContent = `${userStats.completedLessons || 0}/${MS_LessonsUtils.getTotalLessons()} bài`;
+    if (elements.streakTrend) elements.streakTrend.textContent = `${streak} ngày liên tục`;
+    if (elements.lessonsTrend) elements.lessonsTrend.textContent = `${completedLessons}/${totalLessons} bài`;
   }
 
   function renderChapters() {
-    if (!elements.chaptersGrid) return;
-
-    const publishedChapters = window.MS_ChaptersUtils.getPublished();
+    if (!elements.chaptersGrid || !dashboardData?.chapters) return;
 
     elements.chaptersGrid.innerHTML = '';
 
-    publishedChapters.forEach((chapter, index) => {
-      const chapterStats = userStats?.chapterProgress?.[chapter.id] || { completed: 0, total: chapter.lessonsCount, progress: 0 };
-      const isLocked = index > 0 && (!userStats?.chapterProgress?.[publishedChapters[index - 1].id]?.completed);
+    dashboardData.chapters.forEach((chapter, index) => {
+      const mastery = chapter.masteryPercent || 0;
+      const levelsCompleted = chapter.levelsCompleted || 0;
+      const isLocked = index > 0 && (dashboardData.chapters[index - 1]?.masteryPercent || 0) < 70;
 
       const card = createElement(`
-        <article class="chapter-card ${isLocked ? 'locked' : ''}" data-chapter="${chapter.id}" style="animation-delay: ${index * 60}ms">
-          <div class="chapter-icon" style="background: ${chapter.color}; color: white;">
-            ${getIcon(chapter.icon)}
+        <article class="chapter-card ${isLocked ? 'locked' : ''}" data-chapter="${chapter.chapterId}" style="animation-delay: ${index * 60}ms">
+          <div class="chapter-icon" style="background: var(--${['primary','success','accent','danger','secondary','warning'][index % 6]}); color: white;">
+            ${getIcon(chapter.chapterIcon || 'parabola')}
           </div>
-          <h3 class="chapter-title">${chapter.title}</h3>
-          <p class="chapter-desc">${chapter.description}</p>
+          <h3 class="chapter-title">${chapter.chapterTitle}</h3>
+          <p class="chapter-desc">${chapter.shortDesc || ''}</p>
           <div class="chapter-stats">
             <span class="chapter-stat">
               ${getIcon('book-open')}
-              <span>${chapterStats.completed}/${chapterStats.total} bài</span>
+              <span>${chapter.totalLessons || 4} bài</span>
             </span>
             <span class="chapter-stat">
               ${getIcon('trophy')}
-              <span>${chapter.xpReward} XP</span>
+              <span>${chapter.totalLevels || 5} cấp độ</span>
             </span>
           </div>
           <div class="chapter-progress">
             <div class="progress-bar chapter-progress-bar">
-              <div class="progress-fill" style="width: ${chapterStats.progress}%"></div>
+              <div class="progress-fill" style="width: ${mastery}%"></div>
             </div>
             <div class="chapter-progress-text">
-              <span>${chapterStats.progress}% hoàn thành</span>
-              <span>${chapterStats.completed}/${chapterStats.total}</span>
+              <span>${mastery}% hoàn thành</span>
+              <span>${levelsCompleted}/${chapter.totalLevels || 5} cấp độ</span>
             </div>
           </div>
           <div class="chapter-actions">
-            <a href="${isLocked ? '#' : chapter.slug ? `hoc-toan.html?chapter=${chapter.slug}` : '#'}" class="btn btn-primary btn-sm ${isLocked ? 'disabled' : ''}" ${isLocked ? 'aria-disabled="true"' : ''}>
+            <a href="${isLocked ? '#' : `hoc-toan.html?chapter=${chapter.chapterId}`}" class="btn btn-primary btn-sm ${isLocked ? 'disabled' : ''}" ${isLocked ? 'aria-disabled="true"' : ''}>
               ${isLocked ? 'Đã khóa' : 'Vào học'}
             </a>
-            <a href="${isLocked ? '#' : chapter.slug ? `hanh-trinh.html?chapter=${chapter.id}` : '#'}" class="btn btn-outline-primary btn-sm ${isLocked ? 'disabled' : ''}" ${isLocked ? 'aria-disabled="true"' : ''}>
+            <a href="${isLocked ? '#' : `hanh-trinh.html?chapter=${chapter.chapterId}`}" class="btn btn-outline-primary btn-sm ${isLocked ? 'disabled' : ''}" ${isLocked ? 'aria-disabled="true"' : ''}>
               Luyện tập
             </a>
           </div>
@@ -292,7 +295,7 @@
   function renderActivities() {
     if (!elements.activityList) return;
 
-    if (!activitiesData || activitiesData.length === 0) {
+    if (!dashboardData?.recentQuizzes || dashboardData.recentQuizzes.length === 0) {
       elements.activityList.innerHTML = `
         <div class="empty-state" id="emptyActivity">
           <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -304,16 +307,16 @@
       return;
     }
 
-    const html = activitiesData.map(activity => `
+    const html = dashboardData.recentQuizzes.map(q => `
       <article class="activity-item">
-        <div class="activity-icon ${activity.type}">
-          ${getIcon(activity.icon)}
+        <div class="activity-icon ${q.passed ? 'success' : 'danger'}">
+          ${getIcon('clipboard-check')}
         </div>
         <div class="activity-content">
-          <p class="activity-title">${activity.title}</p>
-          <p class="activity-meta">${activity.meta}</p>
+          <p class="activity-title">${q.passed ? 'Đạt' : 'Chưa đạt'} bài kiểm tra cấp độ ${q.level}</p>
+          <p class="activity-meta">Điểm: ${q.score}/100 • ${q.xpEarned} XP</p>
         </div>
-        <span class="activity-time">${activity.time}</span>
+        <span class="activity-time">${new Date(q.createdAt).toLocaleString('vi-VN')}</span>
       </article>
     `).join('');
 
@@ -321,38 +324,50 @@
   }
 
   function renderUserAvatar() {
-    const user = userData;
-    if (!user) return;
+    const profile = dashboardData?.profile;
+    if (!profile) return;
 
     const avatars = document.querySelectorAll('.avatar:not([data-static])');
     avatars.forEach(avatar => {
-      if (user.avatar) {
-        avatar.innerHTML = `<img src="${user.avatar}" alt="${user.name}" loading="lazy">`;
+      if (profile.avatarUrl) {
+        avatar.innerHTML = `<img src="${profile.avatarUrl}" alt="${profile.fullName || 'User'}" loading="lazy">`;
       } else {
-        avatar.textContent = user.name?.charAt(0).toUpperCase() || 'U';
+        avatar.textContent = profile.fullName?.charAt(0).toUpperCase() || profile.username?.charAt(0).toUpperCase() || 'U';
       }
     });
 
     const names = document.querySelectorAll('.user-name, .dropdown-name');
-    names.forEach(el => el.textContent = user.name || 'Học sinh');
+    names.forEach(el => el.textContent = profile.fullName || profile.username || 'Học sinh');
 
     const emails = document.querySelectorAll('.dropdown-email');
-    emails.forEach(el => el.textContent = user.email || '');
+    emails.forEach(el => el.textContent = profile.username || '');
   }
 
   // =========================================
   // DATA FETCHING
   // =========================================
-  async function loadUserData() {
+  async function loadDashboardData() {
     try {
-      // Try to get from localStorage first (demo mode)
-      const stored = localStorage.getItem('ms_user') || sessionStorage.getItem('ms_user');
-      if (stored) {
-        userData = JSON.parse(stored);
+      // Get current user
+      const session = window.MS_Supabase?.getClient()?.auth?.getSession();
+      let userId = null;
+
+      if (session) {
+        const { data: { session: currentSession } } = await session;
+        userId = currentSession?.user?.id;
       }
 
-      // If no local data, create demo user
-      if (!userData) {
+      // Fallback to localStorage demo
+      if (!userId) {
+        const stored = localStorage.getItem('ms_user') || sessionStorage.getItem('ms_user');
+        if (stored) {
+          userData = JSON.parse(stored);
+          userId = userData.id;
+        }
+      }
+
+      // Create demo user if needed
+      if (!userId) {
         userData = {
           id: 'demo-user',
           name: 'Học sinh Demo',
@@ -361,80 +376,33 @@
           xp: 1250,
           streak: 7,
           todayXP: 150,
-          level: calculateLevel(1250),
+          level: 4,
           createdAt: new Date().toISOString()
         };
         localStorage.setItem('ms_user', JSON.stringify(userData));
+        return userData;
       }
 
-      // Try to fetch from Supabase if configured
-      if (window.MS_Supabase?.isConfigured) {
+      // Fetch from Supabase via RPC
+      if (window.MS_Supabase?.isConfigured && userId) {
         try {
-          const { data, error } = await window.MS_Supabase.client
-            .from('user_profiles')
-            .select('*')
-            .eq('id', userData.id)
-            .single();
+          const { data, error } = await window.MS_Supabase.getUserDashboard(userId);
 
           if (data && !error) {
-            userData = { ...userData, ...data };
+            dashboardData = data;
+            userData = data.profile;
             localStorage.setItem('ms_user', JSON.stringify(userData));
+            return dashboardData;
           }
         } catch (e) {
           console.log('[Dashboard] Supabase fetch failed, using local data');
         }
       }
 
-      return userData;
+      // Fallback to localStorage
+      return dashboardData || userData;
     } catch (e) {
       console.error('[Dashboard] Failed to load user data', e);
-      return null;
-    }
-  }
-
-  async function loadUserStats() {
-    try {
-      // Demo stats
-      userStats = {
-        completedLessons: 8,
-        totalQuizzes: 24,
-        averageScore: 82,
-        chapterProgress: {
-          chapter_01: { completed: 4, total: 4, progress: 100 },
-          chapter_02: { completed: 3, total: 4, progress: 75 },
-          chapter_03: { completed: 1, total: 2, progress: 50 },
-          chapter_04: { completed: 0, total: 2, progress: 0 },
-          chapter_05: { completed: 0, total: 2, progress: 0 }
-        },
-        recentActivity: [
-          { type: 'lesson', icon: 'book-open', title: 'Hoàn thành bài: Hàm số bậc hai', meta: 'Chương 1 • Bài 3', time: '2 giờ trước' },
-          { type: 'quiz', icon: 'clipboard-check', title: 'Làm bài kiểm tra cấp độ 2', meta: 'Điểm: 85/100', time: '1 ngày trước' },
-          { type: 'achievement', icon: 'trophy', title: 'Mở khóa huy hiệu: "Người khai phá"', meta: 'Hoàn thành 5 bài học', time: '3 ngày trước' },
-          { type: 'streak', icon: 'calendar', title: 'Duy trì streak 7 ngày', meta: 'Tích lũy 150 XP hôm nay', time: 'Hôm nay' }
-        ]
-      };
-
-      // Try Supabase
-      if (window.MS_Supabase?.isConfigured && userData?.id) {
-        try {
-          const { data, error } = await window.MS_Supabase.client
-            .from('user_stats')
-            .select('*')
-            .eq('user_id', userData.id)
-            .single();
-
-          if (data && !error) {
-            userStats = { ...userStats, ...data };
-          }
-        } catch (e) {
-          console.log('[Dashboard] Stats fetch failed, using demo data');
-        }
-      }
-
-      activitiesData = userStats.recentActivity || [];
-      return userStats;
-    } catch (e) {
-      console.error('[Dashboard] Failed to load stats', e);
       return null;
     }
   }
@@ -445,11 +413,7 @@
   async function init() {
     console.log('[Dashboard] Initializing...');
 
-    // Load data
-    await Promise.all([
-      loadUserData(),
-      loadUserStats()
-    ]);
+    await loadDashboardData();
 
     // Render all sections
     renderXPBar();
@@ -490,16 +454,13 @@
   // =========================================
   window.MS_Dashboard = {
     init,
-    refresh: () => {
-      loadUserData().then(() => {
-        renderXPBar();
-        renderStats();
-        renderChapters();
-        renderUserAvatar();
-      });
-      loadUserStats().then(() => {
-        renderActivities();
-      });
+    refresh: async () => {
+      await loadDashboardData();
+      renderXPBar();
+      renderStats();
+      renderChapters();
+      renderActivities();
+      renderUserAvatar();
     },
     addXP: (amount) => {
       if (userData) {
@@ -508,14 +469,11 @@
         localStorage.setItem('ms_user', JSON.stringify(userData));
         renderXPBar();
         renderStats();
-        // Show toast
-        if (window.showToast) {
-          window.showToast(`+${amount} XP`, 'success');
-        }
+        showToast(`+${amount} XP`, 'success');
       }
     },
     getUserData: () => userData,
-    getUserStats: () => userStats
+    getDashboardData: () => dashboardData
   };
 
 })();

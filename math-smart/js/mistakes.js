@@ -1,6 +1,6 @@
 /**
  * Math Smart - mistakes.js
- * Mistake Notebook page logic - List, Filter, Detail, Mark Resolved
+ * Mistake Notebook page logic - List, Filter, Detail, Mark Resolved (Supabase RPC)
  */
 
 (function() {
@@ -103,13 +103,70 @@
   function hideModal() {
     elements.mistakeModal.classList.add('hidden');
     document.body.style.overflow = '';
-    currentMistake = null;
   }
 
   // =========================================
   // DATA LOADING
   // =========================================
   async function loadMistakes() {
+    // Get current user
+    const session = window.MS_Supabase?.getClient()?.auth?.getSession();
+    let userId = null;
+
+    if (session) {
+      const { data: { session: currentSession } } = await session;
+      userId = currentSession?.user?.id;
+    }
+
+    if (!userId) {
+      const stored = localStorage.getItem('ms_user') || sessionStorage.getItem('ms_user');
+      if (stored) {
+        userId = JSON.parse(stored).id;
+      }
+    }
+
+    // Fetch from Supabase via RPC
+    if (window.MS_Supabase?.isConfigured && userId) {
+      try {
+        const { data, error } = await window.MS_Supabase.getMistakes(userId, null, null, null, 100);
+
+        if (data && !error) {
+          mistakes = data.map(m => ({
+            id: m.id,
+            chapterId: m.chapter_id,
+            levelId: m.level,
+            questionId: m.question_id,
+            question: m.question_content,
+            userAnswer: m.user_answer,
+            correctAnswer: m.correct_answer,
+            explanation: m.explanation,
+            tags: m.tags || [],
+            difficulty: m.difficulty || 'medium',
+            date: m.created_at,
+            status: m.resolved ? 'resolved' : 'unresolved',
+            reviewCount: m.resolved ? 1 : 0,
+            lastReviewed: m.reviewed_at || null
+          }));
+        } else {
+          // Fallback to local data
+          loadMistakesFromLocal();
+        }
+      } catch (e) {
+        console.log('[Mistakes] Supabase fetch failed, using local data');
+        loadMistakesFromLocal();
+      }
+    } else {
+      loadMistakesFromLocal();
+    }
+
+    // Sort by date desc
+    mistakes.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    // Populate chapter filter
+    populateChapterFilter();
+  }
+
+  function loadMistakesFromLocal() {
     // Load from localStorage (quiz history)
     let history = [];
     try {
@@ -169,12 +226,6 @@
         });
       }
     } catch (e) {}
-
-    // Sort by date desc
-    mistakes.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-    // Populate chapter filter
-    populateChapterFilter();
   }
 
   function populateChapterFilter() {
@@ -209,7 +260,7 @@
       if (status && m.status !== status) return false;
       if (difficulty && m.difficulty !== difficulty) return false;
       if (search) {
-        const text = (m.question + ' ' + m.topic + ' ' + m.explanation).toLowerCase();
+        const text = (m.question + ' ' + (m.topic || '') + ' ' + (m.explanation || '')).toLowerCase();
         if (!text.includes(search)) return false;
       }
       return true;
@@ -263,7 +314,7 @@
             <div class="mistake-meta">
               <span class="mistake-tag chapter">${chapter?.title || 'Chương'}</span>
               <span class="mistake-tag difficulty-${mistake.difficulty}">${getDifficultyLabel(mistake.difficulty)}</span>
-              <span class="mistake-tag">${mistake.topic}</span>
+              <span class="mistake-tag">${mistake.topic || 'Chung'}</span>
               <span class="badge badge-${statusInfo.class}">${statusInfo.label}</span>
             </div>
           </div>
@@ -326,20 +377,42 @@
     window.location.href = `hoc-toan.html?chapter=${mistake.chapterId}`;
   }
 
-  function toggleResolved(mistakeId) {
+  async function toggleResolved(mistakeId) {
     const mistake = mistakes.find(m => m.id === mistakeId);
     if (!mistake) return;
 
     const newStatus = mistake.status === 'resolved' ? 'unresolved' : 'resolved';
+
+    // Optimistic update
     mistake.status = newStatus;
     mistake.reviewCount = (mistake.reviewCount || 0) + 1;
     mistake.lastReviewed = new Date().toISOString();
 
-    saveMistakeStatus();
     applyFilters();
     renderMistakes();
 
     showToast(newStatus === 'resolved' ? 'Đã đánh dấu khắc phục!' : 'Đã bỏ đánh dấu khắc phục', 'success');
+
+    // Sync to Supabase via RPC
+    if (window.MS_Supabase?.isConfigured) {
+      try {
+        if (newStatus === 'resolved') {
+          await window.MS_Supabase.fixMistake(mistakeId);
+        } else {
+          // For un-resolving, we'd need a separate RPC or direct update
+          const { error } = await window.MS_Supabase.getClient()
+            .from('mistakes')
+            .update({ resolved: false, reviewed_at: null })
+            .eq('id', mistakeId);
+          if (error) console.error('[Mistakes] Unresolve error:', error);
+        }
+      } catch (e) {
+        console.error('[Mistakes] Sync error:', e);
+      }
+    } else {
+      // Save to localStorage
+      saveMistakeStatus();
+    }
   }
 
   function showMistakeDetail(mistakeId) {

@@ -963,7 +963,7 @@ Hoàn thành khi:
 - Responsive cơ bản.
 - Không có lỗi Console.
 
-## Ngày 2 – Supabase và Authentication
+## Ngày 2 – Supabase và Authentication (TẠM HOÃN - Sẽ hoàn thành sau)
 
 - Tạo dự án Supabase.
 - Tạo schema.sql.
@@ -982,6 +982,16 @@ Hoàn thành khi:
 - Đăng xuất được.
 - Dữ liệu hồ sơ được tạo.
 - Không thể truy cập dữ liệu người dùng khác.
+
+> **GHI CHÚ (05/12/2026):** Tính năng Supabase/Auth được TẠM HOÃN. Frontend UI (login.html, register.html) đã hoàn thiện. Cần làm sau:
+> 1. Deploy Supabase project & chạy `database/schema.sql` + `database/rpc_functions.sql`
+> 2. Cập nhật `js/supabase.js:14` với anon key thật
+> 3. Kết nối `js/auth.js` với Supabase Auth (signup/login/logout/reset password)
+> 4. Trigger `on_auth_user_created` tạo profiles + user_gamification
+> 5. RPC functions: `complete_practice`, `get_user_dashboard`, `check_and_award_badges`, `get_user_mistakes`, `update_user_streak`
+> 6. Thay thế localStorage gamification logic bằng RPC calls
+> 7. Test RLS policies, verify no cross-user data access
+> 8. Deploy Vercel & test full flow
 
 ## Ngày 3 – Nội dung học tập (đa chương)
 
@@ -1055,7 +1065,7 @@ Website chỉ được xem là hoàn thành khi đáp ứng:
 
 - [ ] Website chạy trên Vercel.
 - [ ] HTML, CSS, JavaScript thuần.
-- [ ] Đăng ký và đăng nhập Supabase hoạt động.
+- [ ] ~~Đăng ký và đăng nhập Supabase hoạt động.~~ **(Tạm hoãn - Sẽ làm sau)**
 - [ ] Database có đủ 8 bảng.
 - [ ] RLS hoạt động.
 - [ ] Hồ sơ học sinh được lưu.
@@ -1095,3 +1105,43 @@ Nhiệm vụ đầu tiên:
 Sau khi báo cáo, dừng lại và chờ người dùng xác nhận.
 
 **Nguyên tắc cuối cùng:** Thực hiện đúng thứ tự, mỗi lần một nhiệm vụ nhỏ. Không tự suy diễn yêu cầu chưa được xác nhận. Chất lượng và tính đúng đắn quan trọng hơn tốc độ hoàn thành.
+
+---
+
+# 17. CÔNG VIỆC TẠM HOÃN (DEFERRED WORK)
+
+Ngày cập nhật: 05/12/2026
+
+## Supabase Backend & Authentication
+**Lý do:** Ưu tiên hoàn thiện Frontend trước, Backend sẽ tích hợp sau khi có môi trường Supabase production.
+
+### Đã chuẩn bị sẵn:
+- `database/schema.sql` - Schema 8 tables + RLS policies + triggers
+- `database/rpc_functions.sql` - RPC functions: `complete_practice`, `get_user_dashboard`, `check_and_award_badges`, `get_user_mistakes`, `update_user_streak`, `get_chapter_lessons`, `get_chapter_level_questions`, `get_leaderboard`
+- `js/supabase.js` - Client config (cần điền anon key thật tại line 14)
+- `js/auth.js` - Auth UI logic (signup/login/logout/reset password, OAuth Google/GitHub)
+- Frontend pages: `login.html`, `register.html` - Hoàn thiện UI
+
+### Cần làm khi tích hợp:
+1. **Deploy Supabase**: Tạo project, chạy `schema.sql` + `rpc_functions.sql` trong SQL Editor
+2. **Cấu hình Auth**: Enable email/password, OAuth providers (Google, GitHub), cấu hình redirect URLs
+3. **Anon key**: Cập nhật `js/supabase.js:14` với key từ Supabase Dashboard
+4. **Trigger verification**: Test `on_auth_user_created` tạo `profiles` + `user_gamification` tự động
+5. **RPC integration**: Thay thế localStorage calls trong:
+   - `js/quiz.js` → `complete_practice()`
+   - `js/mistakes.js` → `getMistakes()`, `fixMistake()`
+   - `js/dashboard.js` → `getUserDashboard()`
+   - `js/thanh-tich.js` → `getLeaderboard()`, `getUserBadges()`
+   - `js/hanh-trinh.js` → `getUserLevelProgress()`
+   - `js/hoc-toan.html` → `getChapterLessons()`
+6. **RLS testing**: Verify không truy cập được dữ liệu user khác
+7. **Vercel deploy**: Connect GitHub, set environment variables
+8. **E2E test**: Signup → Login → Learn → Practice → Dashboard updates
+
+### Ưu tiên sau khi deploy:
+- [ ] Supabase project setup & schema deploy
+- [ ] Auth flow end-to-end
+- [ ] Gamification RPC integration
+- [ ] Mistake notebook sync
+- [ ] Leaderboard real data
+- [ ] Vercel deployment

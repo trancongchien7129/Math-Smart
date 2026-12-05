@@ -92,7 +92,7 @@ function notifyAuthState(session) {
 }
 
 // =========================================
-// Database Helper Functions
+// Database Helper Functions (RPC-based)
 // =========================================
 
 /**
@@ -129,132 +129,95 @@ async function upsertProfile(profileData) {
 }
 
 /**
- * Get user stats (XP, Level, Streak)
+ * Get user dashboard data (single RPC call)
+ * Returns: profile, gamification, chapters, recentQuizzes, mistakesSummary
  */
-async function getUserStats(userId) {
+async function getUserDashboard(userId) {
   if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
 
   const { data, error } = await supabase
-    .from('user_stats')
-    .select('*')
-    .eq('user_id', userId)
-    .single();
+    .rpc('get_user_dashboard', { p_user_id: userId });
 
   return { data, error };
 }
 
 /**
- * Get learning progress for all chapters
+ * Complete practice atomically via RPC
+ * Handles: quiz_results insert + XP + level progress + streak + badges
  */
-async function getLearningProgress(userId) {
-  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
-
-  const { data, error } = await supabase
-    .from('learning_progress')
-    .select('*')
-    .eq('user_id', userId)
-    .eq('course_id', window.MS_APP.config.courseId)
-    .order('chapter_id');
-
-  return { data: data || [], error };
-}
-
-/**
- * Get learning progress for specific chapter
- */
-async function getChapterProgress(userId, chapterId) {
+async function completePractice(practiceData) {
   if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
 
   const { data, error } = await supabase
-    .from('learning_progress')
-    .select('*')
-    .eq('user_id', userId)
-    .eq('course_id', window.MS_APP.config.courseId)
-    .eq('chapter_id', chapterId)
-    .single();
-
-  return { data, error };
-}
-
-/**
- * Update chapter progress (unlock level, complete lessons)
- */
-async function updateChapterProgress(userId, chapterId, updates) {
-  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
-
-  const { data, error } = await supabase
-    .from('learning_progress')
-    .upsert({
-      user_id: userId,
-      course_id: window.MS_APP.config.courseId,
-      chapter_id: chapterId,
-      ...updates,
-      updated_at: new Date().toISOString()
-    })
-    .select()
-    .single();
-
-  return { data, error };
-}
-
-/**
- * Record quiz attempt (via RPC)
- */
-async function recordQuizAttempt(attemptData) {
-  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
-
-  // Sử dụng RPC function để đảm bảo bảo mật
-  const { data, error } = await supabase
-    .rpc('complete_quiz_attempt', {
-      p_user_id: attemptData.user_id,
-      p_chapter_id: attemptData.chapter_id,
-      p_level: attemptData.level,
-      p_topic: attemptData.topic,
-      p_total_questions: attemptData.total_questions,
-      p_correct_answers: attemptData.correct_answers,
-      p_earned_xp: attemptData.earned_xp,
-      p_answers: attemptData.answers // JSON array of { question_id, selected_answer, is_correct }
+    .rpc('complete_practice', {
+      p_user_id: practiceData.userId,
+      p_chapter_id: practiceData.chapterId,
+      p_level: practiceData.level,
+      p_score: practiceData.score,
+      p_correct_count: practiceData.correctCount,
+      p_total_questions: practiceData.totalQuestions,
+      p_time_spent: practiceData.timeSpent,
+      p_answers: practiceData.answers
     });
 
   return { data, error };
 }
 
 /**
- * Get quiz attempts history
+ * Get user gamification profile (XP, Level, Streak, Badges)
  */
-async function getQuizAttempts(userId, options = {}) {
-  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
+async function getUserGamification(userId) {
+  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
 
-  let query = supabase
-    .from('quiz_attempts')
+  const { data, error } = await supabase
+    .from('user_gamification')
     .select('*')
     .eq('user_id', userId)
-    .order('completed_at', { ascending: false });
+    .single();
 
-  if (options.chapterId) {
-    query = query.eq('chapter_id', options.chapterId);
-  }
-  if (options.level) {
-    query = query.eq('level', options.level);
-  }
-  if (options.limit) {
-    query = query.limit(options.limit);
-  }
+  return { data, error };
+}
 
-  const { data, error } = await query;
+/**
+ * Get chapter lessons
+ */
+async function getChapterLessons(chapterId) {
+  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
+
+  const { data, error } = await supabase
+    .rpc('get_chapter_lessons', { p_chapter_id: chapterId });
+
   return { data: data || [], error };
 }
 
 /**
- * Get quiz attempt answers
+ * Get questions for chapter level
  */
-async function getQuizAttemptAnswers(attemptId) {
+async function getChapterLevelQuestions(chapterId, level, limit = 20) {
   if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
 
   const { data, error } = await supabase
-    .from('quiz_attempt_answers')
+    .rpc('get_chapter_level_questions', {
+      p_chapter_id: chapterId,
+      p_level: level,
+      p_limit: limit
+    });
+
+  return { data: data || [], error };
+}
+
+/**
+ * Get user level progress for a chapter
+ */
+async function getUserLevelProgress(userId, chapterId) {
+  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
+
+  const { data, error } = await supabase
+    .from('user_level_progress')
     .select('*')
-    .eq('attempt_id', attemptId);
+    .eq('user_id', userId)
+    .eq('chapter_id', chapterId)
+    .order('level');
 
   return { data: data || [], error };
 }
@@ -265,37 +228,36 @@ async function getQuizAttemptAnswers(attemptId) {
 async function getMistakes(userId, options = {}) {
   if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
 
-  let query = supabase
-    .from('mistakes')
-    .select('*')
-    .eq('user_id', userId)
-    .order('first_wrong_at', { ascending: false });
+  const { data, error } = await supabase
+    .rpc('get_user_mistakes', {
+      p_user_id: userId,
+      p_chapter_id: options.chapterId || null,
+      p_level: options.level || null,
+      p_resolved: options.resolved !== undefined ? options.resolved : null,
+      p_limit: options.limit || 50
+    });
 
-  if (options.fixed !== undefined) {
-    query = query.eq('is_fixed', options.fixed);
-  }
-  if (options.topic) {
-    query = query.eq('topic', options.topic);
-  }
-  if (options.limit) {
-    query = query.limit(options.limit);
-  }
-
-  const { data, error } = await query;
   return { data: data || [], error };
 }
 
 /**
- * Add or update mistake
+ * Record mistake
  */
-async function upsertMistake(mistakeData) {
+async function recordMistake(mistakeData) {
   if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
 
   const { data, error } = await supabase
     .from('mistakes')
-    .upsert({
-      ...mistakeData,
-      first_wrong_at: mistakeData.first_wrong_at || new Date().toISOString()
+    .insert({
+      user_id: mistakeData.userId,
+      chapter_id: mistakeData.chapterId,
+      level: mistakeData.level,
+      question_id: mistakeData.questionId,
+      question_content: mistakeData.questionContent,
+      user_answer: mistakeData.userAnswer,
+      correct_answer: mistakeData.correctAnswer,
+      explanation: mistakeData.explanation,
+      tags: mistakeData.tags || []
     })
     .select()
     .single();
@@ -312,8 +274,8 @@ async function fixMistake(mistakeId) {
   const { data, error } = await supabase
     .from('mistakes')
     .update({
-      is_fixed: true,
-      fixed_at: new Date().toISOString()
+      resolved: true,
+      reviewed_at: new Date().toISOString()
     })
     .eq('id', mistakeId)
     .select()
@@ -323,28 +285,29 @@ async function fixMistake(mistakeId) {
 }
 
 /**
- * Get all achievements (public)
+ * Get all badges (public)
  */
-async function getAchievements() {
+async function getBadges() {
   if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
 
   const { data, error } = await supabase
-    .from('achievements')
+    .from('badges')
     .select('*')
+    .eq('is_active', true)
     .order('xp_reward');
 
   return { data: data || [], error };
 }
 
 /**
- * Get user achievements
+ * Get user badges
  */
-async function getUserAchievements(userId) {
+async function getUserBadges(userId) {
   if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
 
   const { data, error } = await supabase
-    .from('user_achievements')
-    .select('*, achievements(*)')
+    .from('user_badges')
+    .select('*, badges(*)')
     .eq('user_id', userId)
     .order('earned_at', { ascending: false });
 
@@ -352,43 +315,42 @@ async function getUserAchievements(userId) {
 }
 
 /**
- * Check and award achievements (via RPC)
+ * Get leaderboard
  */
-async function checkAchievements(userId) {
-  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
+async function getLeaderboard(limit = 10) {
+  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
 
   const { data, error } = await supabase
-    .rpc('check_and_award_achievements', { p_user_id: userId });
+    .rpc('get_leaderboard', { p_limit: limit });
 
-  return { data, error };
+  return { data: data || [], error };
 }
 
 /**
- * Get capability map (bản đồ năng lực)
- */
-async function getCapabilityMap(userId, chapterId = null) {
-  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
-
-  // Sử dụng RPC để tính toán phía server
-  const { data, error } = await supabase
-    .rpc('get_capability_map', {
-      p_user_id: userId,
-      p_chapter_id: chapterId
-    });
-
-  return { data, error };
-}
-
-/**
- * Update streak (via RPC)
+ * Update streak
  */
 async function updateStreak(userId) {
   if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
 
   const { data, error } = await supabase
-    .rpc('update_streak', { p_user_id: userId });
+    .rpc('update_user_streak', { p_user_id: userId });
 
   return { data, error };
+}
+
+/**
+ * Get chapters
+ */
+async function getChapters() {
+  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
+
+  const { data, error } = await supabase
+    .from('chapters')
+    .select('*')
+    .eq('is_active', true)
+    .order('order_index');
+
+  return { data: data || [], error };
 }
 
 // =========================================
@@ -482,24 +444,23 @@ window.MS_Supabase = {
   config: SUPABASE_CONFIG,
   subscribeAuthState,
   notifyAuthState,
-  // Database
+  // Database (RPC-based)
   getProfile,
   upsertProfile,
-  getUserStats,
-  getLearningProgress,
-  getChapterProgress,
-  updateChapterProgress,
-  recordQuizAttempt,
-  getQuizAttempts,
-  getQuizAttemptAnswers,
+  getUserDashboard,
+  completePractice,
+  getUserGamification,
+  getChapterLessons,
+  getChapterLevelQuestions,
+  getUserLevelProgress,
   getMistakes,
-  upsertMistake,
+  recordMistake,
   fixMistake,
-  getAchievements,
-  getUserAchievements,
-  checkAchievements,
-  getCapabilityMap,
+  getBadges,
+  getUserBadges,
+  getLeaderboard,
   updateStreak,
+  getChapters,
   // Realtime
   subscribeToTable,
   unsubscribeFromTable,

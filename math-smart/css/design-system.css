@@ -65,6 +65,32 @@
   --transition-slow: 0.25s ease;
   --transition-bounce: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 
+  /* Motion tokens - Duolingo-inspired */
+  --motion-duration-instant: 50ms;
+  --motion-duration-fast: 120ms;
+  --motion-duration-base: 200ms;
+  --motion-duration-slow: 300ms;
+  --motion-duration-slower: 450ms;
+  --motion-duration-celebration: 800ms;
+
+  --motion-ease-linear: linear;
+  --motion-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --motion-ease-in: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+  --motion-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-ease-spring-gentle: cubic-bezier(0.34, 1.2, 0.64, 1);
+  --motion-ease-sharp: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-elastic: cubic-bezier(0.68, -0.55, 0.27, 1.55);
+
+  --motion-button-press: transform var(--motion-duration-instant) var(--motion-ease-out);
+  --motion-button-release: transform var(--motion-duration-fast) var(--motion-ease-spring);
+  --motion-card-hover: transform var(--motion-duration-fast) var(--motion-ease-out), box-shadow var(--motion-duration-fast) var(--motion-ease-out);
+  --motion-modal-enter: opacity var(--motion-duration-base) var(--motion-ease-out), transform var(--motion-duration-base) var(--motion-ease-spring);
+  --motion-modal-exit: opacity var(--motion-duration-fast) var(--motion-ease-in), transform var(--motion-duration-fast) var(--motion-ease-in);
+  --motion-progress-fill: width var(--motion-duration-slow) var(--motion-ease-out);
+  --motion-tab-indicator: transform var(--motion-duration-base) var(--motion-ease-spring-gentle);
+  --motion-nav-transition: transform var(--motion-duration-base) var(--motion-ease-out), opacity var(--motion-duration-base) var(--motion-ease-out);
+
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
   --font-display: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -132,6 +158,14 @@
 
 /* --- Reduced Motion --- */
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-instant: 0.01ms;
+    --motion-duration-fast: 0.01ms;
+    --motion-duration-base: 0.01ms;
+    --motion-duration-slow: 0.01ms;
+    --motion-duration-slower: 0.01ms;
+    --motion-duration-celebration: 0.01ms;
+  }
   *,
   *::before,
   *::after {
@@ -1483,6 +1517,37 @@ small {
 .table tr:hover td { background: var(--bg-secondary); }
 .table td { color: var(--text-primary); }
 
-/* --- Separator --- */
-.separator { display: flex; align-items: center; gap: 1rem; color: var(--text-muted); font-size: 0.8125rem; }
-.separator::before, .separator::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* --- Motion Keyframes --- */
+@keyframes answerCorrect {
+  0% { transform: scale(0.5); opacity: 0; }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes xpPopup {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-40px) scale(1.1); opacity: 0; }
+}
+@keyframes progressShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+@keyframes slideInRight {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes fadeScaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* --- Motion Utility Classes --- */
+.motion-safe { }
+.motion-reduced { animation: none !important; transition: none !important; }

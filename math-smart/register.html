@@ -10,26 +10,21 @@
 </head>
 <body>
   <header class="site-header" role="banner">
-    <div class="container">
-      <a href="index.html" class="logo" aria-label="Math Smart - Trang chủ">
-        <svg class="logo-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="url(#logoGradient)"/>
-          <path d="M8 16L14 22L24 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <defs>
-            <linearGradient id="logoGradient" x1="0" y1="0" x2="32" y2="32">
-              <stop offset="0%" stop-color="#6366F1"/>
-              <stop offset="100%" stop-color="#8B5CF6"/>
-            </linearGradient>
-          </defs>
-        </svg>
-        <span class="logo-text">Math Smart</span>
+    <div class="header-left">
+      <a href="index.html" class="header-logo" aria-label="Math Smart - Trang chủ">
+        <span class="header-logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2C8 2 5 5 5 9s3 7 7 7 7-3 7-7-3-7-7-7z"/>
+            <path d="M12 6v6l4 4"/>
+          </svg>
+        </span>
+        <span class="header-logo-text">Math Smart</span>
       </a>
     </div>
   </header>
 
   <main class="auth-main" role="main">
-    <div class="container">
-      <div class="auth-card">
+    <div class="auth-card">
         <div class="auth-header">
           <h1 class="auth-title">Tạo tài khoản mới</h1>
           <p class="auth-subtitle">Bắt đầu hành trình chinh phục Toán 10 ngay hôm nay</p>
@@ -112,13 +107,12 @@
           </button>
         </div>
       </div>
-    </div>
+
+    <p class="auth-note">Bằng cách đăng ký, bạn đồng ý với <a href="#">Điều khoản sử dụng</a> và <a href="#">Chính sách bảo mật</a> của Math Smart.</p>
   </main>
 
   <footer class="site-footer" role="contentinfo">
-    <div class="container">
-      <p>&copy; 2025 Math Smart. Bản demo dự án học tập.</p>
-    </div>
+    <p>&copy; 2025 Math Smart. Bản demo dự án học tập.</p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
