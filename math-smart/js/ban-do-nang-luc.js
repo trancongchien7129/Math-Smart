@@ -1,397 +1,588 @@
-/* =========================================
-   Math Smart - ban-do-nang-luc.js
-   Bản đồ năng lực - Tổng quan & Chi tiết theo chương
-   ========================================= */
+/**
+ * Math Smart - ban-do-nang-luc.js
+ * Competency Map page logic - Radar chart, Interactive map, Recommendations
+ */
 
-const MS_BanDoNangLuc = (function() {
+(function() {
   'use strict';
 
-  // State
-  let state = {
-    chapters: [],
-    overview: {},
-    chapterDetails: {},
-    currentView: 'overview', // 'overview', 'chapter'
-    currentChapterId: null
+  // =========================================
+  // COMPETENCY DATA
+  // =========================================
+  const COMPETENCIES = [
+    // Chapter 1: Hàm số
+    { id: 'c1_1', chapterId: 'chapter_01', chapter: 1, name: 'Khái niệm hàm số', shortName: 'Hàm số', x: 100, y: 150, prerequisites: [] },
+    { id: 'c1_2', chapterId: 'chapter_01', chapter: 1, name: 'Hàm số bậc nhất', shortName: 'Bậc 1', x: 250, y: 100, prerequisites: ['c1_1'] },
+    { id: 'c1_3', chapterId: 'chapter_01', chapter: 1, name: 'Hàm số bậc hai', shortName: 'Bậc 2', x: 250, y: 200, prerequisites: ['c1_1'] },
+    { id: 'c1_4', chapterId: 'chapter_01', chapter: 1, name: 'PT & BPT bậc 2', shortName: 'PT/BPT', x: 400, y: 150, prerequisites: ['c1_2', 'c1_3'] },
+
+    // Chapter 2: Mũ & Logarit
+    { id: 'c2_1', chapterId: 'chapter_02', chapter: 2, name: 'Hàm số mũ', shortName: 'Mũ', x: 100, y: 350, prerequisites: [] },
+    { id: 'c2_2', chapterId: 'chapter_02', chapter: 2, name: 'Logarit', shortName: 'Logarit', x: 250, y: 300, prerequisites: ['c2_1'] },
+    { id: 'c2_3', chapterId: 'chapter_02', chapter: 2, name: 'PT mũ & logarit', shortName: 'PT mũ/log', x: 250, y: 400, prerequisites: ['c2_2'] },
+    { id: 'c2_4', chapterId: 'chapter_02', chapter: 2, name: 'BPT mũ & logarit', shortName: 'BPT mũ/log', x: 400, y: 350, prerequisites: ['c2_3'] },
+
+    // Chapter 3: Lượng giác
+    { id: 'c3_1', chapterId: 'chapter_03', chapter: 3, name: 'Góc radian & CTLG', shortName: 'Radian/CTLG', x: 100, y: 550, prerequisites: [] },
+    { id: 'c3_2', chapterId: 'chapter_03', chapter: 3, name: 'PT lượng giác', shortName: 'PT lượng giác', x: 250, y: 550, prerequisites: ['c3_1'] },
+
+    // Chapter 4: Tổ hợp & Xác suất
+    { id: 'c4_1', chapterId: 'chapter_04', chapter: 4, name: 'Quy tắc đếm, HV, TH, Newton', shortName: 'Tổ hợp', x: 100, y: 750, prerequisites: [] },
+    { id: 'c4_2', chapterId: 'chapter_04', chapter: 4, name: 'Xác suất & Biến ngẫu nhiên', shortName: 'Xác suất', x: 250, y: 750, prerequisites: ['c4_1'] },
+
+    // Chapter 5: Hình học phẳng
+    { id: 'c5_1', chapterId: 'chapter_05', chapter: 5, name: 'Đường thẳng & Đường tròn', shortName: 'ĐT & ĐT', x: 100, y: 950, prerequisites: [] },
+    { id: 'c5_2', chapterId: 'chapter_05', chapter: 5, name: 'Vectơ mặt phẳng', shortName: 'Vectơ', x: 250, y: 950, prerequisites: ['c5_1'] }
+  ];
+
+  const CHAPTER_COLORS = {
+    1: '#3B82F6', // blue
+    2: '#10B981', // emerald
+    3: '#F59E0B', // amber
+    4: '#EC4899', // pink
+    5: '#06B6D4'  // cyan
   };
 
-  // DOM Elements
-  let elements = {};
+  const RADAR_AXES = [
+    { key: 'concept', label: 'Hiểu khái niệm', color: '#3B82F6' },
+    { key: 'application', label: 'Vận dụng', color: '#10B981' },
+    { key: 'problem_solving', label: 'Giải quyết vấn đề', color: '#F59E0B' },
+    { key: 'reasoning', label: 'Suy luận chứng minh', color: '#EC4899' },
+    { key: 'connection', label: 'Liên kết kiến thức', color: '#06B6D4' }
+  ];
 
-  // Initialize
-  async function init() {
-    cacheElements();
-    await loadData();
-    bindEvents();
-    detectViewFromHash();
-    render();
-  }
+  // =========================================
+  // STATE
+  // =========================================
+  let userCompetencyData = {};
+  let radarChart = null;
 
-  // Cache DOM
-  function cacheElements() {
-    elements = {
-      viewOverview: document.getElementById('viewOverview'),
-      viewChapter: document.getElementById('viewChapter'),
-      overallMastery: document.getElementById('overallMastery'),
-      masteryFill: document.getElementById('masteryFill'),
-      masteryText: document.getElementById('masteryText'),
-      totalXP: document.getElementById('totalXP'),
-      totalQuestions: document.getElementById('totalQuestions'),
-      streak: document.getElementById('streak'),
-      chapterMasteryGrid: document.getElementById('chapterMasteryGrid'),
-      chapterTitle: document.getElementById('chapterTitle'),
-      chapterMastery: document.getElementById('chapterMastery'),
-      chapterMasteryFill: document.getElementById('chapterMasteryFill'),
-      chapterMasteryText: document.getElementById('chapterMasteryText'),
-      chapterXP: document.getElementById('chapterXP'),
-      chapterQuestions: document.getElementById('chapterQuestions'),
-      chapterTime: document.getElementById('chapterTime'),
-      levelBars: document.getElementById('levelBars'),
-      topicMastery: document.getElementById('topicMastery'),
-      btnBackOverview: document.getElementById('btnBackOverview'),
-      loadingOverlay: document.getElementById('loadingOverlay')
+  // =========================================
+  // ELEMENTS
+  // =========================================
+  const elements = {
+    radarCanvas: document.getElementById('radarCanvas'),
+    radarLegend: document.getElementById('radarLegend'),
+    competencyMap: document.getElementById('competencyMap'),
+    recommendationsGrid: document.getElementById('recommendationsGrid'),
+    breakdownList: document.getElementById('breakdownList'),
+    refreshMapBtn: document.getElementById('refreshMapBtn')
+  };
+
+  // =========================================
+  // UTILITIES
+  // =========================================
+  function getIcon(name) {
+    const icons = {
+      'book-open': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+      'target': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+      'lightbulb': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M12 11a4 4 0 000-8 3.5 3.5 0 00-7 0 4 4 0 010 8h0"/></svg>`,
+      'trending-up': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 18 23 18 23 12"/></svg>`,
+      'alert-triangle': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
     };
+    return icons[name] || '';
   }
 
-  // Load Data
-  async function loadData() {
-    showLoading(true);
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `<span class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span><div class="toast-content"><p class="toast-message">${message}</p></div><button class="toast-close" aria-label="Đóng">&times;</button>`;
+    container.appendChild(toast);
+    toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
+    setTimeout(() => toast.remove(), 5000);
+  }
+
+  // =========================================
+  // DATA LOADING
+  // =========================================
+  async function loadCompetencyData() {
+    // Load from localStorage
     try {
-      if (window.MS_Chapters) {
-        state.chapters = window.MS_Chapters.getAll();
+      const stored = localStorage.getItem('ms_competency_data');
+      if (stored) {
+        userCompetencyData = JSON.parse(stored);
       }
+    } catch (e) {
+      userCompetencyData = {};
+    }
 
-      if (window.MS_Supabase && window.MS_Auth && window.MS_Auth.isLoggedIn()) {
-        const progress = await window.MS_Supabase.getUserProgress();
-        if (progress) {
-          state.overview = progress.overview || {};
-          state.chapterDetails = progress.chapterDetails || {};
+    // Generate demo data if empty
+    if (Object.keys(userCompetencyData).length === 0) {
+      generateDemoData();
+    }
+
+    // Try Supabase
+    if (window.MS_Supabase?.isConfigured) {
+      try {
+        const user = JSON.parse(localStorage.getItem('ms_user') || '{}');
+        if (user.id) {
+          const { data, error } = await window.MS_Supabase.client
+            .from('competency_scores')
+            .select('*')
+            .eq('user_id', user.id);
+
+          if (data && !error) {
+            data.forEach(d => {
+              userCompetencyData[d.competency_id] = {
+                score: d.score,
+                attempts: d.attempts,
+                lastUpdated: d.updated_at,
+                details: d.details
+              };
+            });
+            localStorage.setItem('ms_competency_data', JSON.stringify(userCompetencyData));
+          }
         }
-      } else {
-        // Demo data
-        state.overview = getDemoOverview();
-        state.chapterDetails = getDemoChapterDetails();
+      } catch (e) {
+        console.log('[CompetencyMap] Supabase load failed');
       }
-
-      computeDerivedData();
-    } catch (error) {
-      console.error('Error loading capability map:', error);
-      MS_UI.toast('Không thể tải bản đồ năng lực', 'error');
-    } finally {
-      showLoading(false);
     }
   }
 
-  // Demo Data
-  function getDemoOverview() {
-    return {
-      totalXP: 2850,
-      totalQuestions: 156,
-      correctQuestions: 124,
-      streak: 7,
-      longestStreak: 12,
-      chaptersCompleted: 1,
-      levelsCompleted: 8,
-      masteryPercent: 68
-    };
-  }
-
-  function getDemoChapterDetails() {
-    return {
-      'chapter-1': {
-        masteryPercent: 85,
-        xpEarned: 1200,
-        questionsAttempted: 45,
-        correctCount: 38,
-        timeSpent: 3600000, // ms
-        levels: {
-          1: { completed: 10, total: 10, bestScore: 95, mastery: 95 },
-          2: { completed: 10, total: 10, bestScore: 88, mastery: 88 },
-          3: { completed: 8, total: 10, bestScore: 80, mastery: 75 },
-          4: { completed: 5, total: 10, bestScore: 70, mastery: 60 },
-          5: { completed: 3, total: 10, bestScore: 65, mastery: 55 }
-        },
-        topics: {
-          'Định nghĩa hàm số bậc hai': 90,
-          'Đồ thị parabol': 85,
-          'Đỉnh, trục đối xứng': 88,
-          'Vị trí tương đối': 75,
-          'Bất phương trình bậc hai': 70
+  function generateDemoData() {
+    COMPETENCIES.forEach(comp => {
+      const baseScore = 30 + Math.random() * 60;
+      userCompetencyData[comp.id] = {
+        score: Math.round(baseScore),
+        attempts: Math.floor(Math.random() * 5) + 1,
+        lastUpdated: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
+        details: {
+          concept: Math.round(baseScore + (Math.random() - 0.5) * 20),
+          application: Math.round(baseScore + (Math.random() - 0.5) * 20),
+          problem_solving: Math.round(baseScore + (Math.random() - 0.5) * 20),
+          reasoning: Math.round(baseScore + (Math.random() - 0.5) * 20),
+          connection: Math.round(baseScore + (Math.random() - 0.5) * 20)
         }
-      },
-      'chapter-2': {
-        masteryPercent: 45,
-        xpEarned: 650,
-        questionsAttempted: 28,
-        correctCount: 18,
-        timeSpent: 1800000,
-        levels: {
-          1: { completed: 8, total: 10, bestScore: 80, mastery: 70 },
-          2: { completed: 5, total: 10, bestScore: 65, mastery: 55 },
-          3: { completed: 2, total: 10, bestScore: 50, mastery: 40 },
-          4: { completed: 0, total: 10, bestScore: 0, mastery: 0 },
-          5: { completed: 0, total: 10, bestScore: 0, mastery: 0 }
-        },
-        topics: {
-          'Khái niệm lượng giác': 60,
-          'Đường tròn lượng giác': 55,
-          'Công thức lượng giác': 45,
-          'Phương trình lượng giác': 35
-        }
-      }
-    };
+      };
+    });
+    localStorage.setItem('ms_competency_data', JSON.stringify(userCompetencyData));
   }
 
-  // Compute Derived Data
-  function computeDerivedData() {
-    // Already computed in demo data
+  function getCompetencyScore(compId) {
+    return userCompetencyData[compId]?.score || 0;
   }
 
-  // Bind Events
-  function bindEvents() {
-    // Chapter cards click
-    if (elements.chapterMasteryGrid) {
-      elements.chapterMasteryGrid.addEventListener('click', (e) => {
-        const card = e.target.closest('.chapter-mastery-card');
-        if (card) {
-          showChapterDetail(card.dataset.chapterId);
+  function getCompetencyStatus(compId) {
+    const score = getCompetencyScore(compId);
+    if (score === 0) return 'locked';
+    if (score < 40) return 'weak';
+    if (score < 60) return 'learning';
+    if (score < 80) return 'good';
+    return 'mastered';
+  }
+
+  function getChapterAverage(chapter) {
+    const comps = COMPETENCIES.filter(c => c.chapter === chapter);
+    if (comps.length === 0) return 0;
+    const sum = comps.reduce((acc, c) => acc + getCompetencyScore(c.id), 0);
+    return Math.round(sum / comps.length);
+  }
+
+  function getRadarData() {
+    const axes = RADAR_AXES.map(axis => {
+      let total = 0, count = 0;
+      COMPETENCIES.forEach(comp => {
+        const data = userCompetencyData[comp.id]?.details;
+        if (data && data[axis.key] !== undefined) {
+          total += data[axis.key];
+          count++;
         }
       });
-    }
-
-    // Back button
-    if (elements.btnBackOverview) {
-      elements.btnBackOverview.addEventListener('click', showOverview);
-    }
-
-    // Hash change
-    window.addEventListener('hashchange', detectViewFromHash);
+      return count > 0 ? Math.round(total / count) : 0;
+    });
+    return axes;
   }
 
-  // Detect View from Hash
-  function detectViewFromHash() {
-    const hash = window.location.hash.slice(1);
-    if (hash && hash.startsWith('chapter-')) {
-      const chapterId = hash;
-      if (state.chapters.find(c => c.id === chapterId)) {
-        showChapterDetail(chapterId);
-        return;
+  // =========================================
+  // RENDER: RADAR CHART
+  // =========================================
+  function renderRadarChart() {
+    if (!elements.radarCanvas) return;
+
+    const ctx = elements.radarCanvas.getContext('2d');
+    const data = getRadarData();
+    const labels = RADAR_AXES.map(a => a.label);
+
+    if (radarChart) {
+      radarChart.data.datasets[0].data = data;
+      radarChart.update();
+      return;
+    }
+
+    radarChart = new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Năng lực hiện tại',
+          data,
+          backgroundColor: 'rgba(37, 99, 235, 0.15)',
+          borderColor: '#2563EB',
+          borderWidth: 2,
+          pointBackgroundColor: '#2563EB',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        scales: {
+          r: {
+            angleLines: { color: 'rgba(148, 163, 184, 0.3)' },
+            grid: { color: 'rgba(148, 163, 184, 0.2)' },
+            pointLabels: {
+              font: { size: 12, weight: '500', family: 'Inter' },
+              color: '#475569',
+              padding: 16
+            },
+            ticks: {
+              backdropColor: 'transparent',
+              color: '#94A3B8',
+              font: { size: 10, family: 'Inter' },
+              stepSize: 20,
+              maxTicksLimit: 6
+            },
+            min: 0,
+            max: 100
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#1E293B',
+            titleFont: { family: 'Inter', weight: '600' },
+            bodyFont: { family: 'Inter' },
+            padding: 12,
+            callbacks: {
+              label: ctx => `${ctx.dataset.label}: ${ctx.raw}%`
+            }
+          }
+        },
+        elements: {
+          line: { tension: 0.3 }
+        }
       }
-    }
-    showOverview();
-  }
+    });
 
-  // Render
-  function render() {
-    if (state.currentView === 'overview') {
-      renderOverview();
-    } else {
-      renderChapterDetail();
-    }
-  }
-
-  // Show Overview
-  function showOverview() {
-    state.currentView = 'overview';
-    state.currentChapterId = null;
-    updateHash('');
-
-    if (elements.viewOverview) elements.viewOverview.style.display = 'block';
-    if (elements.viewChapter) elements.viewChapter.style.display = 'none';
-
-    renderOverview();
-    scrollToTop();
-  }
-
-  // Render Overview
-  function renderOverview() {
-    // Overall mastery
-    const mastery = state.overview.masteryPercent || 0;
-    if (elements.masteryFill) elements.masteryFill.style.width = `${mastery}%`;
-    if (elements.masteryText) elements.masteryText.textContent = `${mastery}%`;
-    if (elements.overallMastery) {
-      // Animate number
-      animateNumber(elements.overallMastery, mastery);
-    }
-
-    // Stats
-    if (elements.totalXP) animateNumber(elements.totalXP, state.overview.totalXP || 0);
-    if (elements.totalQuestions) animateNumber(elements.totalQuestions, state.overview.totalQuestions || 0);
-    if (elements.streak) animateNumber(elements.streak, state.overview.streak || 0);
-
-    // Chapter mastery grid
-    if (elements.chapterMasteryGrid) {
-      elements.chapterMasteryGrid.innerHTML = state.chapters.map(chapter => {
-        const detail = state.chapterDetails[chapter.id] || { masteryPercent: 0, xpEarned: 0, levels: {} };
-        const completedLevels = Object.values(detail.levels).filter(l => l.mastery >= 70).length;
-
-        return `
-          <article class="chapter-mastery-card" data-chapter-id="${chapter.id}">
-            <div class="chapter-mastery-header">
-              <div class="chapter-mastery-number">${chapter.number}</div>
-              <div class="chapter-mastery-info">
-                <h3>${chapter.title}</h3>
-                <p>${chapter.shortDesc}</p>
-              </div>
-            </div>
-            <div class="chapter-mastery-progress">
-              <div class="mastery-circle" style="--mastery: ${detail.masteryPercent}%">
-                <span class="mastery-value">${detail.masteryPercent}%</span>
-              </div>
-              <div class="mastery-stats">
-                <span>${completedLevels}/5 cấp độ</span>
-                <span>${detail.xpEarned || 0} XP</span>
-              </div>
-            </div>
-            <div class="chapter-mastery-levels">
-              ${[1,2,3,4,5].map(l => {
-                const level = detail.levels[l] || { mastery: 0 };
-                return `<div class="level-indicator ${level.mastery >= 70 ? 'mastered' : level.mastery > 0 ? 'learning' : ''}" title="Cấp độ ${l}: ${level.mastery}%"></div>`;
-              }).join('')}
-            </div>
-            <button class="btn btn-primary btn-block btn-sm">Xem chi tiết</button>
-          </article>
-        `;
-      }).join('');
-    }
-  }
-
-  // Show Chapter Detail
-  function showChapterDetail(chapterId) {
-    const chapter = state.chapters.find(c => c.id === chapterId);
-    if (!chapter) return;
-
-    state.currentView = 'chapter';
-    state.currentChapterId = chapterId;
-    updateHash(chapterId);
-
-    if (elements.viewOverview) elements.viewOverview.style.display = 'none';
-    if (elements.viewChapter) elements.viewChapter.style.display = 'block';
-
-    renderChapterDetail();
-    scrollToTop();
-  }
-
-  // Render Chapter Detail
-  function renderChapterDetail() {
-    const chapter = state.chapters.find(c => c.id === state.currentChapterId);
-    const detail = state.chapterDetails[state.currentChapterId] || {};
-
-    // Title
-    if (elements.chapterTitle) {
-      elements.chapterTitle.innerHTML = `
-        <span class="chapter-number-badge">${chapter.number}</span>
-        ${chapter.title}
-      `;
-    }
-
-    // Mastery
-    const mastery = detail.masteryPercent || 0;
-    if (elements.chapterMasteryFill) elements.chapterMasteryFill.style.width = `${mastery}%`;
-    if (elements.chapterMasteryText) elements.chapterMasteryText.textContent = `${mastery}%`;
-    if (elements.chapterMastery) animateNumber(elements.chapterMastery, mastery);
-
-    // Stats
-    if (elements.chapterXP) animateNumber(elements.chapterXP, detail.xpEarned || 0);
-    if (elements.chapterQuestions) animateNumber(elements.chapterQuestions, detail.questionsAttempted || 0);
-    if (elements.chapterTime) elements.chapterTime.textContent = MS_Utils.formatTime(detail.timeSpent || 0);
-
-    // Level bars
-    if (elements.levelBars) {
-      elements.levelBars.innerHTML = [1,2,3,4,5].map(level => {
-        const levelData = detail.levels?.[level] || { completed: 0, total: 10, bestScore: 0, mastery: 0 };
-        const percent = levelData.mastery || 0;
-        const isMastered = percent >= 70;
-
-        return `
-          <div class="level-bar-item">
-            <div class="level-bar-header">
-              <span class="level-bar-label">Cấp độ ${level}</span>
-              <span class="level-bar-percent">${percent}%</span>
-            </div>
-            <div class="level-bar-track">
-              <div class="level-bar-fill ${isMastered ? 'mastered' : ''}" style="width: ${percent}%"></div>
-            </div>
-            <div class="level-bar-stats">
-              <span>${levelData.completed}/${levelData.total} câu</span>
-              <span>Best: ${levelData.bestScore}%</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // Topic mastery
-    if (elements.topicMastery && detail.topics) {
-      elements.topicMastery.innerHTML = Object.entries(detail.topics).map(([topic, percent]) => `
-        <div class="topic-mastery-item">
-          <div class="topic-mastery-header">
-            <span class="topic-name">${topic}</span>
-            <span class="topic-percent">${percent}%</span>
-          </div>
-          <div class="topic-mastery-bar">
-            <div class="topic-mastery-fill" style="width: ${percent}%"></div>
-          </div>
+    // Render legend
+    if (elements.radarLegend) {
+      elements.radarLegend.innerHTML = RADAR_AXES.map((axis, i) => `
+        <div class="radar-legend-item">
+          <span class="radar-legend-color" style="background: ${axis.color}"></span>
+          <span class="radar-legend-label">${axis.label}</span>
+          <span class="radar-legend-value">${data[i]}%</span>
         </div>
       `).join('');
     }
   }
 
-  // Animate Number
-  function animateNumber(element, target) {
-    if (!element) return;
-    const start = parseInt(element.textContent) || 0;
-    const duration = 800;
-    const startTime = performance.now();
+  // =========================================
+  // RENDER: COMPETENCY MAP
+  // =========================================
+  function renderCompetencyMap() {
+    if (!elements.competencyMap) return;
 
-    function update(currentTime) {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const current = Math.round(start + (target - start) * eased);
-      element.textContent = current.toLocaleString();
+    const mapWidth = 550;
+    const mapHeight = 1100;
 
-      if (progress < 1) {
-        requestAnimationFrame(update);
-      }
+    let svgConnections = '';
+    COMPETENCIES.forEach(comp => {
+      comp.prerequisites.forEach(preId => {
+        const pre = COMPETENCIES.find(c => c.id === preId);
+        if (pre) {
+          const color = getCompetencyStatus(preId) === 'mastered' ? '#22C55E' : '#E2E8F0';
+          svgConnections += `
+            <line class="competency-connection" x1="${pre.x + 32}" y1="${pre.y + 32}" x2="${comp.x + 32}" y2="${comp.y + 32}" stroke="${color}" stroke-width="2" stroke-dasharray="${getCompetencyStatus(preId) === 'mastered' ? '0' : '5,5'}"/>
+          `;
+        }
+      });
+    });
+
+    let svgNodes = '';
+    COMPETENCIES.forEach(comp => {
+      const status = getCompetencyStatus(comp.id);
+      const score = getCompetencyScore(comp.id);
+      const color = CHAPTER_COLORS[comp.chapter] || '#64748B';
+      const prereqMet = comp.prerequisites.every(p => getCompetencyStatus(p) !== 'locked');
+
+      let nodeClass = `competency-node ${status}`;
+      if (!prereqMet && status !== 'locked') nodeClass += ' prereq-missing';
+
+      svgNodes += `
+        <div class="${nodeClass}" style="left: ${comp.x}px; top: ${comp.y}px;" data-id="${comp.id}" data-chapter="${comp.chapter}" role="button" tabindex="0" aria-label="${comp.name}: ${status === 'locked' ? 'Đã khóa' : score + '%'}">
+          <div class="competency-node-icon" style="background: ${status === 'locked' ? '#E2E8F0' : color};">
+            ${status === 'mastered' ? getIcon('check') : status === 'locked' ? getIcon('lock') : ''}
+          </div>
+          <span class="competency-node-name">${comp.shortName}</span>
+          <div class="competency-node-progress">
+            <div class="competency-node-progress-fill" style="width: ${score}%; background: ${color}"></div>
+          </div>
+        </div>
+      `;
+    });
+
+    elements.competencyMap.innerHTML = `
+      <svg class="competency-svg" width="${mapWidth}" height="${mapHeight}" style="position: absolute; top: 0; left: 0; pointer-events: none; z-index: 1;">
+        ${svgConnections}
+      </svg>
+      <div class="competency-nodes" style="position: relative; z-index: 2;">
+        ${svgNodes}
+      </div>
+      <div class="competency-legend">
+        <div class="legend-row">
+          <span class="legend-item locked"><span class="legend-dot" style="background: #E2E8F0"></span>Đã khóa</span>
+          <span class="legend-item weak"><span class="legend-dot" style="background: #EF4444"></span>Yếu (<40%)</span>
+          <span class="legend-item learning"><span class="legend-dot" style="background: #F59E0B"></span>Đang học (40-60%)</span>
+        </div>
+        <div class="legend-row">
+          <span class="legend-item good"><span class="legend-dot" style="background: #3B82F6"></span>Khá (60-80%)</span>
+          <span class="legend-item mastered"><span class="legend-dot" style="background: #22C55E"></span>Thành thạo (>80%)</span>
+        </div>
+      </div>
+    `;
+
+    // Bind click events
+    elements.competencyMap.querySelectorAll('.competency-node').forEach(node => {
+      node.addEventListener('click', () => showCompetencyDetail(node.dataset.id));
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          showCompetencyDetail(node.dataset.id);
+        }
+      });
+    });
+  }
+
+  // =========================================
+  // RENDER: RECOMMENDATIONS
+  // =========================================
+  function renderRecommendations() {
+    if (!elements.recommendationsGrid) return;
+
+    // Find weak areas
+    const weakCompetencies = COMPETENCIES
+      .filter(c => getCompetencyScore(c.id) > 0 && getCompetencyScore(c.id) < 60)
+      .sort((a, b) => getCompetencyScore(a.id) - getCompetencyScore(b.id))
+      .slice(0, 6);
+
+    if (weakCompetencies.length === 0) {
+      elements.recommendationsGrid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1/-1;">
+          <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <h3 class="empty-state-title">Tuyệt vời!</h3>
+          <p class="empty-state-message">Bạn không có điểm yếu nào đáng kể. Hãy thử thách bản thân với cấp độ cao hơn!</p>
+        </div>
+      `;
+      return;
     }
 
-    requestAnimationFrame(update);
+    elements.recommendationsGrid.innerHTML = weakCompetencies.map(comp => {
+      const score = getCompetencyScore(comp.id);
+      const chapter = window.MS_ChaptersUtils.getById(comp.chapterId);
+      return `
+        <article class="recommendation-card">
+          <div class="recommendation-header" style="border-left-color: ${CHAPTER_COLORS[comp.chapter] || '#64748B'}">
+            <div class="recommendation-icon" style="background: ${CHAPTER_COLORS[comp.chapter] || '#64748B'}20; color: ${CHAPTER_COLORS[comp.chapter] || '#64748B'}">
+              ${getIcon('lightbulb')}
+            </div>
+            <div class="recommendation-score">${score}%</div>
+          </div>
+          <h4 class="recommendation-title">${comp.name}</h4>
+          <p class="recommendation-chapter">${chapter?.title || 'Chương'} • ${comp.shortName}</p>
+          <div class="recommendation-actions">
+            <a href="hoc-toan.html?chapter=${comp.chapterId}" class="btn btn-outline-primary btn-sm">${getIcon('book-open')} Ôn lý thuyết</a>
+            <a href="hanh-trinh.html?chapter=${comp.chapterId}" class="btn btn-primary btn-sm">${getIcon('target')} Luyện tập</a>
+          </div>
+        </article>
+      `;
+    }).join('');
   }
 
-  // Update Hash
-  function updateHash(hash) {
-    window.history.replaceState(null, '', hash ? `#${hash}` : window.location.pathname);
+  // =========================================
+  // RENDER: BREAKDOWN
+  // =========================================
+  function renderBreakdown() {
+    if (!elements.breakdownList) return;
+
+    const chapters = window.MS_ChaptersUtils.getPublished();
+
+    elements.breakdownList.innerHTML = chapters.map(chapter => {
+      const avg = getChapterAverage(chapter.number);
+      const comps = COMPETENCIES.filter(c => c.chapter === chapter.number);
+      const completed = comps.filter(c => getCompetencyScore(c.id) >= 60).length;
+      const total = comps.length;
+
+      return `
+        <div class="breakdown-item">
+          <div class="breakdown-header">
+            <div class="breakdown-chapter" style="border-left-color: ${CHAPTER_COLORS[chapter.number] || '#64748B'}">
+              <h4>${chapter.title}</h4>
+              <p>${completed}/${total} chủ đề đạt chuẩn</p>
+            </div>
+            <div class="breakdown-score ${avg >= 80 ? 'success' : avg >= 60 ? 'warning' : 'danger'}">${avg}%</div>
+          </div>
+          <div class="progress-bar breakdown-progress">
+            <div class="progress-fill" style="width: ${avg}%; background: ${CHAPTER_COLORS[chapter.number] || '#64748B'}"></div>
+          </div>
+          <div class="breakdown-topics">
+            ${comps.map(comp => {
+              const score = getCompetencyScore(comp.id);
+              const status = getCompetencyStatus(comp.id);
+              return `
+                <span class="topic-badge ${status}" title="${comp.name}: ${score}%">
+                  ${comp.shortName} ${score}%
+                </span>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
-  // Show Loading
-  function showLoading(show) {
-    if (elements.loadingOverlay) {
-      elements.loadingOverlay.style.display = show ? 'flex' : 'none';
+  // =========================================
+  // COMPETENCY DETAIL MODAL
+  // =========================================
+  function showCompetencyDetail(compId) {
+    const comp = COMPETENCIES.find(c => c.id === compId);
+    if (!comp) return;
+
+    const score = getCompetencyScore(compId);
+    const status = getCompetencyStatus(compId);
+    const details = userCompetencyData[compId]?.details || {};
+    const chapter = window.MS_ChaptersUtils.getById(comp.chapterId);
+
+    // Create modal
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    modal.innerHTML = `
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h3 class="modal-title">${comp.name}</h3>
+          <button class="modal-close" aria-label="Đóng">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="competency-detail-header">
+            <span class="badge badge-${status === 'mastered' ? 'success' : status === 'good' ? 'primary' : status === 'learning' ? 'accent' : status === 'weak' ? 'danger' : 'neutral'}">${status === 'locked' ? 'Đã khóa' : score + '%'}</span>
+            <span class="badge badge-neutral">${chapter?.title || ''}</span>
+          </div>
+
+          <div class="competency-radar-mini">
+            <canvas id="miniRadar" width="200" height="200"></canvas>
+          </div>
+
+          <div class="competency-skills">
+            ${RADAR_AXES.map(axis => {
+              const val = details[axis.key] || 0;
+              return `
+                <div class="skill-bar">
+                  <div class="skill-info">
+                    <span class="skill-name">${axis.label}</span>
+                    <span class="skill-value">${val}%</span>
+                  </div>
+                  <div class="progress-bar skill-progress">
+                    <div class="progress-fill" style="width: ${val}%; background: ${axis.color}"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="competency-actions">
+            <a href="hoc-toan.html?chapter=${comp.chapterId}" class="btn btn-outline-primary">${getIcon('book-open')} Ôn lý thuyết</a>
+            <a href="hanh-trinh.html?chapter=${comp.chapterId}" class="btn btn-primary">${getIcon('target')} Luyện tập ngay</a>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Render mini radar
+    const canvas = modal.querySelector('#miniRadar');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      const data = RADAR_AXES.map(axis => details[axis.key] || 0);
+      new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: RADAR_AXES.map(a => a.label),
+          datasets: [{
+            data,
+            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+            borderColor: '#2563EB',
+            borderWidth: 2,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          scales: { r: { min: 0, max: 100, ticks: { display: false }, pointLabels: { font: { size: 9 } } } },
+          plugins: { legend: { display: false }, tooltip: { enabled: false } }
+        }
+      });
     }
+
+    // Close handlers
+    modal.querySelector('.modal-close').addEventListener('click', () => modal.remove());
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { modal.remove(); document.removeEventListener('keydown', esc); } });
   }
 
-  // Scroll to Top
-  function scrollToTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  // =========================================
+  // INITIALIZATION
+  // =========================================
+  async function init() {
+    console.log('[CompetencyMap] Initializing...');
+
+    await loadCompetencyData();
+
+    renderRadarChart();
+    renderCompetencyMap();
+    renderRecommendations();
+    renderBreakdown();
+
+    // Bind refresh button
+    if (elements.refreshMapBtn) {
+      elements.refreshMapBtn.addEventListener('click', () => {
+        generateDemoData();
+        renderRadarChart();
+        renderCompetencyMap();
+        renderRecommendations();
+        renderBreakdown();
+        showToast('Đã làm mới bản đồ năng lực', 'success');
+      });
+    }
+
+    // Update navigation
+    if (window.Navigation) {
+      window.Navigation.updateUserInfo();
+    }
+
+    console.log('[CompetencyMap] Initialized');
   }
 
-  // Public API
-  return {
+  // =========================================
+  // PUBLIC API
+  // =========================================
+  window.MS_CompetencyMap = {
     init,
-    showOverview,
-    showChapterDetail,
-    _state: state
+    getCompetencies: () => COMPETENCIES,
+    getUserData: () => userCompetencyData,
+    refresh: () => {
+      loadCompetencyData().then(() => {
+        renderRadarChart();
+        renderCompetencyMap();
+        renderRecommendations();
+        renderBreakdown();
+      });
+    }
   };
+
 })();
-
-// Auto-init
-document.addEventListener('DOMContentLoaded', () => {
-  if (document.getElementById('chapterMasteryGrid')) {
-    MS_BanDoNangLuc.init();
-  }
-});
-
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = MS_BanDoNangLuc;
-}

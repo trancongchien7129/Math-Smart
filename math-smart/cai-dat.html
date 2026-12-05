@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Math Smart - Cài đặt cá nhân hóa trải nghiệm học tập">
+  <title>Cài đặt - Math Smart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+  <aside id="sidebar" class="sidebar" role="navigation" aria-label="Menu chính">
+    <div class="sidebar-header">
+      <a href="index.html" class="sidebar-brand" aria-label="Math Smart - Trang chủ">
+        <span class="brand-icon">π</span>
+        <span class="brand-text">Math Smart</span>
+      </a>
+      <button id="sidebarCollapseBtn" class="icon-btn sidebar-collapse-btn" aria-label="Thu gọn sidebar" aria-expanded="false">
+        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" role="list" aria-label="Điều hướng chính">
+      <a href="index.html" class="sidebar-link" role="listitem" data-page="dashboard">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="label">Tổng quan</span>
+        <span class="badge badge-primary sidebar-xp" id="sidebarXP">0 XP</span>
+      </a>
+      <a href="hoc-toan.html" class="sidebar-link" role="listitem" data-page="learning">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span class="label">Học Toán</span>
+      </a>
+      <a href="hanh-trinh.html" class="sidebar-link" role="listitem" data-page="learning-path">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <span class="label">Hành trình</span>
+        <span class="badge badge-accent sidebar-next-level" id="sidebarNextLevel" style="display:none">Cấp 2</span>
+      </a>
+      <a href="lam-bai.html" class="sidebar-link" role="listitem" data-page="quiz">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <span class="label">Làm bài</span>
+      </a>
+      <a href="ban-do-nang-luc.html" class="sidebar-link" role="listitem" data-page="competency">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg>
+        <span class="label">Bản đồ năng lực</span>
+      </a>
+      <a href="so-tay-loi.html" class="sidebar-link" role="listitem" data-page="mistakes">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01"/><circle cx="12" cy="12" r="10"/></svg>
+        <span class="label">Sổ tay lỗi sai</span>
+        <span class="badge badge-warning sidebar-mistakes" id="sidebarMistakes" style="display:none">0</span>
+      </a>
+      <a href="phong-thi-nghiem.html" class="sidebar-link" role="listitem" data-page="lab">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a5 5 0 0 1 10 0v18a5 5 0 0 1-10 0V3z"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+        <span class="label">Phòng thí nghiệm</span>
+      </a>
+      <a href="thanh-tich.html" class="sidebar-link" role="listitem" data-page="achievements">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        <span class="label">Thành tích</span>
+        <span class="badge badge-success sidebar-badges" id="sidebarBadges" style="display:none">0</span>
+      </a>
+      <a href="cai-dat.html" class="sidebar-link active" role="listitem" data-page="settings" aria-current="page">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="label">Cài đặt</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-profile" id="userProfile">
+        <div class="user-avatar avatar-sm" id="userAvatar">?</div>
+        <div class="user-info">
+          <p class="user-name" id="userName">Khách</p>
+          <p class="user-level" id="userLevel">Cấp 1 · 0 XP</p>
+        </div>
+      </div>
+      <div class="sidebar-actions">
+        <button id="themeToggle" class="icon-btn" aria-label="Chuyển đổi chủ đề" title="Chủ đề">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="sidebarAuthBtn" class="btn btn-primary btn-sm" style="width:100%">Đăng nhập</button>
+      </div>
+    </div>
+  </aside>
+
+  <main id="mainContent" class="main-content" role="main">
+    <header class="top-bar">
+      <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-label="Mở menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <h1 class="page-title">Cài đặt</h1>
+      <div class="top-bar-actions">
+        <div class="xp-bar-container" id="topXPBar" style="width:200px;display:none">
+          <div class="xp-bar">
+            <div class="xp-bar-fill" id="topXPFill" style="width:0%"></div>
+          </div>
+          <div class="xp-bar-labels">
+            <span class="xp-current" id="topXPCurrent">0</span>
+            <span class="xp-separator">/</span>
+            <span class="xp-next" id="topXPNext">100</span>
+            <span class="xp-level" id="topXPLevel">Cấp 1</span>
+          </div>
+        </div>
+        <div class="user-menu" id="userMenu">
+          <button class="user-menu-trigger icon-btn" aria-label="Menu người dùng" aria-expanded="false" aria-haspopup="true">
+            <div class="user-avatar avatar-sm" id="topUserAvatar">?</div>
+          </button>
+          <div class="user-dropdown" role="menu" aria-label="Tùy chọn người dùng">
+            <div class="dropdown-header">
+              <p class="dropdown-name" id="dropdownName">Khách</p>
+              <p class="dropdown-email" id="dropdownEmail">Chưa đăng nhập</p>
+            </div>
+            <div class="dropdown-divider"></div>
+            <a href="cai-dat.html" class="dropdown-item" role="menuitem" data-page="settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              Cài đặt
+            </a>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item dropdown-signout" id="dropdownSignout" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Đăng xuất
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content settings-page">
+      <div class="settings-layout">
+        <nav class="settings-sidebar" aria-label="Danh mục cài đặt">
+          <ul class="settings-nav" role="list">
+            <li><a href="#profile" class="settings-nav-link active" data-section="profile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Hồ sơ
+            </a></li>
+            <li><a href="#appearance" class="settings-nav-link" data-section="appearance">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              Giao diện
+            </a></li>
+            <li><a href="#notifications" class="settings-nav-link" data-section="notifications">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              Thông báo
+            </a></li>
+            <li><a href="#learning" class="settings-nav-link" data-section="learning">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              Học tập
+            </a></li>
+            <li><a href="#data" class="settings-nav-link" data-section="data">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              Dữ liệu
+            </a></li>
+            <li><a href="#account" class="settings-nav-link" data-section="account">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+              Tài khoản
+            </a></li>
+          </ul>
+        </nav>
+
+        <div class="settings-content">
+          <!-- Profile Section -->
+          <section id="profile" class="settings-section active" aria-labelledby="profile-title">
+            <header class="settings-section-header">
+              <h2 id="profile-title">Hồ sơ cá nhân</h2>
+              <p>Quản lý thông tin cá nhân và avatar</p>
+            </header>
+
+            <div class="settings-card">
+              <div class="profile-header">
+                <div class="avatar-upload">
+                  <div class="avatar avatar-xl" id="profileAvatar">?</div>
+                  <label class="btn btn-secondary btn-sm avatar-upload-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Thay avatar
+                    <input type="file" id="avatarInput" accept="image/*" hidden>
+                  </label>
+                </div>
+                <div class="profile-basic">
+                  <h3 id="profileDisplayName">Khách</h3>
+                  <p class="text-muted" id="profileEmail">Chưa đăng nhập</p>
+                  <p class="text-muted" id="profileMemberSince">Thành viên từ: -</p>
+                </div>
+              </div>
+
+              <form id="profileForm" class="settings-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="displayName" class="form-label">Tên hiển thị</label>
+                    <input type="text" id="displayName" class="form-input" placeholder="Nhập tên của bạn" maxlength="50">
+                    <p class="form-hint">Tên sẽ hiển thị trên bảng xếp hạng và hồ sơ công khai</p>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" id="email" class="form-input" placeholder="email@domain.com" disabled>
+                    <p class="form-hint">Email dùng để đăng nhập và khôi phục tài khoản</p>
+                  </div>
+                  <div class="form-group">
+                    <label for="grade" class="form-label">Khối lớp</label>
+                    <select id="grade" class="form-select">
+                      <option value="10">Khối 10</option>
+                      <option value="11">Khối 11</option>
+                      <option value="12">Khối 12</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="bio" class="form-label">Giới thiệu</label>
+                    <textarea id="bio" class="form-textarea" rows="3" placeholder="Viết vài dòng về bạn..." maxlength="200"></textarea>
+                    <p class="form-hint"><span id="bioCount">0</span>/200 ký tự</p>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    Lưu thay đổi
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- Appearance Section -->
+          <section id="appearance" class="settings-section" aria-labelledby="appearance-title">
+            <header class="settings-section-header">
+              <h2 id="appearance-title">Giao diện</h2>
+              <p>Tùy chỉnh giao diện hiển thị</p>
+            </header>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Chủ đề</h3>
+              <div class="theme-options" role="radiogroup" aria-label="Chọn chủ đề">
+                <label class="theme-option" data-theme="light">
+                  <input type="radio" name="theme" value="light" class="theme-radio">
+                  <div class="theme-preview theme-light">
+                    <div class="preview-bar"></div>
+                    <div class="preview-content">
+                      <div class="preview-line"></div>
+                      <div class="preview-line short"></div>
+                      <div class="preview-line"></div>
+                    </div>
+                  </div>
+                  <div class="theme-info">
+                    <span class="theme-name">Sáng</span>
+                    <span class="theme-desc">Giao diện sáng, dễ đọc ban ngày</span>
+                  </div>
+                </label>
+                <label class="theme-option" data-theme="dark">
+                  <input type="radio" name="theme" value="dark" class="theme-radio">
+                  <div class="theme-preview theme-dark">
+                    <div class="preview-bar"></div>
+                    <div class="preview-content">
+                      <div class="preview-line"></div>
+                      <div class="preview-line short"></div>
+                      <div class="preview-line"></div>
+                    </div>
+                  </div>
+                  <div class="theme-info">
+                    <span class="theme-name">Tối</span>
+                    <span class="theme-desc">Giao diện tối, bảo vệ mắt ban đêm</span>
+                  </div>
+                </label>
+                <label class="theme-option" data-theme="system">
+                  <input type="radio" name="theme" value="system" class="theme-radio">
+                  <div class="theme-preview theme-system">
+                    <div class="preview-bar half-light"></div>
+                    <div class="preview-content">
+                      <div class="preview-line"></div>
+                      <div class="preview-line short"></div>
+                      <div class="preview-line"></div>
+                    </div>
+                  </div>
+                  <div class="theme-info">
+                    <span class="theme-name">Hệ thống</span>
+                    <span class="theme-desc">Tự động theo cài đặt thiết bị</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Màu chủ đạo</h3>
+              <div class="color-options" role="radiogroup" aria-label="Chọn màu chủ đạo">
+                <label class="color-option" data-color="blue"><input type="radio" name="accentColor" value="blue" class="color-radio"><span class="color-swatch" style="background:#3B82F6"></span><span>Xanh dương</span></label>
+                <label class="color-option" data-color="indigo"><input type="radio" name="accentColor" value="indigo" class="color-radio"><span class="color-swatch" style="background:#6366F1"></span><span>Chàm</span></label>
+                <label class="color-option" data-color="purple"><input type="radio" name="accentColor" value="purple" class="color-radio"><span class="color-swatch" style="background:#A855F7"></span><span>Tím</span></label>
+                <label class="color-option" data-color="teal"><input type="radio" name="accentColor" value="teal" class="color-radio"><span class="color-swatch" style="background:#14B8A6"></span><span>Xanh ngọc</span></label>
+                <label class="color-option" data-color="orange"><input type="radio" name="accentColor" value="orange" class="color-radio"><span class="color-swatch" style="background:#F97316"></span><span>Cam</span></label>
+                <label class="color-option" data-color="rose"><input type="radio" name="accentColor" value="rose" class="color-radio"><span class="color-swatch" style="background:#F43F5E"></span><span>Hồng</span></label>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Khác</h3>
+              <div class="toggle-list">
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Thu gọn sidebar</strong>
+                    <span class="text-muted">Tự động thu gọn sidebar trên màn hình rộng</span>
+                  </span>
+                  <input type="checkbox" id="collapseSidebar" class="toggle-input">
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Hiệu ứng chuyển trang</strong>
+                    <span class="text-muted">Animation mượt khi chuyển trang</span>
+                  </span>
+                  <input type="checkbox" id="pageTransitions" class="toggle-input" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Giảm chuyển động</strong>
+                    <span class="text-muted">Tắt animation cho người nhạy cảm</span>
+                  </span>
+                  <input type="checkbox" id="reducedMotion" class="toggle-input">
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Cỡ chữ lớn</strong>
+                    <span class="text-muted">Tăng cỡ chữ cơ sở lên 110%</span>
+                  </span>
+                  <input type="checkbox" id="largeText" class="toggle-input">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Notifications Section -->
+          <section id="notifications" class="settings-section" aria-labelledby="notifications-title">
+            <header class="settings-section-header">
+              <h2 id="notifications-title">Thông báo</h2>
+              <p>Quản lý cách nhận thông báo</p>
+            </header>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Chung</h3>
+              <div class="toggle-list">
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Bật thông báo</strong>
+                    <span class="text-muted">Cho phép ứng dụng gửi thông báo</span>
+                  </span>
+                  <input type="checkbox" id="notificationsEnabled" class="toggle-input" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Âm thanh</strong>
+                    <span class="text-muted">Phát âm thanh khi có thông báo mới</span>
+                  </span>
+                  <input type="checkbox" id="notificationSound" class="toggle-input" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Loại thông báo</h3>
+              <div class="toggle-list">
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Nhắc nhở học tập</strong>
+                    <span class="text-muted">Nhắc bạn học theo lịch trình</span>
+                  </span>
+                  <input type="checkbox" id="notifyStudyReminder" class="toggle-input" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Streak sắp hết hạn</strong>
+                    <span class="text-muted">Cảnh báo khi chuỗi ngày liên tục sắp đứt</span>
+                  </span>
+                  <input type="checkbox" id="notifyStreak" class="toggle-input" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Thành tích mới</strong>
+                    <span class="text-muted">Thông báo khi mở khóa huy hiệu</span>
+                  </span>
+                  <input type="checkbox" id="notifyAchievements" class="toggle-input" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Thử thách hàng ngày</strong>
+                    <span class="text-muted">Nhắc nhở hoàn thành thử thách hàng ngày</span>
+                  </span>
+                  <input type="checkbox" id="notifyDaily" class="toggle-input">
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Bảng xếp hạng</strong>
+                    <span class="text-muted">Thông báo khi thứ hạng thay đổi</span>
+                  </span>
+                  <input type="checkbox" id="notifyLeaderboard" class="toggle-input">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Thời gian yên tĩnh</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="quietStart" class="form-label">Bắt đầu</label>
+                  <input type="time" id="quietStart" class="form-input" value="22:00">
+                </div>
+                <div class="form-group">
+                  <label for="quietEnd" class="form-label">Kết thúc</label>
+                  <input type="time" id="quietEnd" class="form-input" value="07:00">
+                </div>
+              </div>
+              <p class="form-hint">Trong khung giờ này, thông báo sẽ không phát âm thanh</p>
+            </div>
+          </section>
+
+          <!-- Learning Section -->
+          <section id="learning" class="settings-section" aria-labelledby="learning-title">
+            <header class="settings-section-header">
+              <h2 id="learning-title">Học tập</h2>
+              <p>Tùy chỉnh trải nghiệm học tập</p>
+            </header>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Cài đặt làm bài</h3>
+              <div class="toggle-list">
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Hiển thị gợi ý</strong>
+                    <span class="text-muted">Cho phép hiển thị gợi ý khi làm bài</span>
+                  </span>
+                  <input type="checkbox" id="showHints" class="toggle-input" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Giải thích sau khi trả lời</strong>
+                    <span class="text-muted">Tự động hiển thị lời giải sau mỗi câu</span>
+                  </span>
+                  <input type="checkbox" id="autoShowExplanation" class="toggle-input" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Tự động chuyển câu tiếp theo</strong>
+                    <span class="text-muted">Chuyển câu sau 2 giây khi trả lời đúng</span>
+                  </span>
+                  <input type="checkbox" id="autoNextQuestion" class="toggle-input">
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Xác nhận trước khi nộp</strong>
+                    <span class="text-muted">Hỏi xác nhận trước khi nộp bài kiểm tra</span>
+                  </span>
+                  <input type="checkbox" id="confirmSubmit" class="toggle-input" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Mục tiêu học tập</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="dailyGoal" class="form-label">Mục tiêu XP hàng ngày</label>
+                  <select id="dailyGoal" class="form-select">
+                    <option value="50">50 XP (Nhẹ nhàng)</option>
+                    <option value="100" selected>100 XP (Vừa phải)</option>
+                    <option value="200">200 XP (Căm phác)</option>
+                    <option value="300">300 XP (Siêng năng)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="weeklyGoal" class="form-label">Mục tiêu bài học/tuần</label>
+                  <select id="weeklyGoal" class="form-select">
+                    <option value="1">1 bài/tuần</option>
+                    <option value="2" selected>2 bài/tuần</option>
+                    <option value="3">3 bài/tuần</option>
+                    <option value="5">5 bài/tuần</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Thiết bị nhập liệu</h3>
+              <div class="toggle-list">
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Bàn phím toán học</strong>
+                    <span class="text-muted">Hiển thị bàn phím ký hiệu toán học trên mobile</span>
+                  </span>
+                  <input type="checkbox" id="mathKeyboard" class="toggle-input" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Nhận diện giọng nói</strong>
+                    <span class="text-muted">Cho phép nhập đáp án bằng giọng nói (cần cấp quyền)</span>
+                  </span>
+                  <input type="checkbox" id="voiceInput" class="toggle-input">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Data Section -->
+          <section id="data" class="settings-section" aria-labelledby="data-title">
+            <header class="settings-section-header">
+              <h2 id="data-title">Dữ liệu</h2>
+              <p>Quản lý dữ liệu cá nhân và đồng bộ</p>
+            </header>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Đồng bộ đám mây</h3>
+              <div class="toggle-list">
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Tự động đồng bộ</strong>
+                    <span class="text-muted">Đồng bộ tiến độ lên đám mây tự động</span>
+                  </span>
+                  <input type="checkbox" id="autoSync" class="toggle-input" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <label class="toggle-item">
+                  <span class="toggle-label">
+                    <strong>Đồng bộ qua dữ liệu di động</strong>
+                    <span class="text-muted">Cho phép đồng bộ khi dùng 4G/5G</span>
+                  </span>
+                  <input type="checkbox" id="syncMobileData" class="toggle-input">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="form-actions" style="margin-top:var(--space-4)">
+                <button type="button" class="btn btn-secondary" id="syncNowBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                  Đồng bộ ngay
+                </button>
+                <span class="text-muted" id="lastSyncTime">Chưa đồng bộ</span>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Xuất dữ liệu</h3>
+              <div class="export-options">
+                <button type="button" class="btn btn-secondary export-btn" id="exportProgressBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <div>
+                    <strong>Tiến độ học tập</strong>
+                    <span class="text-muted">JSON - XP, level, streak, chapter progress</span>
+                  </div>
+                </button>
+                <button type="button" class="btn btn-secondary export-btn" id="exportMistakesBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <div>
+                    <strong>Sổ tay lỗi sai</strong>
+                    <span class="text-muted">CSV - Danh sách lỗi sai và trạng thái</span>
+                  </div>
+                </button>
+                <button type="button" class="btn btn-secondary export-btn" id="exportQuizHistoryBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <div>
+                    <strong>Lịch sử làm bài</strong>
+                    <span class="text-muted">CSV - Điểm, thời gian, cấp độ từng bài</span>
+                  </div>
+                </button>
+                <button type="button" class="btn btn-secondary export-btn" id="exportAllBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <div>
+                    <strong>Tất cả dữ liệu</strong>
+                    <span class="text-muted">ZIP - Toàn bộ dữ liệu cá nhân</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-card settings-card-danger">
+              <h3 class="settings-subtitle">Xóa dữ liệu</h3>
+              <p class="text-muted">Hành động này không thể hoàn tác. Tất cả tiến độ, lịch sử, thành tích sẽ bị xóa vĩnh viễn.</p>
+              <div class="form-actions">
+                <button type="button" class="btn btn-danger" id="clearLocalDataBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  Xóa dữ liệu cục bộ
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Account Section -->
+          <section id="account" class="settings-section" aria-labelledby="account-title">
+            <header class="settings-section-header">
+              <h2 id="account-title">Tài khoản</h2>
+              <p>Quản lý tài khoản và bảo mật</p>
+            </header>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Đăng nhập & Bảo mật</h3>
+              <div id="authStatus">
+                <div class="auth-state guest-state">
+                  <div class="auth-icon">🔒</div>
+                  <div class="auth-info">
+                    <strong>Chưa đăng nhập</strong>
+                    <p>Đăng nhập để đồng bộ dữ liệu và truy cập từ nhiều thiết bị</p>
+                  </div>
+                  <button class="btn btn-primary" id="loginBtn">Đăng nhập</button>
+                </div>
+                <div class="auth-state logged-in-state hidden">
+                  <div class="auth-info">
+                    <strong>Đã đăng nhập</strong>
+                    <p id="loggedInEmail"></p>
+                  </div>
+                  <button class="btn btn-secondary" id="changePasswordBtn">Đổi mật khẩu</button>
+                  <button class="btn btn-danger" id="logoutBtn">Đăng xuất</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Xóa tài khoản</h3>
+              <p class="text-muted">Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu liên quan từ máy chủ. Hành động này không thể hoàn tác.</p>
+              <div class="form-actions">
+                <button type="button" class="btn btn-danger" id="deleteAccountBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                  Xóa tài khoản
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3 class="settings-subtitle">Phiên bản & Pháp lý</h3>
+              <div class="version-info">
+                <div class="version-item">
+                  <span>Phiên bản ứng dụng</span>
+                  <strong id="appVersion">1.0.0</strong>
+                </div>
+                <div class="version-item">
+                  <span>Chương trình học</span>
+                  <strong>Toán 10 - SPECC (5 chương, 14 bài)</strong>
+                </div>
+                <div class="version-item">
+                  <span>Cập nhật cuối</span>
+                  <strong id="lastUpdate">05/12/2026</strong>
+                </div>
+              </div>
+              <div class="legal-links">
+                <a href="#" class="legal-link" id="privacyPolicyLink">Chính sách bảo mật</a>
+                <a href="#" class="legal-link" id="termsLink">Điều khoản sử dụng</a>
+                <a href="#" class="legal-link" id="contactLink">Liên hệ hỗ trợ</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav id="bottomNav" class="bottom-nav" role="navigation" aria-label="Điều hướng di động">
+    <a href="index.html" class="bottom-nav-item" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Tổng quan</span>
+    </a>
+    <a href="hoc-toan.html" class="bottom-nav-item" data-page="learning">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Học Toán</span>
+    </a>
+    <a href="hanh-trinh.html" class="bottom-nav-item" data-page="learning-path">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <span>Hành trình</span>
+    </a>
+    <a href="lam-bai.html" class="bottom-nav-item" data-page="quiz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Làm bài</span>
+    </a>
+    <a href="cai-dat.html" class="bottom-nav-item active" data-page="settings" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Cài đặt</span>
+    </a>
+  </nav>
+
+  <div id="toastContainer" class="toast-container" role="region" aria-live="polite" aria-label="Thông báo"></div>
+
+  <script src="js/supabase.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/cai-dat.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phòng thí nghiệm Toán - Math Smart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Điều hướng chính"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <header class="site-header" role="banner">
+    <div class="header-left">
+      <button class="header-menu-btn" id="headerMenuBtn" aria-label="Mở menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="hamburger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span>
+        <span class="close-icon hidden" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+      </button>
+      <a href="index.html" class="header-logo" aria-label="Math Smart - Trang chủ">
+        <span class="header-logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 2 5 5 5 9s3 7 7 7 7-3 7-7-3-7-7-7z"/><path d="M12 6v6l4 4"/></svg></span>
+        <span class="header-logo-text">Math Smart</span>
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="header-search" role="search">
+        <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" class="header-search-input" placeholder="Tìm kiếm bài học, công thức..." aria-label="Tìm kiếm">
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="header-action-btn" id="themeToggle" aria-label="Chuyển đổi giao diện" aria-pressed="false">
+        <span class="theme-icon-light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+        <span class="theme-icon-dark hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+      </button>
+      <div class="header-action-btn dropdown" id="notificationsBtn" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="header-action-badge hidden" id="notificationBadge">0</span>
+      </div>
+      <div class="header-action-btn dropdown" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+        <div class="avatar avatar-sm" id="headerAvatar"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-layout" id="pageLayout">
+    <main class="page-content" id="mainContent" role="main">
+      <header class="page-header">
+        <div class="page-title-group">
+          <h1 class="page-title">Phòng thí nghiệm Toán</h1>
+          <p class="page-subtitle">Mô phỏng tương tác: đồ thị hàm số, hình học, xác suất thống kê</p>
+        </div>
+      </header>
+
+      <!-- Lab Tools Grid -->
+      <section class="lab-tools-section" aria-labelledby="toolsTitle">
+        <h2 id="toolsTitle" class="visually-hidden">Công cụ thí nghiệm</h2>
+        <div class="grid grid-cols-1 grid-cols-2 grid-cols-3 stagger-in" id="labToolsGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- Active Tool Viewport -->
+      <section class="lab-viewport-section hidden" id="labViewportSection" aria-labelledby="viewportTitle">
+        <div class="viewport-header">
+          <h2 id="viewportTitle" class="viewport-title"></h2>
+          <button class="btn btn-ghost btn-icon" id="closeViewportBtn" aria-label="Đóng công cụ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="viewport-container" id="viewportContainer">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- Lab Guides -->
+      <section class="lab-guides-section" aria-labelledby="guidesTitle">
+        <div class="section-header">
+          <h2 id="guidesTitle" class="section-title">Hướng dẫn sử dụng</h2>
+          <p class="section-subtitle">Tìm hiểu cách sử dụng các công cụ thí nghiệm hiệu quả</p>
+        </div>
+        <div class="accordion" id="guidesAccordion">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav" role="navigation" aria-label="Điều hướng nhanh"></nav>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/lab.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.Navigation) {
+        window.Navigation.updateUserInfo();
+      }
+      if (window.MS_Lab) {
+        window.MS_Lab.init();
+      }
+    });
+  </script>
+</body>
+</html>

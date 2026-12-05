@@ -1,683 +1,742 @@
-/* =========================================
-   Math Smart - quiz.js
-   Làm bài - Trang làm bài kiểm tra/trắc nghiệm
-   ========================================= */
+/**
+ * Math Smart - quiz.js
+ * Quiz page logic - Setup, Timer, Questions, Results, Review
+ */
 
-const MS_Quiz = (function() {
+(function() {
   'use strict';
 
-  // State
-  let state = {
+  // =========================================
+  // STATE
+  // =========================================
+  let quizConfig = {
     chapterId: null,
-    level: 1,
-    questions: [],
-    currentIndex: 0,
-    answers: [],
-    startTime: null,
-    questionStartTime: null,
-    timerInterval: null,
-    totalTime: 0,
-    phase: 'question', // 'question', 'result', 'final'
-    levelConfig: {
-      1: { timePerQuestion: 60, passThreshold: 60 },
-      2: { timePerQuestion: 90, passThreshold: 70 },
-      3: { timePerQuestion: 120, passThreshold: 75 },
-      4: { timePerQuestion: 180, passThreshold: 80 },
-      5: { timePerQuestion: 45, passThreshold: 85 }
-    }
+    levelId: 1,
+    mode: 'practice',
+    questionCount: 20,
+    timeLimit: 30 // minutes
   };
 
-  // DOM Elements
-  let elements = {};
+  let quizQuestions = [];
+  let userAnswers = [];
+  let currentQuestionIndex = 0;
+  let quizStartTime = null;
+  let timerInterval = null;
+  let timeRemaining = 0;
+  let quizSubmitted = false;
 
-  // Initialize
-  async function init() {
-    cacheElements();
-    await loadData();
-    bindEvents();
-    parseHash();
-    if (state.questions.length > 0) {
-      startQuiz();
+  // =========================================
+  // ELEMENTS
+  // =========================================
+  const elements = {
+    // Setup
+    quizSetup: document.getElementById('quizSetup'),
+    quizChapter: document.getElementById('quizChapter'),
+    quizLevel: document.getElementById('quizLevel'),
+    quizMode: document.getElementById('quizMode'),
+    quizQuestionCount: document.getElementById('quizQuestionCount'),
+    quizTimeLimit: document.getElementById('quizTimeLimit'),
+    startQuizBtn: document.getElementById('startQuizBtn'),
+
+    // Quiz Header
+    quizHeader: document.getElementById('quizHeader'),
+    quizTitle: document.getElementById('quizTitle'),
+    quizSubtitle: document.getElementById('quizSubtitle'),
+    quizTimer: document.getElementById('quizTimer'),
+    timerDisplay: document.getElementById('timerDisplay'),
+    quizProgressText: document.getElementById('quizProgressText'),
+    quizProgressFill: document.getElementById('quizProgressFill'),
+    exitQuizBtn: document.getElementById('exitQuizBtn'),
+
+    // Quiz Screen
+    quizScreen: document.getElementById('quizScreen'),
+    questionNav: document.getElementById('questionNav'),
+    questionNavContainer: document.getElementById('questionNavContainer'),
+    quizQuestions: document.getElementById('quizQuestions'),
+    prevQuestionBtn: document.getElementById('prevQuestionBtn'),
+    nextQuestionBtn: document.getElementById('nextQuestionBtn'),
+    submitQuizBtn: document.getElementById('submitQuizBtn'),
+
+    // Result
+    quizResult: document.getElementById('quizResult'),
+    resultScore: document.getElementById('resultScore'),
+    resultSubtitle: document.getElementById('resultSubtitle'),
+    resultCorrect: document.getElementById('resultCorrect'),
+    resultTime: document.getElementById('resultTime'),
+    resultStatus: document.getElementById('resultStatus'),
+    resultDetail: document.getElementById('resultDetail'),
+    reviewMistakesBtn: document.getElementById('reviewMistakesBtn'),
+    retakeQuizBtn: document.getElementById('retakeQuizBtn')
+  };
+
+  // =========================================
+  // ICONS
+  // =========================================
+  const ICONS = {
+    play: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`,
+    x: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+    clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    flag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7v7l10-14z"/><path d="M13 2l10 14"/></svg>`,
+    lightbulb: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M12 11a4 4 0 000-8 3.5 3.5 0 00-7 0 4 4 0 010 8h0"/></svg>`
+  };
+
+  // =========================================
+  // UTILITIES
+  // =========================================
+  function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  function shuffleArray(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function renderMath(element) {
+    if (window.renderMathInElement) {
+      window.renderMathInElement(element, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true }
+        ],
+        throwOnError: false
+      });
     }
   }
 
-  // Cache DOM
-  function cacheElements() {
-    elements = {
-      quizHeader: document.getElementById('quizHeader'),
-      progressFill: document.getElementById('progressFill'),
-      progressText: document.getElementById('progressText'),
-      timer: document.getElementById('timer'),
-      quizCard: document.getElementById('quizCard'),
-      quizMeta: document.getElementById('quizMeta'),
-      questionTitle: document.getElementById('questionTitle'),
-      questionContent: document.getElementById('questionContent'),
-      optionsContainer: document.getElementById('optionsContainer'),
-      quizActions: document.getElementById('quizActions'),
-      btnPrev: document.getElementById('btnPrev'),
-      btnNext: document.getElementById('btnNext'),
-      btnSubmit: document.getElementById('btnSubmit'),
-      resultView: document.getElementById('resultView'),
-      finalView: document.getElementById('finalView'),
-      loadingOverlay: document.getElementById('loadingOverlay'),
-      errorView: document.getElementById('errorView'),
-      btnRetry: document.getElementById('btnRetry')
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `<span class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span><div class="toast-content"><p class="toast-message">${message}</p></div><button class="toast-close" aria-label="Đóng">&times;</button>`;
+    container.appendChild(toast);
+    toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
+    setTimeout(() => toast.remove(), 5000);
+  }
+
+  function showScreen(screen) {
+    ['quizSetup', 'quizScreen', 'quizResult'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+    if (screen) screen.classList.remove('hidden');
+    elements.quizHeader.classList.toggle('hidden', screen === elements.quizSetup || screen === elements.quizResult);
+  }
+
+  // =========================================
+  // QUIZ SETUP
+  // =========================================
+  function populateChapterSelect() {
+    if (!elements.quizChapter) return;
+    const chapters = window.MS_ChaptersUtils.getPublished();
+    elements.quizChapter.innerHTML = '<option value="">Tất cả chương</option>';
+    chapters.forEach(chapter => {
+      const opt = document.createElement('option');
+      opt.value = chapter.id;
+      opt.textContent = chapter.title;
+      elements.quizChapter.appendChild(opt);
+    });
+
+    // Get from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const chapterParam = urlParams.get('chapter');
+    if (chapterParam) {
+      elements.quizChapter.value = chapterParam;
+      quizConfig.chapterId = chapterParam;
+    }
+
+    const levelParam = urlParams.get('level');
+    if (levelParam) {
+      elements.quizLevel.value = levelParam;
+      quizConfig.levelId = parseInt(levelParam);
+    }
+
+    const modeParam = urlParams.get('mode');
+    if (modeParam) {
+      elements.quizMode.value = modeParam;
+      quizConfig.mode = modeParam;
+    }
+
+    // Update time limit based on mode
+    elements.quizMode.addEventListener('change', (e) => {
+      quizConfig.mode = e.target.value;
+      if (quizConfig.mode === 'exam') {
+        elements.quizTimeLimit.value = 30;
+        elements.quizTimeLimit.disabled = false;
+      } else if (quizConfig.mode === 'practice') {
+        elements.quizTimeLimit.value = 0;
+        elements.quizTimeLimit.disabled = true;
+      } else {
+        elements.quizTimeLimit.value = 0;
+        elements.quizTimeLimit.disabled = true;
+      }
+    });
+  }
+
+  // =========================================
+  // QUIZ LOADING
+  // =========================================
+  async function loadQuizQuestions() {
+    let questions = [];
+
+    if (quizConfig.chapterId) {
+      questions = window.MS_QuestionsUtils.getByChapter(quizConfig.chapterId);
+    } else {
+      // All chapters
+      for (const chapter in window.MS_QUESTIONS) {
+        questions.push(...window.MS_QUESTIONS[chapter]);
+      }
+    }
+
+    // Filter by level
+    questions = questions.filter(q => q.level === quizConfig.levelId);
+
+    if (questions.length === 0) {
+      showToast('Không có câu hỏi cho cấp độ này', 'warning');
+      return false;
+    }
+
+    // Shuffle and limit
+    questions = shuffleArray(questions).slice(0, quizConfig.questionCount);
+
+    // Shuffle options for each question
+    questions.forEach(q => {
+      if (q.options) {
+        const options = [...q.options];
+        const correctAnswer = options[q.answer];
+        shuffleArray(options);
+        q.answer = options.indexOf(correctAnswer);
+        q.shuffledOptions = options;
+      }
+    });
+
+    quizQuestions = questions;
+    userAnswers = new Array(questions.length).fill(null);
+    return true;
+  }
+
+  // =========================================
+  // QUIZ RENDERING
+  // =========================================
+  function renderQuestionNav() {
+    if (!elements.questionNavContainer) return;
+
+    let html = '';
+    quizQuestions.forEach((_, index) => {
+      const answer = userAnswers[index];
+      const isCurrent = index === currentQuestionIndex;
+      let cls = 'question-nav-btn';
+      if (isCurrent) cls += ' current';
+      if (answer !== null) cls += ' answered';
+
+      html += `<button class="${cls}" data-index="${index}" aria-label="Câu ${index + 1}" ${isCurrent ? 'aria-current="true"' : ''}>${index + 1}</button>`;
+    });
+    elements.questionNavContainer.innerHTML = html;
+
+    elements.questionNavContainer.querySelectorAll('.question-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        goToQuestion(parseInt(btn.dataset.index));
+      });
+    });
+  }
+
+  function renderQuestions() {
+    if (!elements.quizQuestions) return;
+
+    let html = '';
+    quizQuestions.forEach((question, index) => {
+      const answer = userAnswers[index];
+      const isReview = quizSubmitted;
+
+      html += `
+        <div class="question-card ${answer !== null ? 'answered' : ''} ${isReview ? 'review' : ''}" data-index="${index}" style="${index !== currentQuestionIndex && !isReview ? 'display:none' : ''}">
+          <div class="question-header">
+            <span class="question-number">Câu ${index + 1}</span>
+            <span class="question-type ${question.type || 'multiple-choice'}">${getQuestionTypeLabel(question.type)}</span>
+          </div>
+          <div class="question-content">${question.question}</div>
+          ${renderQuestionOptions(question, answer, isReview)}
+        </div>
+      `;
+    });
+
+    elements.quizQuestions.innerHTML = html;
+    renderMath(elements.quizQuestions);
+
+    // Bind option events
+    elements.quizQuestions.querySelectorAll('.option-item').forEach(item => {
+      item.addEventListener('click', () => {
+        if (quizSubmitted) return;
+        const questionIndex = parseInt(item.closest('.question-card').dataset.index);
+        const optionIndex = parseInt(item.dataset.option);
+        selectAnswer(questionIndex, optionIndex);
+      });
+    });
+
+    // Bind fill-blank inputs
+    elements.quizQuestions.querySelectorAll('.fill-blank-input').forEach(input => {
+      input.addEventListener('change', () => {
+        if (quizSubmitted) return;
+        const questionIndex = parseInt(input.closest('.question-card').dataset.index);
+        selectAnswer(questionIndex, input.value.trim());
+      });
+    });
+  }
+
+  function getQuestionTypeLabel(type) {
+    const labels = {
+      'multiple-choice': 'Trắc nghiệm',
+      'fill-blank': 'Điền khuyết',
+      'drag-drop': 'Kéo thả',
+      'ordering': 'Sắp xếp'
     };
+    return labels[type] || 'Trắc nghiệm';
   }
 
-  // Load Data
-  async function loadData() {
-    showLoading(true);
-    try {
-      if (window.MS_Questions) {
-        // Questions will be filtered after parsing hash
-      }
-    } catch (error) {
-      console.error('Error loading quiz data:', error);
-      showError('Không thể tải câu hỏi');
-    } finally {
-      showLoading(false);
-    }
-  }
-
-  // Parse URL Hash
-  function parseHash() {
-    const hash = window.location.hash.slice(1);
-    const params = new URLSearchParams(hash.replace('&', '&'));
-
-    state.chapterId = params.get('chapter');
-    state.level = parseInt(params.get('level')) || 1;
-
-    if (!state.chapterId || !window.MS_Questions) {
-      showError('Thiếu thông tin chương hoặc dữ liệu câu hỏi');
-      return;
-    }
-
-    // Filter questions
-    const allQuestions = window.MS_Questions.getAll();
-    state.questions = allQuestions
-      .filter(q => q.chapterId === state.chapterId && q.level === state.level)
-      .sort(() => Math.random() - 0.5) // Shuffle
-      .slice(0, 10); // Limit to 10 questions per session
-
-    if (state.questions.length === 0) {
-      showError(`Không có câu hỏi cho chương này, cấp độ ${state.level}`);
-      return;
-    }
-
-    // Initialize answers array
-    state.answers = new Array(state.questions.length).fill(null);
-  }
-
-  // Bind Events
-  function bindEvents() {
-    // Option selection
-    if (elements.optionsContainer) {
-      elements.optionsContainer.addEventListener('change', (e) => {
-        if (e.target.type === 'radio' && e.target.name === 'answer') {
-          handleAnswerSelect(parseInt(e.target.value));
-        }
-      });
-    }
-
-    // Navigation
-    if (elements.btnPrev) {
-      elements.btnPrev.addEventListener('click', goToPrevQuestion);
-    }
-    if (elements.btnNext) {
-      elements.btnNext.addEventListener('click', goToNextQuestion);
-    }
-    if (elements.btnSubmit) {
-      elements.btnSubmit.addEventListener('click', submitQuiz);
-    }
-
-    // Result actions
-    document.addEventListener('click', (e) => {
-      if (e.target.id === 'btnNextQuestion') {
-        goToNextQuestion();
-      } else if (e.target.id === 'btnViewMistake') {
-        saveMistake();
-      } else if (e.target.id === 'btnRetryQuiz') {
-        retryQuiz();
-      } else if (e.target.id === 'btnContinuePath') {
-        continuePath();
-      } else if (e.target.id === 'btnViewCapability') {
-        viewCapability();
-      }
-    });
-
-    // Keyboard navigation
-    document.addEventListener('keydown', (e) => {
-      if (state.phase !== 'question') return;
-
-      if (e.key >= '1' && e.key <= '4') {
-        const idx = parseInt(e.key) - 1;
-        const radio = elements.optionsContainer?.querySelector(`input[value="${idx}"]`);
-        if (radio) {
-          radio.checked = true;
-          radio.dispatchEvent(new Event('change'));
-        }
-      } else if (e.key === 'ArrowLeft') {
-        goToPrevQuestion();
-      } else if (e.key === 'ArrowRight') {
-        goToNextQuestion();
-      } else if (e.key === 'Enter' && state.currentIndex === state.questions.length - 1) {
-        submitQuiz();
-      }
-    });
-
-    // Retry button
-    if (elements.btnRetry) {
-      elements.btnRetry.addEventListener('click', () => {
-        window.location.reload();
-      });
-    }
-
-    // Page unload
-    window.addEventListener('beforeunload', () => {
-      if (state.timerInterval) clearInterval(state.timerInterval);
-    });
-  }
-
-  // Start Quiz
-  function startQuiz() {
-    state.startTime = Date.now();
-    state.questionStartTime = Date.now();
-    state.currentIndex = 0;
-    state.phase = 'question';
-
-    renderQuestion();
-    startTimer();
-    updateProgress();
-  }
-
-  // Render Current Question
-  function renderQuestion() {
-    const question = state.questions[state.currentIndex];
-    if (!question) return;
-
-    // Update meta
-    if (elements.quizMeta) {
-      elements.quizMeta.innerHTML = `
-        <span class="quiz-chapter">Chương ${getChapterNumber(state.chapterId)}</span>
-        <span class="quiz-level">Cấp độ ${state.level}</span>
+  function renderQuestionOptions(question, answer, isReview) {
+    if (question.type === 'fill-blank') {
+      const isCorrect = isReview && answer !== null && answer.toLowerCase() === (question.correctAnswer || '').toLowerCase();
+      return `
+        <input type="text" class="fill-blank-input ${isReview ? (isCorrect ? 'correct' : 'incorrect') : ''}"
+               value="${answer || ''}"
+               placeholder="Nhập đáp án..."
+               ${isReview ? 'readonly' : ''}
+               aria-label="Đáp án">
+        ${isReview ? `
+          <div class="review-feedback ${isCorrect ? 'correct' : 'incorrect'}">
+            ${isCorrect ? '✓ Đúng' : `✗ Sai. Đáp án: ${question.correctAnswer}`}
+            ${question.explanation ? `<div class="explanation">${question.explanation}</div>` : ''}
+          </div>
+        ` : ''}
       `;
     }
 
-    // Question title
-    if (elements.questionTitle) {
-      elements.questionTitle.textContent = `Câu ${state.currentIndex + 1}/${state.questions.length}`;
-    }
-
-    // Question content
-    if (elements.questionContent) {
-      elements.questionContent.innerHTML = question.content;
-      // Render KaTeX
-      if (window.renderMathInElement) {
-        window.renderMathInElement(elements.questionContent, {
-          delimiters: [{ left: '$', right: '$', display: false }]
-        });
+    // Multiple choice
+    const options = question.shuffledOptions || question.options;
+    let html = '<div class="options-list">';
+    options.forEach((option, optIndex) => {
+      const isSelected = answer === optIndex;
+      let cls = 'option-item';
+      if (isReview) {
+        if (optIndex === question.answer) cls += ' correct';
+        else if (isSelected) cls += ' incorrect';
+      } else if (isSelected) {
+        cls += ' selected';
       }
+      html += `
+        <div class="${cls}" data-option="${optIndex}" role="button" tabindex="0" aria-pressed="${isSelected}">
+          <span class="option-marker"></span>
+          <span class="option-text">${option}</span>
+          ${isReview && optIndex === question.answer ? '<span class="option-feedback correct">Đáp án đúng</span>' : ''}
+          ${isReview && isSelected && optIndex !== question.answer ? '<span class="option-feedback incorrect">Đáp án sai</span>' : ''}
+        </div>
+      `;
+    });
+    html += '</div>';
+
+    if (isReview && question.explanation) {
+      html += `<div class="explanation"><strong>Giải thích:</strong> ${question.explanation}</div>`;
     }
 
-    // Options
-    if (elements.optionsContainer) {
-      elements.optionsContainer.innerHTML = question.options.map((opt, i) => `
-        <label class="quiz-option">
-          <input type="radio" name="answer" value="${i}" ${state.answers[state.currentIndex] === i ? 'checked' : ''}>
-          <span class="quiz-option-label">
-            <span class="quiz-option-letter">${String.fromCharCode(65 + i)}</span>
-            <span class="quiz-option-text">${opt}</span>
-          </span>
-        </label>
-      `).join('');
-    }
-
-    // Update navigation buttons
-    updateNavButtons();
-
-    // Reset question timer
-    state.questionStartTime = Date.now();
+    return html;
   }
 
-  // Update Navigation Buttons
-  function updateNavButtons() {
-    const isFirst = state.currentIndex === 0;
-    const isLast = state.currentIndex === state.questions.length - 1;
-    const hasAnswer = state.answers[state.currentIndex] !== null;
+  function updateQuestionDisplay() {
+    // Update nav
+    elements.questionNavContainer.querySelectorAll('.question-nav-btn').forEach(btn => {
+      const idx = parseInt(btn.dataset.index);
+      btn.classList.toggle('current', idx === currentQuestionIndex);
+    });
 
-    if (elements.btnPrev) {
-      elements.btnPrev.disabled = isFirst;
-      elements.btnPrev.style.display = isFirst ? 'none' : 'inline-flex';
+    // Update question visibility
+    elements.quizQuestions.querySelectorAll('.question-card').forEach(card => {
+      const idx = parseInt(card.dataset.index);
+      card.style.display = (idx === currentQuestionIndex || quizSubmitted) ? 'block' : 'none';
+    });
+
+    // Update progress
+    const answeredCount = userAnswers.filter(a => a !== null).length;
+    if (elements.quizProgressText) {
+      elements.quizProgressText.textContent = `${currentQuestionIndex + 1}/${quizQuestions.length}`;
+    }
+    if (elements.quizProgressFill) {
+      elements.quizProgressFill.style.width = `${((currentQuestionIndex + 1) / quizQuestions.length) * 100}%`;
     }
 
-    if (elements.btnNext) {
-      elements.btnNext.style.display = isLast ? 'none' : 'inline-flex';
-    }
-
-    if (elements.btnSubmit) {
-      elements.btnSubmit.style.display = isLast ? 'inline-flex' : 'none';
-      elements.btnSubmit.disabled = !hasAnswer;
-    }
+    // Update buttons
+    if (elements.prevQuestionBtn) elements.prevQuestionBtn.disabled = currentQuestionIndex === 0;
+    if (elements.nextQuestionBtn) elements.nextQuestionBtn.disabled = currentQuestionIndex === quizQuestions.length - 1;
+    if (elements.submitQuizBtn) elements.submitQuizBtn.style.display = currentQuestionIndex === quizQuestions.length - 1 ? 'inline-flex' : 'none';
   }
 
-  // Handle Answer Selection
-  function handleAnswerSelect(answerIndex) {
-    state.answers[state.currentIndex] = answerIndex;
+  // =========================================
+  // QUIZ ACTIONS
+  // =========================================
+  function selectAnswer(questionIndex, answer) {
+    if (quizSubmitted) return;
+    userAnswers[questionIndex] = answer;
 
-    // Update submit button
-    if (elements.btnSubmit) {
-      elements.btnSubmit.disabled = false;
-    }
+    // Update nav button
+    const navBtn = elements.questionNavContainer.querySelector(`[data-index="${questionIndex}"]`);
+    if (navBtn) navBtn.classList.add('answered');
 
-    // Auto-advance after short delay (optional)
-    // setTimeout(() => goToNextQuestion(), 500);
+    // Re-render current question
+    renderQuestions();
+    updateQuestionDisplay();
   }
 
-  // Go to Previous Question
-  function goToPrevQuestion() {
-    if (state.currentIndex > 0) {
-      state.currentIndex--;
-      renderQuestion();
-      updateProgress();
-    }
+  function goToQuestion(index) {
+    if (index < 0 || index >= quizQuestions.length) return;
+    currentQuestionIndex = index;
+    updateQuestionDisplay();
   }
 
-  // Go to Next Question
-  function goToNextQuestion() {
-    if (state.currentIndex < state.questions.length - 1) {
-      state.currentIndex++;
-      renderQuestion();
-      updateProgress();
-    } else {
-      // Last question, show submit
-      updateNavButtons();
+  function nextQuestion() {
+    if (currentQuestionIndex < quizQuestions.length - 1) {
+      goToQuestion(currentQuestionIndex + 1);
     }
   }
 
-  // Submit Quiz
-  async function submitQuiz() {
-    // Check all answered
-    const unanswered = state.answers.findIndex(a => a === null);
-    if (unanswered !== -1) {
-      MS_UI.toast(`Bạn chưa trả lời câu ${unanswered + 1}`, 'warning');
-      state.currentIndex = unanswered;
-      renderQuestion();
-      updateProgress();
+  function prevQuestion() {
+    if (currentQuestionIndex > 0) {
+      goToQuestion(currentQuestionIndex - 1);
+    }
+  }
+
+  // =========================================
+  // TIMER
+  // =========================================
+  function startTimer() {
+    if (quizConfig.mode !== 'exam' || quizConfig.timeLimit <= 0) {
+      elements.quizTimer.style.display = 'none';
       return;
     }
 
-    stopTimer();
-    state.totalTime = Date.now() - state.startTime;
-    state.phase = 'final';
+    timeRemaining = quizConfig.timeLimit * 60;
+    updateTimerDisplay();
 
-    // Calculate score
-    const results = calculateScore();
+    timerInterval = setInterval(() => {
+      timeRemaining--;
+      updateTimerDisplay();
 
-    // Save to Supabase
-    await saveQuizResult(results);
-
-    // Show final result
-    showFinalResult(results);
-  }
-
-  // Calculate Score
-  function calculateScore() {
-    let correct = 0;
-    const details = state.questions.map((q, i) => {
-      const isCorrect = state.answers[i] === q.correctAnswer;
-      if (isCorrect) correct++;
-      return {
-        questionId: q.id,
-        question: q.content,
-        userAnswer: state.answers[i],
-        correctAnswer: q.correctAnswer,
-        isCorrect,
-        explanation: q.explanation,
-        timeSpent: 0 // Could track per-question time
-      };
-    });
-
-    const score = Math.round((correct / state.questions.length) * 100);
-    const passed = score >= state.levelConfig[state.level].passThreshold;
-
-    // XP calculation
-    const baseXP = state.questions.length * state.level * 10;
-    const bonusXP = passed ? Math.round(baseXP * 0.5) : 0;
-    const totalXP = baseXP + bonusXP;
-
-    // Check level up
-    let levelUp = false;
-    if (window.MS_Gamification) {
-      levelUp = window.MS_Gamification.checkLevelUp(totalXP);
-    }
-
-    return {
-      score,
-      passed,
-      correct,
-      total: state.questions.length,
-      totalTime: state.totalTime,
-      avgTime: Math.round(state.totalTime / state.questions.length),
-      baseXP,
-      bonusXP,
-      totalXP,
-      levelUp,
-      details
-    };
-  }
-
-  // Save Quiz Result
-  async function saveQuizResult(results) {
-    if (window.MS_Supabase && window.MS_Auth && window.MS_Auth.isLoggedIn()) {
-      try {
-        await window.MS_Supabase.saveQuizResult({
-          chapterId: state.chapterId,
-          level: state.level,
-          score: results.score,
-          passed: results.passed,
-          correctCount: results.correct,
-          totalQuestions: results.total,
-          timeSpent: results.totalTime,
-          xpEarned: results.totalXP,
-          answers: results.details
-        });
-
-        // Update level progress
-        await window.MS_Supabase.updateLevelProgress(state.chapterId, state.level, {
-          completed: results.correct,
-          total: results.total,
-          bestScore: results.score
-        });
-
-        // Update gamification
-        if (window.MS_Gamification) {
-          await window.MS_Gamification.addXP(results.totalXP, `Quiz Level ${state.level}`);
-        }
-      } catch (error) {
-        console.error('Error saving quiz result:', error);
-      }
-    }
-  }
-
-  // Show Final Result
-  function showFinalResult(results) {
-    // Hide quiz card
-    if (elements.quizCard) elements.quizCard.style.display = 'none';
-    if (elements.quizHeader) elements.quizHeader.style.display = 'none';
-    if (elements.finalView) elements.finalView.style.display = 'block';
-
-    const passed = results.passed;
-    const level = state.levelConfig[state.level];
-
-    // Icon
-    const iconEl = document.getElementById('finalIcon');
-    if (iconEl) {
-      iconEl.textContent = passed ? '🎉' : '📚';
-      iconEl.className = 'final-result-icon ' + (passed ? 'pass' : 'fail');
-    }
-
-    // Title
-    const titleEl = document.getElementById('finalTitle');
-    if (titleEl) {
-      titleEl.textContent = passed ? 'Chúc mừng! Bạn đã vượt qua!' : 'Cần cố gắng thêm nhé!';
-    }
-
-    // Subtitle
-    const subtitleEl = document.getElementById('finalSubtitle');
-    if (subtitleEl) {
-      subtitleEl.textContent = `Điểm: ${results.score}% | Đúng ${results.correct}/${results.total} câu`;
-    }
-
-    // Stats
-    const statCorrect = document.getElementById('statCorrect');
-    const statTime = document.getElementById('statTime');
-    const statXP = document.getElementById('statXP');
-    const statStreak = document.getElementById('statStreak');
-
-    if (statCorrect) statCorrect.textContent = `${results.correct}/${results.total}`;
-    if (statTime) statTime.textContent = MS_Utils.formatTime(results.totalTime);
-    if (statXP) statXP.textContent = `+${results.totalXP} XP`;
-    if (statStreak) statStreak.textContent = window.MS_Gamification?.getStreak() || 0;
-
-    // Level up
-    const levelUpEl = document.getElementById('levelUp');
-    if (levelUpEl) {
-      levelUpEl.style.display = results.levelUp ? 'block' : 'none';
-    }
-
-    // Actions
-    const btnRetry = document.getElementById('btnRetryQuiz');
-    const btnContinue = document.getElementById('btnContinuePath');
-    const btnCapability = document.getElementById('btnViewCapability');
-
-    if (btnRetry) {
-      btnRetry.onclick = retryQuiz;
-    }
-    if (btnContinue) {
-      btnContinue.style.display = passed && state.level < 5 ? 'inline-flex' : 'none';
-      btnContinue.onclick = continuePath;
-    }
-    if (btnCapability) {
-      btnCapability.onclick = viewCapability;
-    }
-
-    // Render math in final view
-    if (window.renderMathInElement) {
-      window.renderMathInElement(elements.finalView, {
-        delimiters: [{ left: '$', right: '$', display: false }]
-      });
-    }
-  }
-
-  // Show Result for Single Question (after answering)
-  function showQuestionResult(question, userAnswer, isCorrect) {
-    state.phase = 'result';
-
-    // Hide quiz card, show result
-    if (elements.quizCard) elements.quizCard.style.display = 'none';
-    if (elements.resultView) elements.resultView.style.display = 'block';
-
-    const resultIcon = document.getElementById('resultIcon');
-    const resultTitle = document.getElementById('resultTitle');
-    const resultExplanation = document.getElementById('resultExplanation');
-    const resultMistake = document.getElementById('resultMistake');
-    const btnNextQ = document.getElementById('btnNextQuestion');
-    const btnViewMistake = document.getElementById('btnViewMistake');
-
-    if (resultIcon) {
-      resultIcon.className = 'result-icon ' + (isCorrect ? 'correct' : 'incorrect');
-      resultIcon.textContent = isCorrect ? '✓' : '✗';
-    }
-    if (resultTitle) {
-      resultTitle.textContent = isCorrect ? 'Chính xác!' : 'Chưa chính xác';
-    }
-    if (resultExplanation) {
-      resultExplanation.innerHTML = question.explanation;
-      if (window.renderMathInElement) {
-        window.renderMathInElement(resultExplanation, {
-          delimiters: [{ left: '$', right: '$', display: false }]
-        });
-      }
-    }
-
-    // Show mistake info if incorrect
-    if (!isCorrect && resultMistake) {
-      resultMistake.style.display = 'block';
-      resultMistake.querySelector('.result-mistake-text').textContent =
-        `Đáp án đúng: ${String.fromCharCode(65 + question.correctAnswer)}. ${question.options[question.correctAnswer]}`;
-    } else if (resultMistake) {
-      resultMistake.style.display = 'none';
-    }
-
-    // Button text
-    if (btnNextQ) {
-      btnNextQ.textContent = state.currentIndex === state.questions.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo';
-    }
-
-    // Show mistake button only if incorrect
-    if (btnViewMistake) {
-      btnViewMistake.style.display = isCorrect ? 'none' : 'inline-flex';
-    }
-  }
-
-  // Save Mistake
-  async function saveMistake() {
-    const question = state.questions[state.currentIndex];
-    const userAnswer = state.answers[state.currentIndex];
-
-    if (window.MS_Supabase && window.MS_Auth && window.MS_Auth.isLoggedIn()) {
-      try {
-        await window.MS_Supabase.saveMistake({
-          chapterId: state.chapterId,
-          level: state.level,
-          questionId: question.id,
-          questionContent: question.content,
-          userAnswer,
-          correctAnswer: question.correctAnswer,
-          explanation: question.explanation,
-          tags: question.tags || []
-        });
-        MS_UI.toast('Đã lưu vào Sổ tay lỗi sai', 'success');
-      } catch (error) {
-        console.error('Error saving mistake:', error);
-        MS_UI.toast('Không thể lưu lỗi sai', 'error');
-      }
-    }
-  }
-
-  // Retry Quiz
-  function retryQuiz() {
-    // Shuffle questions again
-    state.questions = state.questions.sort(() => Math.random() - 0.5);
-    state.answers = new Array(state.questions.length).fill(null);
-    state.currentIndex = 0;
-    state.phase = 'question';
-    state.startTime = Date.now();
-    state.questionStartTime = Date.now();
-
-    if (elements.quizCard) elements.quizCard.style.display = 'block';
-    if (elements.quizHeader) elements.quizHeader.style.display = 'block';
-    if (elements.finalView) elements.finalView.style.display = 'none';
-    if (elements.resultView) elements.resultView.style.display = 'none';
-
-    renderQuestion();
-    startTimer();
-    updateProgress();
-  }
-
-  // Continue to Next Level
-  function continuePath() {
-    const nextLevel = state.level + 1;
-    if (nextLevel <= 5) {
-      window.location.href = `hanh-trinh.html#chapter=${state.chapterId}&level=${nextLevel}`;
-    }
-  }
-
-  // View Capability Map
-  function viewCapability() {
-    window.location.href = 'ban-do-nang-luc.html';
-  }
-
-  // Timer
-  function startTimer() {
-    const config = state.levelConfig[state.level];
-    let timeLeft = config.timePerQuestion;
-
-    updateTimerDisplay(timeLeft);
-
-    state.timerInterval = setInterval(() => {
-      timeLeft--;
-      updateTimerDisplay(timeLeft);
-
-      if (timeLeft <= 0) {
-        // Time's up - auto submit current answer or move to next
-        if (state.answers[state.currentIndex] === null) {
-          // No answer selected, pick random or leave blank
-          state.answers[state.currentIndex] = -1; // Mark as timeout
-        }
-        goToNextQuestion();
-        timeLeft = config.timePerQuestion;
+      if (timeRemaining <= 0) {
+        clearInterval(timerInterval);
+        submitQuiz();
+      } else if (timeRemaining <= 60) {
+        elements.quizTimer.classList.add('warning');
+      } else if (timeRemaining <= 300) {
+        elements.quizTimer.classList.add('caution');
       }
     }, 1000);
   }
 
-  function stopTimer() {
-    if (state.timerInterval) {
-      clearInterval(state.timerInterval);
-      state.timerInterval = null;
+  function updateTimerDisplay() {
+    if (elements.timerDisplay) {
+      elements.timerDisplay.textContent = formatTime(timeRemaining);
     }
   }
 
-  function updateTimerDisplay(seconds) {
-    if (elements.timer) {
-      const mins = Math.floor(seconds / 60);
-      const secs = seconds % 60;
-      elements.timer.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
 
-      // Warning color
-      if (seconds <= 10) {
-        elements.timer.style.color = 'var(--danger)';
-        elements.timer.style.animation = 'pulse 0.5s infinite';
-      } else {
-        elements.timer.style.color = '';
-        elements.timer.style.animation = '';
+  // =========================================
+  // QUIZ SUBMISSION
+  // =========================================
+  function submitQuiz() {
+    if (quizSubmitted) return;
+    quizSubmitted = true;
+    stopTimer();
+
+    // Calculate score
+    let correct = 0;
+    quizQuestions.forEach((q, i) => {
+      const userAnswer = userAnswers[i];
+      if (userAnswer !== null) {
+        if (q.type === 'fill-blank') {
+          if (userAnswer.toLowerCase().trim() === (q.correctAnswer || '').toLowerCase().trim()) {
+            correct++;
+          }
+        } else if (userAnswer === q.answer) {
+          correct++;
+        }
+      }
+    });
+
+    const percentage = Math.round((correct / quizQuestions.length) * 100);
+    const passed = percentage >= getPassScore(quizConfig.levelId);
+    const timeSpent = quizStartTime ? Math.floor((Date.now() - quizStartTime) / 1000) : 0;
+
+    // Save result
+    saveQuizResult({
+      chapterId: quizConfig.chapterId,
+      levelId: quizConfig.levelId,
+      mode: quizConfig.mode,
+      score: correct,
+      totalScore: quizQuestions.length,
+      total: quizQuestions.length,
+      correct,
+      percentage,
+      passed,
+      timeSpent,
+      answers: userAnswers
+    });
+
+    // Show result
+    showResult(percentage, correct, passed, timeSpent);
+
+    // Notify parent (hanh-trinh)
+    if (window.parent !== window) {
+      window.parent.postMessage({
+        type: 'QUIZ_COMPLETED',
+        result: {
+          chapterId: quizConfig.chapterId,
+          levelId: quizConfig.levelId,
+          mode: quizConfig.mode,
+          score: correct,
+          totalScore: quizQuestions.length,
+          total: quizQuestions.length,
+          correct,
+          percentage,
+          passed,
+          timeSpent
+        }
+      }, '*');
+    }
+  }
+
+  function getPassScore(levelId) {
+    const scores = { 1: 60, 2: 65, 3: 70, 4: 75, 5: 80 };
+    return scores[levelId] || 70;
+  }
+
+  function showResult(percentage, correct, passed, timeSpent) {
+    showScreen(elements.quizResult);
+
+    elements.resultScore.textContent = `${percentage}%`;
+    elements.resultCorrect.textContent = `${correct}/${quizQuestions.length}`;
+    elements.resultTime.textContent = formatTime(timeSpent);
+    elements.resultStatus.textContent = passed ? 'Vượt cấp!' : 'Chưa đạt';
+    elements.resultStatus.className = `stat-trend ${passed ? 'up' : 'down'}`;
+    elements.resultSubtitle.textContent = passed
+      ? `Chúc mừng! Bạn đã vượt qua cấp độ ${quizConfig.levelId}.`
+      : `Cần ${getPassScore(quizConfig.levelId)}% để vượt cấp. Hãy ôn tập thêm nhé!`;
+
+    // Render detail
+    let html = '<div class="result-questions">';
+    quizQuestions.forEach((q, i) => {
+      const userAnswer = userAnswers[i];
+      let isCorrect = false;
+
+      if (userAnswer !== null) {
+        if (q.type === 'fill-blank') {
+          isCorrect = userAnswer.toLowerCase().trim() === (q.correctAnswer || '').toLowerCase().trim();
+        } else {
+          isCorrect = userAnswer === q.answer;
+        }
+      }
+
+      html += `
+        <div class="result-item ${isCorrect ? 'correct' : 'incorrect'}" data-index="${i}">
+          <div class="result-question">
+            <span class="result-q-num">Câu ${i + 1}</span>
+            <span class="result-status-badge ${isCorrect ? 'success' : 'danger'}">${isCorrect ? '✓ Đúng' : '✗ Sai'}</span>
+          </div>
+          <div class="result-content">${q.question}</div>
+          <div class="result-answer">
+            ${userAnswer !== null ? `<span class="your-answer">Đáp án của bạn: ${q.shuffledOptions?.[userAnswer] || userAnswer}</span>` : '<span class="no-answer">Không trả lời</span>'}
+            ${!isCorrect ? `<span class="correct-answer">Đáp án đúng: ${q.shuffledOptions?.[q.answer] || q.correctAnswer}</span>` : ''}
+          </div>
+          ${q.explanation ? `<div class="result-explanation">${q.explanation}</div>` : ''}
+        </div>
+      `;
+    });
+    html += '</div>';
+    elements.resultDetail.innerHTML = html;
+    renderMath(elements.resultDetail);
+  }
+
+  function saveQuizResult(result) {
+    // Local storage
+    let history = [];
+    try {
+      const stored = localStorage.getItem('ms_quiz_history');
+      if (stored) history = JSON.parse(stored);
+    } catch (e) {}
+    history.unshift({ ...result, date: new Date().toISOString() });
+    history = history.slice(0, 50);
+    localStorage.setItem('ms_quiz_history', JSON.stringify(history));
+
+    // Update level progress
+    if (quizConfig.chapterId && result.passed) {
+      let progress = {};
+      try {
+        const stored = localStorage.getItem('ms_level_progress');
+        if (stored) progress = JSON.parse(stored);
+      } catch (e) {}
+
+      if (!progress[quizConfig.chapterId]) progress[quizConfig.chapterId] = {};
+      const levelProgress = progress[quizConfig.chapterId][quizConfig.levelId] || {
+        completed: false, score: 0, attempts: 0, bestScore: 0
+      };
+      levelProgress.attempts += 1;
+      levelProgress.score = result.percentage;
+      levelProgress.bestScore = Math.max(levelProgress.bestScore || 0, result.percentage);
+      levelProgress.completed = result.passed;
+      levelProgress.lastAttempt = new Date().toISOString();
+      progress[quizConfig.chapterId][quizConfig.levelId] = levelProgress;
+      localStorage.setItem('ms_level_progress', JSON.stringify(progress));
+    }
+
+    // Supabase
+    if (window.MS_Supabase?.isConfigured) {
+      try {
+        const user = JSON.parse(localStorage.getItem('ms_user') || '{}');
+        if (user.id) {
+          window.MS_Supabase.client.from('quiz_attempts').insert({
+            user_id: user.id,
+            chapter_id: quizConfig.chapterId,
+            level_id: quizConfig.levelId,
+            mode: quizConfig.mode,
+            score: result.score,
+            total: result.total,
+            percentage: result.percentage,
+            passed: result.passed,
+            time_spent: result.timeSpent,
+            answers: result.answers
+          });
+        }
+      } catch (e) {
+        console.log('[Quiz] Supabase save failed');
       }
     }
   }
 
-  // Progress Bar
-  function updateProgress() {
-    const percent = ((state.currentIndex + 1) / state.questions.length) * 100;
-    if (elements.progressFill) {
-      elements.progressFill.style.width = `${percent}%`;
+  // =========================================
+  // INITIALIZATION
+  // =========================================
+  async function init() {
+    console.log('[Quiz] Initializing...');
+
+    populateChapterSelect();
+
+    // Bind events
+    if (elements.startQuizBtn) {
+      elements.startQuizBtn.addEventListener('click', async () => {
+        quizConfig.chapterId = elements.quizChapter.value || null;
+        quizConfig.levelId = parseInt(elements.quizLevel.value);
+        quizConfig.mode = elements.quizMode.value;
+        quizConfig.questionCount = parseInt(elements.quizQuestionCount.value);
+        quizConfig.timeLimit = parseInt(elements.quizTimeLimit.value) || 0;
+
+        const loaded = await loadQuizQuestions();
+        if (!loaded) return;
+
+        // Start quiz
+        quizStartTime = Date.now();
+        currentQuestionIndex = 0;
+        userAnswers = new Array(quizQuestions.length).fill(null);
+        quizSubmitted = false;
+
+        showScreen(elements.quizScreen);
+        renderQuestionNav();
+        renderQuestions();
+        updateQuestionDisplay();
+        startTimer();
+
+        const chapter = quizConfig.chapterId ? window.MS_ChaptersUtils.getById(quizConfig.chapterId) : null;
+        if (elements.quizTitle) elements.quizTitle.textContent = chapter ? `${chapter.title} - Cấp độ ${quizConfig.levelId}` : `Cấp độ ${quizConfig.levelId}`;
+        if (elements.quizSubtitle) elements.quizSubtitle.textContent = `Chế độ: ${quizConfig.mode === 'exam' ? 'Thi thử' : quizConfig.mode === 'review' ? 'Ôn tập sai' : 'Luyện tập'}`;
+      });
     }
-    if (elements.progressText) {
-      elements.progressText.textContent = `Câu ${state.currentIndex + 1} / ${state.questions.length}`;
+
+    if (elements.exitQuizBtn) {
+      elements.exitQuizBtn.addEventListener('click', () => {
+        if (confirm('Bạn có chắc muốn thoát? Tiến độ sẽ không được lưu.')) {
+          stopTimer();
+          showScreen(elements.quizSetup);
+        }
+      });
     }
+
+    if (elements.prevQuestionBtn) {
+      elements.prevQuestionBtn.addEventListener('click', prevQuestion);
+    }
+
+    if (elements.nextQuestionBtn) {
+      elements.nextQuestionBtn.addEventListener('click', nextQuestion);
+    }
+
+    if (elements.submitQuizBtn) {
+      elements.submitQuizBtn.addEventListener('click', () => {
+        if (confirm('Bạn có chắc muốn nộp bài?')) {
+          submitQuiz();
+        }
+      });
+    }
+
+    if (elements.reviewMistakesBtn) {
+      elements.reviewMistakesBtn.addEventListener('click', () => {
+        // Scroll to first wrong answer
+        const firstWrong = elements.resultDetail.querySelector('.result-item.incorrect');
+        if (firstWrong) firstWrong.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+
+    if (elements.retakeQuizBtn) {
+      elements.retakeQuizBtn.addEventListener('click', () => {
+        showScreen(elements.quizSetup);
+      });
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (elements.quizScreen && !elements.quizScreen.classList.contains('hidden') && !quizSubmitted) {
+        if (e.key === 'ArrowRight' || e.key === ' ') nextQuestion();
+        if (e.key === 'ArrowLeft') prevQuestion();
+        if (e.key >= '1' && e.key <= '4') {
+          const idx = parseInt(e.key) - 1;
+          const question = quizQuestions[currentQuestionIndex];
+          if (question && question.shuffledOptions && question.shuffledOptions[idx]) {
+            selectAnswer(currentQuestionIndex, idx);
+          }
+        }
+        if (e.key === 'Enter' && currentQuestionIndex === quizQuestions.length - 1) {
+          if (confirm('Nộp bài?')) submitQuiz();
+        }
+      }
+    });
+
+    // Update navigation
+    if (window.Navigation) {
+      window.Navigation.updateUserInfo();
+    }
+
+    console.log('[Quiz] Initialized');
   }
 
-  // Get Chapter Number
-  function getChapterNumber(chapterId) {
-    const chapter = window.MS_Chapters?.getAll?.().find(c => c.id === chapterId);
-    return chapter?.number || '?';
-  }
-
-  // Show Loading
-  function showLoading(show) {
-    if (elements.loadingOverlay) {
-      elements.loadingOverlay.style.display = show ? 'flex' : 'none';
-    }
-    if (elements.quizCard) {
-      elements.quizCard.style.display = show ? 'none' : 'block';
-    }
-  }
-
-  // Show Error
-  function showError(message) {
-    showLoading(false);
-    if (elements.quizCard) elements.quizCard.style.display = 'none';
-    if (elements.quizHeader) elements.quizHeader.style.display = 'none';
-    if (elements.errorView) {
-      elements.errorView.style.display = 'block';
-      elements.errorView.querySelector('p').textContent = message;
-    }
-  }
-
-  // Public API
-  return {
+  // =========================================
+  // PUBLIC API
+  // =========================================
+  window.MS_Quiz = {
     init,
-    _state: state
+    submitQuiz,
+    getConfig: () => quizConfig,
+    getQuestions: () => quizQuestions,
+    getAnswers: () => userAnswers
   };
+
 })();
-
-// Auto-init
-document.addEventListener('DOMContentLoaded', () => {
-  if (document.getElementById('quizCard')) {
-    MS_Quiz.init();
-  }
-});
-
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = MS_Quiz;
-}

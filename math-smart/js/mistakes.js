@@ -1,547 +1,538 @@
-/* =========================================
-   Math Smart - mistakes.js
-   Sổ tay lỗi sai - Quản lý và ôn tập lỗi sai
-   ========================================= */
+/**
+ * Math Smart - mistakes.js
+ * Mistake Notebook page logic - List, Filter, Detail, Mark Resolved
+ */
 
-const MS_Mistakes = (function() {
+(function() {
   'use strict';
 
-  // State
-  let state = {
-    mistakes: [],
-    filteredMistakes: [],
-    currentFilter: {
-      chapter: 'all',
-      level: 'all',
-      status: 'all',
-      search: ''
-    },
-    currentMistake: null,
-    sortBy: 'date-desc',
-    stats: {
-      total: 0,
-      unresolved: 0,
-      byChapter: {},
-      byLevel: {}
-    }
-  };
+  // =========================================
+  // STATE
+  // =========================================
+  let mistakes = [];
+  let filteredMistakes = [];
+  let currentMistake = null;
 
-  // DOM Elements
-  let elements = {};
+  // =========================================
+  // ELEMENTS
+  // =========================================
+  const elements = {
+    filterChapter: document.getElementById('filterChapter'),
+    filterStatus: document.getElementById('filterStatus'),
+    filterDifficulty: document.getElementById('filterDifficulty'),
+    searchMistakes: document.getElementById('searchMistakes'),
 
-  // Initialize
-  async function init() {
-    cacheElements();
-    await loadMistakes();
-    bindEvents();
-    render();
-  }
+    statTotalMistakes: document.getElementById('statTotalMistakes'),
+    statUnresolved: document.getElementById('statUnresolved'),
+    statResolved: document.getElementById('statResolved'),
+    statMasteryRate: document.getElementById('statMasteryRate'),
 
-  // Cache DOM
-  function cacheElements() {
-    elements = {
-      statsTotal: document.getElementById('statsTotal'),
-      statsUnresolved: document.getElementById('statsUnresolved'),
-      statsChapters: document.getElementById('statsChapters'),
-      statsThisWeek: document.getElementById('statsThisWeek'),
-      filterChapter: document.getElementById('filterChapter'),
-      filterLevel: document.getElementById('filterLevel'),
-      filterStatus: document.getElementById('filterStatus'),
-      searchInput: document.getElementById('searchInput'),
-      sortSelect: document.getElementById('sortSelect'),
-      mistakesList: document.getElementById('mistakesList'),
-      emptyState: document.getElementById('emptyState'),
-      loadingOverlay: document.getElementById('loadingOverlay'),
-      mistakeModal: document.getElementById('mistakeModal'),
-      modalTitle: document.getElementById('modalTitle'),
-      modalBody: document.getElementById('modalBody'),
-      modalClose: document.getElementById('modalClose'),
-      btnMarkResolved: document.getElementById('btnMarkResolved'),
-      btnDeleteMistake: document.getElementById('btnDeleteMistake'),
-      btnRetryQuestion: document.getElementById('btnRetryQuestion')
-    };
-  }
-
-  // Load Mistakes
-  async function loadMistakes() {
-    showLoading(true);
-    try {
-      if (window.MS_Supabase && window.MS_Auth && window.MS_Auth.isLoggedIn()) {
-        state.mistakes = await window.MS_Supabase.getMistakes() || [];
-      } else {
-        // Demo data
-        state.mistakes = getDemoMistakes();
-      }
-      computeStats();
-      applyFilters();
-    } catch (error) {
-      console.error('Error loading mistakes:', error);
-      MS_UI.toast('Không thể tải sổ tay lỗi sai', 'error');
-    } finally {
-      showLoading(false);
-    }
-  }
-
-  // Demo Mistakes
-  function getDemoMistakes() {
-    return [
-      {
-        id: 'mistake-1',
-        chapterId: 'chapter-1',
-        level: 2,
-        questionId: 'q1-2-3',
-        questionContent: 'Đồ thị hàm số $y = x^2 - 4x + 3$ cắt trục hoành tại mấy điểm?',
-        userAnswer: 0,
-        correctAnswer: 1,
-        explanation: 'Đặt $y=0 \\Rightarrow x^2 - 4x + 3 = 0 \\Rightarrow (x-1)(x-3)=0$. Có 2 nghiệm $x=1, x=3$. Parabol cắt trục hoành tại 2 điểm.',
-        tags: ['parabol', 'nghiem', 'giao-diem'],
-        createdAt: '2025-01-15T10:30:00Z',
-        resolved: false,
-        reviewedAt: null
-      },
-      {
-        id: 'mistake-2',
-        chapterId: 'chapter-1',
-        level: 3,
-        questionId: 'q1-3-2',
-        questionContent: 'Tìm $m$ để parabol $y = x^2 + 2mx + m + 1$ không cắt trục hoành.',
-        userAnswer: 2,
-        correctAnswer: 1,
-        explanation: 'Parabol không cắt trục hoành khi $\\Delta < 0$. $\\Delta = 4m^2 - 4(m+1) = 4m^2 - 4m - 4 < 0 \\Rightarrow m^2 - m - 1 < 0$. Giải bất phương trình bậc 2.',
-        tags: ['parabol', 'delta', 'bat-phuong-trinh'],
-        createdAt: '2025-01-14T15:45:00Z',
-        resolved: true,
-        reviewedAt: '2025-01-16T09:00:00Z'
-      },
-      {
-        id: 'mistake-3',
-        chapterId: 'chapter-2',
-        level: 1,
-        questionId: 'q2-1-1',
-        questionContent: '$\sin 30^\\circ + \\cos 60^\\circ = ?$',
-        userAnswer: 3,
-        correctAnswer: 0,
-        explanation: '$\sin 30^\\circ = \\frac{1}{2}$, $\\cos 60^\\circ = \\frac{1}{2}$. Tổng = 1.',
-        tags: ['luong-giac', 'gia-tri-dac-biet'],
-        createdAt: '2025-01-13T08:20:00Z',
-        resolved: false,
-        reviewedAt: null
-      }
-    ];
-  }
-
-  // Compute Stats
-  function computeStats() {
-    state.stats.total = state.mistakes.length;
-    state.stats.unresolved = state.mistakes.filter(m => !m.resolved).length;
-    state.stats.byChapter = {};
-    state.stats.byLevel = {};
-
-    state.mistakes.forEach(m => {
-      state.stats.byChapter[m.chapterId] = (state.stats.byChapter[m.chapterId] || 0) + 1;
-      state.stats.byLevel[m.level] = (state.stats.byLevel[m.level] || 0) + 1;
-    });
-
-    // This week
-    const weekAgo = new Date();
-    weekAgo.setDate(weekAgo.getDate() - 7);
-    state.stats.thisWeek = state.mistakes.filter(m => new Date(m.createdAt) > weekAgo).length;
-  }
-
-  // Bind Events
-  function bindEvents() {
-    // Filters
-    if (elements.filterChapter) {
-      elements.filterChapter.addEventListener('change', (e) => {
-        state.currentFilter.chapter = e.target.value;
-        applyFilters();
-      });
-    }
-    if (elements.filterLevel) {
-      elements.filterLevel.addEventListener('change', (e) => {
-        state.currentFilter.level = e.target.value;
-        applyFilters();
-      });
-    }
-    if (elements.filterStatus) {
-      elements.filterStatus.addEventListener('change', (e) => {
-        state.currentFilter.status = e.target.value;
-        applyFilters();
-      });
-    }
-    if (elements.searchInput) {
-      elements.searchInput.addEventListener('input', debounce((e) => {
-        state.currentFilter.search = e.target.value.toLowerCase();
-        applyFilters();
-      }, 300));
-    }
-    if (elements.sortSelect) {
-      elements.sortSelect.addEventListener('change', (e) => {
-        state.sortBy = e.target.value;
-        applyFilters();
-      });
-    }
+    mistakesList: document.getElementById('mistakesList'),
+    emptyMistakes: document.getElementById('emptyMistakes'),
+    mistakesCount: document.getElementById('mistakesCount'),
 
     // Modal
-    if (elements.modalClose) {
-      elements.modalClose.addEventListener('click', closeModal);
-    }
-    if (elements.mistakeModal) {
-      elements.mistakeModal.addEventListener('click', (e) => {
-        if (e.target === elements.mistakeModal) closeModal();
+    mistakeModal: document.getElementById('mistakeModal'),
+    modalMistakeBody: document.getElementById('modalMistakeBody'),
+    closeMistakeModal: document.getElementById('closeMistakeModal'),
+    closeMistakeModalBtn: document.getElementById('closeMistakeModalBtn'),
+    markResolvedBtn: document.getElementById('markResolvedBtn'),
+    exportMistakesBtn: document.getElementById('exportMistakesBtn')
+  };
+
+  // =========================================
+  // ICONS
+  // =========================================
+  const ICONS = {
+    'alert-triangle': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    'check': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`,
+    'clock': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    'book-open': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+    'target': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+    'download': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
+  };
+
+  // =========================================
+  // UTILITIES
+  // =========================================
+  function formatDate(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diff = now - date;
+    const days = Math.floor(diff / 86400000);
+    if (days === 0) return 'Hôm nay';
+    if (days === 1) return 'Hôm qua';
+    if (days < 7) return `${days} ngày trước`;
+    return date.toLocaleDateString('vi-VN');
+  }
+
+  function renderMath(element) {
+    if (window.renderMathInElement) {
+      window.renderMathInElement(element, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true }
+        ],
+        throwOnError: false
       });
     }
+  }
 
-    // Modal actions
-    if (elements.btnMarkResolved) {
-      elements.btnMarkResolved.addEventListener('click', markResolved);
-    }
-    if (elements.btnDeleteMistake) {
-      elements.btnDeleteMistake.addEventListener('click', deleteMistake);
-    }
-    if (elements.btnRetryQuestion) {
-      elements.btnRetryQuestion.addEventListener('click', retryQuestion);
-    }
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `<span class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span><div class="toast-content"><p class="toast-message">${message}</p></div><button class="toast-close" aria-label="Đóng">&times;</button>`;
+    container.appendChild(toast);
+    toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
+    setTimeout(() => toast.remove(), 5000);
+  }
 
-    // Keyboard
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
+  function getIcon(name) {
+    return ICONS[name] || '';
+  }
+
+  function showModal() {
+    elements.mistakeModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function hideModal() {
+    elements.mistakeModal.classList.add('hidden');
+    document.body.style.overflow = '';
+    currentMistake = null;
+  }
+
+  // =========================================
+  // DATA LOADING
+  // =========================================
+  async function loadMistakes() {
+    // Load from localStorage (quiz history)
+    let history = [];
+    try {
+      const stored = localStorage.getItem('ms_quiz_history');
+      if (stored) history = JSON.parse(stored);
+    } catch (e) {}
+
+    // Convert wrong answers to mistakes
+    mistakes = [];
+    history.forEach(attempt => {
+      if (!attempt.answers) return;
+      attempt.answers.forEach((answer, index) => {
+        const question = attempt.questions?.[index];
+        if (!question) return;
+
+        const isCorrect = answer === question.answer;
+        if (isCorrect) return; // Only store mistakes
+
+        // Check if already exists
+        const existing = mistakes.find(m => m.questionId === question.id && m.attemptId === attempt.id);
+        if (existing) return;
+
+        mistakes.push({
+          id: `mistake_${attempt.id}_${index}`,
+          attemptId: attempt.id,
+          questionId: question.id,
+          chapterId: attempt.chapterId,
+          levelId: attempt.levelId,
+          question: question.question,
+          userAnswer: answer,
+          correctAnswer: question.answer,
+          options: question.shuffledOptions || question.options,
+          explanation: question.explanation,
+          type: question.type || 'multiple-choice',
+          topic: question.topic,
+          difficulty: question.difficulty || 'medium',
+          date: attempt.date,
+          status: 'unresolved',
+          reviewCount: 0,
+          lastReviewed: null
+        });
+      });
     });
+
+    // Load saved mistake status
+    try {
+      const stored = localStorage.getItem('ms_mistake_status');
+      if (stored) {
+        const statusMap = JSON.parse(stored);
+        mistakes.forEach(m => {
+          if (statusMap[m.id]) {
+            m.status = statusMap[m.id].status;
+            m.reviewCount = statusMap[m.id].reviewCount || 0;
+            m.lastReviewed = statusMap[m.id].lastReviewed || null;
+            m.notes = statusMap[m.id].notes || '';
+          }
+        });
+      }
+    } catch (e) {}
+
+    // Sort by date desc
+    mistakes.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    // Populate chapter filter
+    populateChapterFilter();
   }
 
-  // Debounce
-  function debounce(fn, delay) {
-    let timeoutId;
-    return (...args) => {
-      clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => fn.apply(this, args), delay);
-    };
-  }
+  function populateChapterFilter() {
+    if (!elements.filterChapter) return;
 
-  // Apply Filters
-  function applyFilters() {
-    let filtered = [...state.mistakes];
+    const chapters = window.MS_ChaptersUtils.getPublished();
+    const usedChapters = [...new Set(mistakes.map(m => m.chapterId))];
 
-    // Chapter filter
-    if (state.currentFilter.chapter !== 'all') {
-      filtered = filtered.filter(m => m.chapterId === state.currentFilter.chapter);
-    }
-
-    // Level filter
-    if (state.currentFilter.level !== 'all') {
-      filtered = filtered.filter(m => m.level === parseInt(state.currentFilter.level));
-    }
-
-    // Status filter
-    if (state.currentFilter.status === 'resolved') {
-      filtered = filtered.filter(m => m.resolved);
-    } else if (state.currentFilter.status === 'unresolved') {
-      filtered = filtered.filter(m => !m.resolved);
-    }
-
-    // Search
-    if (state.currentFilter.search) {
-      const search = state.currentFilter.search;
-      filtered = filtered.filter(m =>
-        m.questionContent.toLowerCase().includes(search) ||
-        m.explanation.toLowerCase().includes(search) ||
-        m.tags.some(t => t.toLowerCase().includes(search))
-      );
-    }
-
-    // Sort
-    filtered.sort((a, b) => {
-      switch (state.sortBy) {
-        case 'date-desc':
-          return new Date(b.createdAt) - new Date(a.createdAt);
-        case 'date-asc':
-          return new Date(a.createdAt) - new Date(b.createdAt);
-        case 'chapter':
-          return a.chapterId.localeCompare(b.chapterId);
-        case 'level':
-          return a.level - b.level;
-        default:
-          return 0;
+    elements.filterChapter.innerHTML = '<option value="">Tất cả chương</option>';
+    usedChapters.forEach(chapterId => {
+      const chapter = window.MS_ChaptersUtils.getById(chapterId);
+      if (chapter) {
+        const opt = document.createElement('option');
+        opt.value = chapterId;
+        opt.textContent = chapter.title;
+        elements.filterChapter.appendChild(opt);
       }
     });
-
-    state.filteredMistakes = filtered;
-    renderMistakesList();
-    updateStats();
   }
 
-  // Render
-  function render() {
-    renderFilterOptions();
-    applyFilters();
+  // =========================================
+  // FILTERING
+  // =========================================
+  function applyFilters() {
+    const chapter = elements.filterChapter?.value || '';
+    const status = elements.filterStatus?.value || '';
+    const difficulty = elements.filterDifficulty?.value || '';
+    const search = elements.searchMistakes?.value?.toLowerCase() || '';
+
+    filteredMistakes = mistakes.filter(m => {
+      if (chapter && m.chapterId !== chapter) return false;
+      if (status && m.status !== status) return false;
+      if (difficulty && m.difficulty !== difficulty) return false;
+      if (search) {
+        const text = (m.question + ' ' + m.topic + ' ' + m.explanation).toLowerCase();
+        if (!text.includes(search)) return false;
+      }
+      return true;
+    });
+
+    renderMistakes();
+    renderStats();
   }
 
-  // Render Filter Options
-  function renderFilterOptions() {
-    if (!elements.filterChapter || !window.MS_Chapters) return;
+  // =========================================
+  // RENDER
+  // =========================================
+  function renderStats() {
+    const total = mistakes.length;
+    const unresolved = mistakes.filter(m => m.status === 'unresolved').length;
+    const resolved = mistakes.filter(m => m.status === 'resolved').length;
+    const masteryRate = total > 0 ? Math.round((resolved / total) * 100) : 0;
 
-    const chapters = window.MS_Chapters.getAll();
-    elements.filterChapter.innerHTML = `
-      <option value="all">Tất cả chương</option>
-      ${chapters.map(c => `<option value="${c.id}">Chương ${c.number}: ${c.title}</option>`).join('')}
-    `;
+    if (elements.statTotalMistakes) elements.statTotalMistakes.textContent = total;
+    if (elements.statUnresolved) elements.statUnresolved.textContent = unresolved;
+    if (elements.statResolved) elements.statResolved.textContent = resolved;
+    if (elements.statMasteryRate) elements.statMasteryRate.textContent = `${masteryRate}%`;
   }
 
-  // Update Stats
-  function updateStats() {
-    if (elements.statsTotal) elements.statsTotal.textContent = state.stats.total;
-    if (elements.statsUnresolved) elements.statsUnresolved.textContent = state.stats.unresolved;
-    if (elements.statsChapters) elements.statsChapters.textContent = Object.keys(state.stats.byChapter).length;
-    if (elements.statsThisWeek) elements.statsThisWeek.textContent = state.stats.thisWeek;
-  }
+  function renderMistakes() {
+    if (!elements.mistakesList || !elements.emptyMistakes || !elements.mistakesCount) return;
 
-  // Render Mistakes List
-  function renderMistakesList() {
-    if (!elements.mistakesList || !elements.emptyState) return;
-
-    if (state.filteredMistakes.length === 0) {
-      elements.mistakesList.style.display = 'none';
-      elements.emptyState.style.display = 'block';
+    if (filteredMistakes.length === 0) {
+      elements.mistakesList.innerHTML = '';
+      elements.emptyMistakes.classList.remove('hidden');
+      elements.mistakesCount.textContent = '0 lỗi sai';
       return;
     }
 
-    elements.mistakesList.style.display = 'grid';
-    elements.emptyState.style.display = 'none';
+    elements.emptyMistakes.classList.add('hidden');
+    elements.mistakesCount.textContent = `${filteredMistakes.length} lỗi sai`;
 
-    elements.mistakesList.innerHTML = state.filteredMistakes.map(mistake => `
-      <article class="mistake-card ${mistake.resolved ? 'resolved' : ''}" data-mistake-id="${mistake.id}">
-        <div class="mistake-header">
-          <div class="mistake-meta">
-            <span class="mistake-chapter badge badge-primary">Chương ${getChapterNumber(mistake.chapterId)}</span>
-            <span class="mistake-level badge badge-warning">Cấp độ ${mistake.level}</span>
-            <span class="mistake-status ${mistake.resolved ? 'resolved' : 'unresolved'}">
-              ${mistake.resolved ? 'Đã ôn' : 'Chưa ôn'}
-            </span>
-          </div>
-          <time class="mistake-date" datetime="${mistake.createdAt}">${MS_Utils.formatDate(mistake.createdAt)}</time>
-        </div>
-        <div class="mistake-question">${mistake.questionContent}</div>
-        <div class="mistake-answer-comparison">
-          <div class="answer-row user">
-            <span class="answer-label">Bạn chọn:</span>
-            <span class="answer-value incorrect">${mistake.userAnswer >= 0 ? String.fromCharCode(65 + mistake.userAnswer) : 'Hết giờ'}</span>
-          </div>
-          <div class="answer-row correct">
-            <span class="answer-label">Đáp án:</span>
-            <span class="answer-value correct">${String.fromCharCode(65 + mistake.correctAnswer)}</span>
-          </div>
-        </div>
-        <div class="mistake-tags">
-          ${mistake.tags.map(tag => `<span class="mistake-tag">${tag}</span>`).join('')}
-        </div>
-        <div class="mistake-actions">
-          <button class="btn btn-sm btn-ghost btn-view" data-action="view">Xem chi tiết</button>
-          ${!mistake.resolved ? `<button class="btn btn-sm btn-primary btn-resolve" data-action="resolve">Đánh dấu đã ôn</button>` : ''}
-        </div>
-      </article>
-    `).join('');
+    elements.mistakesList.innerHTML = filteredMistakes.map(mistake => {
+      const chapter = window.MS_ChaptersUtils.getById(mistake.chapterId);
+      const statusLabels = {
+        unresolved: { label: 'Chưa khắc phục', class: 'danger' },
+        resolved: { label: 'Đã khắc phục', class: 'success' },
+        reviewing: { label: 'Đang ôn tập', class: 'accent' }
+      };
+      const statusInfo = statusLabels[mistake.status] || statusLabels.unresolved;
 
-    // Bind card actions
-    elements.mistakesList.querySelectorAll('[data-action]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const card = e.target.closest('.mistake-card');
-        const mistakeId = card.dataset.mistakeId;
-        const action = e.target.dataset.action;
+      return `
+        <article class="mistake-card" data-id="${mistake.id}">
+          <div class="mistake-header">
+            <div class="mistake-question">${mistake.question}</div>
+            <div class="mistake-meta">
+              <span class="mistake-tag chapter">${chapter?.title || 'Chương'}</span>
+              <span class="mistake-tag difficulty-${mistake.difficulty}">${getDifficultyLabel(mistake.difficulty)}</span>
+              <span class="mistake-tag">${mistake.topic}</span>
+              <span class="badge badge-${statusInfo.class}">${statusInfo.label}</span>
+            </div>
+          </div>
 
-        if (action === 'view') {
-          openModal(mistakeId);
-        } else if (action === 'resolve') {
-          markMistakeResolved(mistakeId);
-        }
-      });
+          <div class="mistake-answers">
+            <div class="mistake-answer user">
+              <div class="mistake-answer-label">Đáp án của bạn</div>
+              <div class="mistake-answer-content">${mistake.options?.[mistake.userAnswer] || mistake.userAnswer || 'Không trả lời'}</div>
+            </div>
+            <div class="mistake-answer correct">
+              <div class="mistake-answer-label">Đáp án đúng</div>
+              <div class="mistake-answer-content">${mistake.options?.[mistake.correctAnswer] || mistake.correctAnswer}</div>
+            </div>
+          </div>
+
+          <div class="mistake-explanation">
+            <strong>Giải thích:</strong> ${mistake.explanation || 'Không có giải thích'}
+          </div>
+
+          <div class="mistake-actions">
+            <button class="btn btn-outline-primary btn-sm" data-action="review" data-id="${mistake.id}">
+              ${getIcon('book-open')} Ôn tập lại
+            </button>
+            <button class="btn btn-${mistake.status === 'resolved' ? 'outline-primary' : 'primary'} btn-sm" data-action="resolve" data-id="${mistake.id}">
+              ${mistake.status === 'resolved' ? getIcon('check') + ' Đã khắc phục' : getIcon('target') + ' Đánh dấu khắc phục'}
+            </button>
+            <button class="btn btn-secondary btn-sm" data-action="detail" data-id="${mistake.id}">
+              ${getIcon('alert-triangle')} Chi tiết
+            </button>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    // Bind events
+    elements.mistakesList.querySelectorAll('[data-action="review"]').forEach(btn => {
+      btn.addEventListener('click', () => reviewMistake(btn.dataset.id));
     });
-
-    // Render math
-    if (window.renderMathInElement) {
-      window.renderMathInElement(elements.mistakesList, {
-        delimiters: [{ left: '$', right: '$', display: false }]
-      });
-    }
+    elements.mistakesList.querySelectorAll('[data-action="resolve"]').forEach(btn => {
+      btn.addEventListener('click', () => toggleResolved(btn.dataset.id));
+    });
+    elements.mistakesList.querySelectorAll('[data-action="detail"]').forEach(btn => {
+      btn.addEventListener('click', () => showMistakeDetail(btn.dataset.id));
+    });
   }
 
-  // Open Modal
-  function openModal(mistakeId) {
-    const mistake = state.mistakes.find(m => m.id === mistakeId);
+  function getDifficultyLabel(diff) {
+    const labels = { easy: 'Dễ', medium: 'Trung bình', hard: 'Khó' };
+    return labels[diff] || diff;
+  }
+
+  // =========================================
+  // ACTIONS
+  // =========================================
+  function reviewMistake(mistakeId) {
+    const mistake = mistakes.find(m => m.id === mistakeId);
     if (!mistake) return;
 
-    state.currentMistake = mistake;
+    // Navigate to learning page for this topic
+    window.location.href = `hoc-toan.html?chapter=${mistake.chapterId}`;
+  }
 
-    if (elements.modalTitle) {
-      elements.modalTitle.textContent = `Lỗi sai - Chương ${getChapterNumber(mistake.chapterId)}, Cấp độ ${mistake.level}`;
-    }
+  function toggleResolved(mistakeId) {
+    const mistake = mistakes.find(m => m.id === mistakeId);
+    if (!mistake) return;
 
-    if (elements.modalBody) {
-      elements.modalBody.innerHTML = `
-        <div class="modal-section">
-          <h4>Câu hỏi</h4>
-          <div class="modal-question">${mistake.questionContent}</div>
+    const newStatus = mistake.status === 'resolved' ? 'unresolved' : 'resolved';
+    mistake.status = newStatus;
+    mistake.reviewCount = (mistake.reviewCount || 0) + 1;
+    mistake.lastReviewed = new Date().toISOString();
+
+    saveMistakeStatus();
+    applyFilters();
+    renderMistakes();
+
+    showToast(newStatus === 'resolved' ? 'Đã đánh dấu khắc phục!' : 'Đã bỏ đánh dấu khắc phục', 'success');
+  }
+
+  function showMistakeDetail(mistakeId) {
+    const mistake = mistakes.find(m => m.id === mistakeId);
+    if (!mistake) return;
+
+    currentMistake = mistake;
+    const chapter = window.MS_ChaptersUtils.getById(mistake.chapterId);
+    const statusLabels = {
+      unresolved: { label: 'Chưa khắc phục', class: 'danger' },
+      resolved: { label: 'Đã khắc phục', class: 'success' },
+      reviewing: { label: 'Đang ôn tập', class: 'accent' }
+    };
+    const statusInfo = statusLabels[mistake.status] || statusLabels.unresolved;
+
+    elements.modalMistakeBody.innerHTML = `
+      <div class="mistake-detail">
+        <div class="mistake-detail-header">
+          <span class="badge badge-${statusInfo.class}">${statusInfo.label}</span>
+          <span class="badge badge-neutral">${chapter?.title || ''}</span>
         </div>
-        <div class="modal-section">
-          <h4>So sánh đáp án</h4>
-          <div class="answer-comparison">
-            <div class="answer-box user">
-              <div class="answer-box-title">Câu trả lời của bạn</div>
-              <div class="answer-box-content ${mistake.userAnswer === mistake.correctAnswer ? 'correct' : 'incorrect'}">
-                ${mistake.userAnswer >= 0 ?
-                  `${String.fromCharCode(65 + mistake.userAnswer)}. ${mistake.questionOptions?.[mistake.userAnswer] || ''}` :
-                  'Hết giờ làm bài'}
-              </div>
-            </div>
-            <div class="answer-box correct">
-              <div class="answer-box-title">Đáp án đúng</div>
-              <div class="answer-box-content correct">
-                ${String.fromCharCode(65 + mistake.correctAnswer)}. ${mistake.questionOptions?.[mistake.correctAnswer] || ''}
-              </div>
-            </div>
+
+        <div class="mistake-detail-question">
+          <strong>Câu hỏi:</strong>
+          <div>${mistake.question}</div>
+        </div>
+
+        <div class="mistake-detail-answers">
+          <div class="mistake-answer user">
+            <div class="mistake-answer-label">Đáp án của bạn</div>
+            <div class="mistake-answer-content">${mistake.options?.[mistake.userAnswer] || mistake.userAnswer || 'Không trả lời'}</div>
+          </div>
+          <div class="mistake-answer correct">
+            <div class="mistake-answer-label">Đáp án đúng</div>
+            <div class="mistake-answer-content">${mistake.options?.[mistake.correctAnswer] || mistake.correctAnswer}</div>
           </div>
         </div>
-        <div class="modal-section">
-          <h4>Giải thích</h4>
-          <div class="modal-explanation">${mistake.explanation}</div>
+
+        <div class="mistake-detail-explanation">
+          <strong>Giải thích chi tiết:</strong>
+          <div>${mistake.explanation || 'Không có giải thích'}</div>
         </div>
-        <div class="modal-section">
-          <h4>Thẻ tag</h4>
-          <div class="mistake-tags">
-            ${mistake.tags.map(tag => `<span class="mistake-tag">${tag}</span>`).join('')}
+
+        <div class="mistake-detail-meta">
+          <div class="meta-item">
+            ${getIcon('clock')}
+            <span>Ngày làm sai: ${formatDate(mistake.date)}</span>
           </div>
+          <div class="meta-item">
+            ${getIcon('target')}
+            <span>Cấp độ: ${mistake.levelId}</span>
+          </div>
+          <div class="meta-item">
+            ${getIcon('book-open')}
+            <span>Số lần ôn tập: ${mistake.reviewCount || 0}</span>
+          </div>
+          ${mistake.lastReviewed ? `
+            <div class="meta-item">
+              ${getIcon('check')}
+              <span>Lần ôn tập cuối: ${formatDate(mistake.lastReviewed)}</span>
+            </div>
+          ` : ''}
         </div>
-        <div class="modal-section">
-          <h4>Thời gian</h4>
-          <p>Tạo lỗi: ${MS_Utils.formatDateTime(mistake.createdAt)}</p>
-          ${mistake.resolved ? `<p>Đã ôn: ${MS_Utils.formatDateTime(mistake.reviewedAt)}</p>` : ''}
-        </div>
-      `;
 
-      if (window.renderMathInElement) {
-        window.renderMathInElement(elements.modalBody, {
-          delimiters: [{ left: '$', right: '$', display: false }]
-        });
+        ${mistake.notes ? `
+          <div class="mistake-notes">
+            <strong>Ghi chú cá nhân:</strong>
+            <p>${mistake.notes}</p>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    renderMath(elements.modalMistakeBody);
+    showModal();
+
+    // Update resolve button
+    const resolveBtn = elements.markResolvedBtn;
+    if (resolveBtn) {
+      resolveBtn.textContent = mistake.status === 'resolved' ? 'Bỏ đánh dấu' : 'Đánh dấu khắc phục';
+      resolveBtn.onclick = () => {
+        toggleResolved(mistakeId);
+        hideModal();
+      };
+    }
+  }
+
+  function saveMistakeStatus() {
+    const statusMap = {};
+    mistakes.forEach(m => {
+      statusMap[m.id] = {
+        status: m.status,
+        reviewCount: m.reviewCount,
+        lastReviewed: m.lastReviewed,
+        notes: m.notes
+      };
+    });
+    localStorage.setItem('ms_mistake_status', JSON.stringify(statusMap));
+  }
+
+  function exportMistakes() {
+    if (mistakes.length === 0) {
+      showToast('Không có dữ liệu để xuất', 'warning');
+      return;
+    }
+
+    // Create simple text export
+    let content = 'SỔ TAY LỖI SAI - MATH SMART\n';
+    content += 'Xuất ngày: ' + new Date().toLocaleDateString('vi-VN') + '\n\n';
+
+    mistakes.forEach((m, i) => {
+      const chapter = window.MS_ChaptersUtils.getById(m.chapterId);
+      content += `${i + 1}. [${chapter?.title || 'Chương'}] ${m.question}\n`;
+      content += `   Đáp án của bạn: ${m.options?.[m.userAnswer] || m.userAnswer}\n`;
+      content += `   Đáp án đúng: ${m.options?.[m.correctAnswer] || m.correctAnswer}\n`;
+      content += `   Giải thích: ${m.explanation}\n`;
+      content += `   Trạng thái: ${m.status}\n\n`;
+    });
+
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `so-tay-loi-${new Date().toISOString().split('T')[0]}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    showToast('Đã xuất file sổ tay lỗi sai', 'success');
+  }
+
+  // =========================================
+  // INITIALIZATION
+  // =========================================
+  async function init() {
+    console.log('[Mistakes] Initializing...');
+
+    await loadMistakes();
+
+    // Apply initial filters
+    filteredMistakes = [...mistakes];
+
+    renderStats();
+    renderMistakes();
+
+    // Bind events
+    [elements.filterChapter, elements.filterStatus, elements.filterDifficulty].forEach(el => {
+      if (el) el.addEventListener('change', applyFilters);
+    });
+
+    if (elements.searchMistakes) {
+      let debounceTimer;
+      elements.searchMistakes.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(applyFilters, 300);
+      });
+    }
+
+    if (elements.closeMistakeModal) elements.closeMistakeModal.addEventListener('click', hideModal);
+    if (elements.closeMistakeModalBtn) elements.closeMistakeModalBtn.addEventListener('click', hideModal);
+    if (elements.mistakeModal) elements.mistakeModal.addEventListener('click', (e) => { if (e.target === elements.mistakeModal) hideModal(); });
+
+    if (elements.exportMistakesBtn) elements.exportMistakesBtn.addEventListener('click', exportMistakes);
+
+    // Keyboard: Escape to close modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !elements.mistakeModal.classList.contains('hidden')) {
+        hideModal();
       }
+    });
+
+    // Update navigation
+    if (window.Navigation) {
+      window.Navigation.updateUserInfo();
     }
 
-    // Update buttons
-    if (elements.btnMarkResolved) {
-      elements.btnMarkResolved.textContent = mistake.resolved ? 'Đã ôn' : 'Đánh dấu đã ôn';
-      elements.btnMarkResolved.disabled = mistake.resolved;
-    }
-    if (elements.btnDeleteMistake) {
-      elements.btnDeleteMistake.style.display = mistake.resolved ? 'inline-flex' : 'none';
-    }
-
-    if (elements.mistakeModal) {
-      elements.mistakeModal.classList.remove('hidden');
-      elements.mistakeModal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-      elements.modalClose?.focus();
-    }
+    console.log('[Mistakes] Initialized');
   }
 
-  // Close Modal
-  function closeModal() {
-    state.currentMistake = null;
-    if (elements.mistakeModal) {
-      elements.mistakeModal.classList.add('hidden');
-      elements.mistakeModal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-    }
-  }
-
-  // Mark Resolved
-  async function markResolved() {
-    if (!state.currentMistake) return;
-    await markMistakeResolved(state.currentMistake.id);
-    closeModal();
-  }
-
-  async function markMistakeResolved(mistakeId) {
-    const mistake = state.mistakes.find(m => m.id === mistakeId);
-    if (!mistake || mistake.resolved) return;
-
-    mistake.resolved = true;
-    mistake.reviewedAt = new Date().toISOString();
-
-    if (window.MS_Supabase && window.MS_Auth && window.MS_Auth.isLoggedIn()) {
-      try {
-        await window.MS_Supabase.updateMistake(mistakeId, { resolved: true, reviewedAt: mistake.reviewedAt });
-      } catch (error) {
-        console.error('Error updating mistake:', error);
-        MS_UI.toast('Không thể cập nhật', 'error');
-        return;
-      }
-    }
-
-    computeStats();
-    applyFilters();
-    MS_UI.toast('Đã đánh dấu ôn tập!', 'success');
-  }
-
-  // Delete Mistake
-  async function deleteMistake() {
-    if (!state.currentMistake) return;
-
-    if (!confirm('Bạn có chắc muốn xóa lỗi sai này?')) return;
-
-    const mistakeId = state.currentMistake.id;
-
-    if (window.MS_Supabase && window.MS_Auth && window.MS_Auth.isLoggedIn()) {
-      try {
-        await window.MS_Supabase.deleteMistake(mistakeId);
-      } catch (error) {
-        console.error('Error deleting mistake:', error);
-        MS_UI.toast('Không thể xóa', 'error');
-        return;
-      }
-    }
-
-    state.mistakes = state.mistakes.filter(m => m.id !== mistakeId);
-    computeStats();
-    applyFilters();
-    closeModal();
-    MS_UI.toast('Đã xóa lỗi sai', 'success');
-  }
-
-  // Retry Question
-  function retryQuestion() {
-    if (!state.currentMistake) return;
-    closeModal();
-    window.location.href = `lam-bai.html#chapter=${state.currentMistake.chapterId}&level=${state.currentMistake.level}`;
-  }
-
-  // Get Chapter Number
-  function getChapterNumber(chapterId) {
-    const chapter = window.MS_Chapters?.getAll?.().find(c => c.id === chapterId);
-    return chapter?.number || '?';
-  }
-
-  // Show Loading
-  function showLoading(show) {
-    if (elements.loadingOverlay) {
-      elements.loadingOverlay.style.display = show ? 'flex' : 'none';
-    }
-    if (elements.mistakesList) {
-      elements.mistakesList.style.display = show ? 'none' : 'grid';
-    }
-  }
-
-  // Public API
-  return {
+  // =========================================
+  // PUBLIC API
+  // =========================================
+  window.MS_Mistakes = {
     init,
-    _state: state
+    addMistake: (mistake) => {
+      mistakes.unshift(mistake);
+      applyFilters();
+    },
+    getMistakes: () => mistakes,
+    refresh: () => {
+      loadMistakes().then(() => {
+        applyFilters();
+      });
+    }
   };
+
 })();
-
-// Auto-init
-document.addEventListener('DOMContentLoaded', () => {
-  if (document.getElementById('mistakesList')) {
-    MS_Mistakes.init();
-  }
-});
-
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = MS_Mistakes;
-}

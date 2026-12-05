@@ -4,326 +4,200 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Math Smart - Học Toán 10 Gamified</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/dashboard.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
 </head>
 <body>
-  <!-- Header -->
+  <!-- Sidebar (Desktop) -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Điều hướng chính">
+    <!-- Rendered by navigation.js -->
+  </aside>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <!-- Site Header (Desktop) -->
   <header class="site-header" role="banner">
-    <div class="container">
-      <div class="header-content">
-        <a href="index.html" class="logo" aria-label="Math Smart - Trang chủ">
-          <svg class="logo-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect width="32" height="32" rx="8" fill="url(#logoGradient)"/>
-            <path d="M8 16L14 22L24 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <defs>
-              <linearGradient id="logoGradient" x1="0" y1="0" x2="32" y2="32">
-                <stop offset="0%" stop-color="#6366F1"/>
-                <stop offset="100%" stop-color="#8B5CF6"/>
-              </linearGradient>
-            </defs>
-          </svg>
-          <span class="logo-text">Math Smart</span>
-        </a>
-
-        <nav class="main-nav" role="navigation" aria-label="Điều hướng chính">
-          <a href="index.html" class="nav-link active" data-page="dashboard">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            <span>Trang chủ</span>
-          </a>
-          <a href="pages/hoc-toan.html" class="nav-link" data-page="hoc-toan">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            <span>Học Toán</span>
-          </a>
-          <a href="pages/hanh-trinh.html" class="nav-link" data-page="hanh-trinh">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <span>Luyện tập</span>
-          </a>
-          <a href="pages/ban-do-nang-luc.html" class="nav-link" data-page="ban-do-nang-luc">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            <span>Bản đồ năng lực</span>
-          </a>
-          <a href="pages/so-tay-loi.html" class="nav-link" data-page="so-tay-loi">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            <span>Sổ tay lỗi sai</span>
-          </a>
-          <a href="pages/phong-thi-nghiem.html" class="nav-link" data-page="phong-thi-nghiem">
-            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-            <span>Phòng thí nghiệm</span>
-          </a>
-        </nav>
-
-        <div class="header-user" id="headerUser">
-          <!-- Điền bởi JS sau khi đăng nhập -->
-          <div class="user-menu-trigger" id="userMenuTrigger" aria-expanded="false" aria-haspopup="true">
-            <div class="avatar avatar-sm" id="userAvatar"></div>
-            <span class="user-name" id="userName">Tài khoản</span>
-            <svg class="chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>
-          <div class="user-dropdown" id="userDropdown" role="menu" aria-hidden="true">
-            <div class="dropdown-header">
-              <div class="avatar avatar-md" id="dropdownAvatar"></div>
-              <div>
-                <p class="dropdown-name" id="dropdownName"></p>
-                <p class="dropdown-email" id="dropdownEmail"></p>
-              </div>
-            </div>
-            <div class="dropdown-divider"></div>
-            <a href="#" class="dropdown-item" id="btnProfile" role="menuitem">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <span>Hồ sơ</span>
-            </a>
-            <a href="#" class="dropdown-item" id="btnAchievements" role="menuitem">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              <span>Thành tích</span>
-            </a>
-            <div class="dropdown-divider"></div>
-            <button class="dropdown-item danger" id="btnLogout" role="menuitem">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-              <span>Đăng xuất</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Guest actions -->
-        <div class="header-guest" id="headerGuest">
-          <a href="login.html" class="btn btn-ghost btn-sm">Đăng nhập</a>
-          <a href="register.html" class="btn btn-primary btn-sm">Đăng ký</a>
-        </div>
-
-        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu" aria-expanded="false" aria-controls="mainNav">
-          <svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6"/>
-            <line x1="3" y1="12" x2="21" y2="12"/>
-            <line x1="3" y1="18" x2="21" y2="18"/>
-          </svg>
-          <svg class="close-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
+    <div class="header-left">
+      <button class="header-menu-btn" id="headerMenuBtn" aria-label="Mở menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="hamburger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span>
+        <span class="close-icon hidden" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+      </button>
+      <a href="index.html" class="header-logo" aria-label="Math Smart - Trang chủ">
+        <span class="header-logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 2 5 5 5 9s3 7 7 7 7-3 7-7-3-7-7-7z"/><path d="M12 6v6l4 4"/></svg></span>
+        <span class="header-logo-text">Math Smart</span>
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="header-search" role="search">
+        <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" class="header-search-input" placeholder="Tìm kiếm bài học, công thức..." aria-label="Tìm kiếm">
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="header-action-btn" id="themeToggle" aria-label="Chuyển đổi giao diện" aria-pressed="false">
+        <span class="theme-icon-light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+        <span class="theme-icon-dark hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+      </button>
+      <div class="header-action-btn dropdown" id="notificationsBtn" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="header-action-badge hidden" id="notificationBadge">0</span>
+      </div>
+      <div class="header-action-btn dropdown" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+        <div class="avatar avatar-sm" id="headerAvatar"></div>
       </div>
     </div>
   </header>
 
-  <!-- Mobile Nav Overlay -->
-  <div class="mobile-nav-overlay" id="mobileNavOverlay" aria-hidden="true"></div>
+  <!-- Page Layout -->
+  <div class="page-layout" id="pageLayout">
+    <main class="page-content" id="mainContent" role="main">
+      <!-- Page Header -->
+      <header class="page-header">
+        <div class="page-title-group">
+          <h1 class="page-title">Tổng quan</h1>
+          <p class="page-subtitle">Chào mừng quay lại! Hãy tiếp tục hành trình chinh phục Toán 10.</p>
+        </div>
+        <div class="page-actions">
+          <a href="hanh-trinh.html" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            Tiếp tục học
+          </a>
+        </div>
+      </header>
 
-  <main id="mainContent" role="main">
-    <!-- Hero Stats -->
-    <section class="hero-stats" aria-labelledby="statsTitle">
-      <div class="container">
-        <div class="stats-grid" id="statsGrid">
-          <article class="stat-card" data-stat="xp">
-            <div class="stat-icon xp">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <!-- XP Bar & Level -->
+      <section class="xp-section" aria-labelledby="xpTitle">
+        <div class="xp-bar-container">
+          <div class="xp-bar-header">
+            <div class="xp-bar-level">
+              <div class="level-badge" id="levelBadge">1</div>
+              <span id="levelLabel">Cấp 1</span>
             </div>
-            <div class="stat-info">
-              <p class="stat-label">Tổng XP</p>
+            <span id="xpText">0 / 100 XP</span>
+          </div>
+          <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ XP">
+            <div class="progress-fill" id="xpFill" style="width: 0%"></div>
+          </div>
+          <div class="xp-bar-stats">
+            <span>XP hôm nay: <strong id="todayXP">0</strong></span>
+            <span>Streak: <strong id="streakDays">0</strong> ngày</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats Grid -->
+      <section class="stats-section" aria-labelledby="statsTitle">
+        <div class="section-header">
+          <h2 id="statsTitle" class="section-title">Thống kê học tập</h2>
+        </div>
+        <div class="grid grid-cols-1 grid-cols-2 grid-cols-4 stagger-in" id="statsGrid">
+          <article class="stat-card">
+            <div class="stat-icon primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+            <div class="stat-content">
               <p class="stat-value" id="statXP">0</p>
+              <p class="stat-label">Tổng XP</p>
+              <p class="stat-trend up" id="xpTrend">+0 hôm nay</p>
             </div>
           </article>
-          <article class="stat-card" data-stat="level">
-            <div class="stat-icon level">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            </div>
-            <div class="stat-info">
-              <p class="stat-label">Level</p>
+          <article class="stat-card">
+            <div class="stat-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+            <div class="stat-content">
               <p class="stat-value" id="statLevel">1</p>
+              <p class="stat-label">Level</p>
+              <p class="stat-trend neutral" id="levelTrend">Cần 100 XP để lên cấp</p>
             </div>
           </article>
-          <article class="stat-card" data-stat="streak">
-            <div class="stat-icon streak">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2z"/><polyline points="12 6 12 12 16 14"/></svg>
-            </div>
-            <div class="stat-info">
-              <p class="stat-label">Streak</p>
+          <article class="stat-card">
+            <div class="stat-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2z"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div class="stat-content">
               <p class="stat-value" id="statStreak">0</p>
-              <p class="stat-sublabel" id="statStreakLabel">ngày liên tục</p>
+              <p class="stat-label">Streak</p>
+              <p class="stat-trend neutral" id="streakTrend">ngày liên tục</p>
             </div>
           </article>
-          <article class="stat-card" data-stat="lessons">
-            <div class="stat-icon lessons">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
-            </div>
-            <div class="stat-info">
-              <p class="stat-label">Bài học</p>
+          <article class="stat-card">
+            <div class="stat-icon secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
+            <div class="stat-content">
               <p class="stat-value" id="statLessons">0</p>
-            </div>
-          </article>
-          <article class="stat-card" data-stat="badges">
-            <div class="stat-icon badges">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </div>
-            <div class="stat-info">
-              <p class="stat-label">Huy hiệu</p>
-              <p class="stat-value" id="statBadges">0</p>
+              <p class="stat-label">Bài học</p>
+              <p class="stat-trend neutral" id="lessonsTrend">hoàn thành</p>
             </div>
           </article>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Learning Path (Chapters) -->
-    <section class="learning-path-section" aria-labelledby="chaptersTitle">
-      <div class="container">
-        <header class="section-header">
+      <!-- Chapters Grid -->
+      <section class="chapters-section" aria-labelledby="chaptersTitle">
+        <div class="section-header">
           <h2 id="chaptersTitle" class="section-title">Chương trình Toán 10</h2>
-          <p class="section-subtitle">Chọn chương để bắt đầu hành trình chinh phục</p>
-        </header>
-        <div class="chapters-grid" id="chaptersGrid">
-          <!-- Điền bởi JS từ data/chapters.js -->
+          <p class="section-subtitle">5 chương, 14 bài học - Theo chương trình sách giáo khoa</p>
         </div>
-      </div>
-    </section>
-
-    <!-- Quick Access Subsystems -->
-    <section class="subsystems-section" aria-labelledby="subsystemsTitle">
-      <div class="container">
-        <header class="section-header">
-          <h2 id="subsystemsTitle" class="section-title">Các phân hệ</h2>
-          <p class="section-subtitle">Khám phá toàn bộ hệ sinh thái học tập</p>
-        </header>
-        <div class="subsystems-grid">
-          <article class="subsystem-card" data-page="hoc-toan">
-            <div class="subsystem-icon hoc-toan">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
-            </div>
-            <h3 class="subsystem-title">Học Toán 10</h3>
-            <p class="subsystem-desc">Lý thuyết, công thức, ví dụ minh họa theo chương trình sách giáo khoa</p>
-            <a href="pages/hoc-toan.html" class="btn btn-primary btn-block">Vào học</a>
-          </article>
-
-          <article class="subsystem-card" data-page="hanh-trinh">
-            <div class="subsystem-icon hanh-trinh">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            </div>
-            <h3 class="subsystem-title">Hành trình 5 cấp độ</h3>
-            <p class="subsystem-desc">Luyện tập từ cơ bản đến nâng cao, mở khóa cấp độ mới khi đạt 70%</p>
-            <a href="pages/hanh-trinh.html" class="btn btn-primary btn-block">Bắt đầu</a>
-          </article>
-
-          <article class="subsystem-card" data-page="ban-do-nang-luc">
-            <div class="subsystem-icon ban-do-nang-luc">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            </div>
-            <h3 class="subsystem-title">Bản đồ năng lực</h3>
-            <p class="subsystem-desc">Theo dõi điểm mạnh, điểm yếu theo chuyên đề, nhận gợi ý ôn tập thông minh</p>
-            <a href="pages/ban-do-nang-luc.html" class="btn btn-primary btn-block">Xem bản đồ</a>
-          </article>
-
-          <article class="subsystem-card" data-page="so-tay-loi">
-            <div class="subsystem-icon so-tay-loi">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            </div>
-            <h3 class="subsystem-title">Sổ tay lỗi sai</h3>
-            <p class="subsystem-desc">Ghi nhớ câu sai, xem lời giải, theo dõi quá trình khắc phục lỗi theo chuyên đề</p>
-            <a href="pages/so-tay-loi.html" class="btn btn-primary btn-block">Xem sổ tay</a>
-          </article>
-
-          <article class="subsystem-card" data-page="phong-thi-nghiem">
-            <div class="subsystem-icon phong-thi-nghiem">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-            </div>
-            <h3 class="subsystem-title">Phòng thí nghiệm Toán</h3>
-            <p class="subsystem-desc">Mô phỏng tương tác: đồ thị hàm số, hình học, xác suất thống kê</p>
-            <a href="pages/phong-thi-nghiem.html" class="btn btn-primary btn-block">Thử ngay</a>
-          </article>
-
-          <article class="subsystem-card disabled" data-page="thanh-tich">
-            <div class="subsystem-icon thanh-tich">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
-            </div>
-            <h3 class="subsystem-title">Thành tích & Huy hiệu</h3>
-            <p class="subsystem-desc">Bộ sưu tập huy hiệu, bảng xếp hạng, thử thách hàng ngày</p>
-            <span class="badge badge-neutral">Sắp ra mắt</span>
-          </article>
-
-          <article class="subsystem-card disabled" data-page="community">
-            <div class="subsystem-icon community">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-            </div>
-            <h3 class="subsystem-title">Math Community</h3>
-            <p class="subsystem-desc">Diễn đàn hỏi đáp, chia sẻ kinh nghiệm, thi đấu cùng bạn bè</p>
-            <span class="badge badge-neutral">Sắp ra mắt</span>
-          </article>
+        <div class="grid grid-cols-1 grid-cols-2 grid-cols-3 grid-cols-5 stagger-in" id="chaptersGrid">
+          <!-- Rendered by dashboard.js -->
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Recent Activity -->
-    <section class="recent-activity-section" aria-labelledby="recentTitle">
-      <div class="container">
-        <header class="section-header">
-          <h2 id="recentTitle" class="section-title">Hoạt động gần đây</h2>
-          <p class="section-subtitle">Tiến độ luyện tập mới nhất của bạn</p>
-        </header>
-        <div class="activity-list" id="activityList">
+      <!-- Subsystems Quick Access -->
+      <section class="subsystems-section" aria-labelledby="subsystemsTitle">
+        <div class="section-header">
+          <h2 id="subsystemsTitle" class="section-title">Các phân hệ học tập</h2>
+          <p class="section-subtitle">Khám phá toàn bộ hệ sinh thái học tập Toán 10</p>
+        </div>
+        <div class="grid grid-cols-1 grid-cols-2 grid-cols-3 stagger-in" id="subsystemsGrid">
+          <!-- Rendered by dashboard.js -->
+        </div>
+      </section>
+
+      <!-- Recent Activity -->
+      <section class="activity-section" aria-labelledby="activityTitle">
+        <div class="section-header">
+          <h2 id="activityTitle" class="section-title">Hoạt động gần đây</h2>
+          <p class="section-subtitle">Tiến độ luyện tập mới nhất</p>
+        </div>
+        <div class="card" id="activityList">
           <div class="empty-state" id="emptyActivity">
             <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <h3 class="empty-state-title">Chưa có hoạt động</h3>
             <p class="empty-state-message">Hãy bắt đầu học Toán 10 để xem tiến độ của bạn tại đây!</p>
-            <a href="pages/hanh-trinh.html" class="btn btn-primary">Bắt đầu ngay</a>
+            <a href="hanh-trinh.html" class="btn btn-primary">Bắt đầu ngay</a>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 
-  <!-- Footer -->
-  <footer class="site-footer" role="contentinfo">
-    <div class="container">
-      <div class="footer-content">
-        <div class="footer-brand">
-          <a href="index.html" class="logo">
-            <svg class="logo-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <rect width="32" height="32" rx="8" fill="url(#logoGradient)"/>
-              <path d="M8 16L14 22L24 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="logo-text">Math Smart</span>
-          </a>
-          <p class="footer-tagline">Học Toán 10 Gamified - Kết nối tri thức với cuộc sống</p>
-        </div>
-        <nav class="footer-nav" aria-label="Footer navigation">
-          <a href="pages/hoc-toan.html">Học Toán</a>
-          <a href="pages/hanh-trinh.html">Luyện tập</a>
-          <a href="pages/ban-do-nang-luc.html">Bản đồ năng lực</a>
-          <a href="pages/so-tay-loi.html">Sổ tay lỗi sai</a>
-          <a href="pages/phong-thi-nghiem.html">Phòng thí nghiệm</a>
-        </nav>
-        <div class="footer-social">
-          <a href="#" class="social-link" aria-label="GitHub">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-          </a>
-          <a href="#" class="social-link" aria-label="Facebook">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
-          </a>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <p>&copy; 2025 Math Smart. Bản demo dự án học tập.</p>
-      </div>
-    </div>
-  </footer>
+  <!-- Bottom Navigation (Mobile) -->
+  <nav class="bottom-nav" id="bottomNav" role="navigation" aria-label="Điều hướng nhanh">
+    <!-- Rendered by navigation.js -->
+  </nav>
 
-  <!-- KaTeX -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Supabase Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- App Scripts -->
-  <script src="js/app.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/navigation.js"></script>
   <script src="js/dashboard.js"></script>
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      MS_Dashboard.init();
+      // Initialize navigation first
+      if (window.Navigation) {
+        window.Navigation.updateUserInfo();
+      }
+      // Initialize dashboard
+      if (window.MS_Dashboard) {
+        window.MS_Dashboard.init();
+      }
     });
   </script>
 </body>

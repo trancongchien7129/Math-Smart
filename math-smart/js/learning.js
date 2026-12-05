@@ -1,545 +1,514 @@
-/* =========================================
-   Math Smart - learning.js
-   Học Toán - Trang học bài theo chương/bài
-   ========================================= */
+/**
+ * Math Smart - learning.js
+ * Learning page logic - Chapter selection, Lesson cards, Lesson detail modal
+ */
 
-const MS_Learning = (function() {
+(function() {
   'use strict';
 
-  // State
-  let state = {
-    currentChapterId: null,
-    currentLessonId: null,
-    chapters: [],
-    lessons: [],
-    userProgress: {}
+  // =========================================
+  // STATE
+  // =========================================
+  let currentChapterId = null;
+  let currentLessonId = null;
+  let allLessons = [];
+  let userProgress = {};
+
+  // =========================================
+  // ELEMENTS
+  // =========================================
+  const elements = {
+    chapterSelect: document.getElementById('chapterSelect'),
+    chapterTabs: document.getElementById('chapterTabs'),
+    lessonsGrid: document.getElementById('lessonsGrid'),
+    emptyLessons: document.getElementById('emptyLessons'),
+    lessonsSubtitle: document.getElementById('lessonsSubtitle'),
+
+    // Modal
+    lessonModal: document.getElementById('lessonModal'),
+    modalLessonTitle: document.getElementById('modalLessonTitle'),
+    modalLessonBody: document.getElementById('modalLessonBody'),
+    closeLessonModal: document.getElementById('closeLessonModal'),
+    closeModalBtn: document.getElementById('closeModalBtn'),
+    startLessonBtn: document.getElementById('startLessonBtn')
   };
 
-  // DOM Elements
-  let elements = {};
+  // =========================================
+  // ICONS
+  // =========================================
+  const ICONS = {
+    'book-open': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+    'play': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
+    'check': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`,
+    'lock': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+    'clock': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    'xp': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+    'formula': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 17H20"/><path d="M6.5 17H20"/><path d="M12 17v-5"/><path d="M9 14h6"/></svg>`,
+    'example': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
+    'practice': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>`
+  };
 
-  // Initialize
-  async function init() {
-    cacheElements();
-    await loadData();
-    bindEvents();
-    detectChapterFromHash();
-    render();
+  // =========================================
+  // UTILITIES
+  // =========================================
+  function formatTime(minutes) {
+    if (minutes < 60) return `${minutes} phút`;
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
   }
 
-  // Cache DOM
-  function cacheElements() {
-    elements = {
-      chapterSelect: document.getElementById('chapterSelect'),
-      chapterGrid: document.getElementById('chapterGrid'),
-      lessonList: document.getElementById('lessonList'),
-      lessonDetail: document.getElementById('lessonDetail'),
-      lessonTitle: document.getElementById('lessonTitle'),
-      lessonSummary: document.getElementById('lessonSummary'),
-      lessonContent: document.getElementById('lessonContent'),
-      lessonActions: document.getElementById('lessonActions'),
-      btnPrevLesson: document.getElementById('btnPrevLesson'),
-      btnNextLesson: document.getElementById('btnNextLesson'),
-      btnPractice: document.getElementById('btnPractice'),
-      breadcrumb: document.getElementById('breadcrumb'),
-      loadingOverlay: document.getElementById('loadingOverlay')
-    };
-  }
-
-  // Load Data
-  async function loadData() {
-    showLoading(true);
-    try {
-      // Load chapters
-      if (window.MS_Chapters) {
-        state.chapters = window.MS_Chapters.getAll();
-      }
-
-      // Load lessons
-      if (window.MS_Lessons) {
-        state.lessons = window.MS_Lessons.getAll();
-      }
-
-      // Load user progress from Supabase
-      if (window.MS_Supabase && window.MS_Auth && window.MS_Auth.isLoggedIn()) {
-        const progress = await window.MS_Supabase.getUserProgress();
-        if (progress) {
-          state.userProgress = progress;
-        }
-      }
-    } catch (error) {
-      console.error('Error loading learning data:', error);
-      MS_UI.toast('Không thể tải dữ liệu bài học', 'error');
-    } finally {
-      showLoading(false);
+  function renderMath(element) {
+    if (window.renderMathInElement) {
+      window.renderMathInElement(element, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true }
+        ],
+        throwOnError: false
+      });
     }
   }
 
-  // Bind Events
-  function bindEvents() {
-    // Chapter selection
-    if (elements.chapterGrid) {
-      elements.chapterGrid.addEventListener('click', (e) => {
-        const card = e.target.closest('.chapter-card');
-        if (card && !card.classList.contains('disabled')) {
-          selectChapter(card.dataset.chapterId);
-        }
+  function getIcon(name) {
+    return ICONS[name] || '';
+  }
+
+  function showModal() {
+    elements.lessonModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    elements.closeLessonModal?.focus();
+  }
+
+  function hideModal() {
+    elements.lessonModal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `
+      <span class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span>
+      <div class="toast-content">
+        <p class="toast-message">${message}</p>
+      </div>
+      <button class="toast-close" aria-label="Đóng">&times;</button>
+    `;
+    container.appendChild(toast);
+
+    toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
+    setTimeout(() => toast.remove(), 5000);
+  }
+
+  // =========================================
+  // RENDER FUNCTIONS
+  // =========================================
+  function renderChapterTabs() {
+    if (!elements.chapterTabs) return;
+
+    const chapters = window.MS_ChaptersUtils.getPublished();
+    elements.chapterTabs.innerHTML = '';
+
+    chapters.forEach((chapter, index) => {
+      const isActive = chapter.id === currentChapterId;
+      const btn = document.createElement('button');
+      btn.className = `tab ${isActive ? 'active' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', isActive);
+      btn.setAttribute('data-chapter', chapter.id);
+      btn.textContent = chapter.shortTitle || chapter.title;
+      btn.addEventListener('click', () => selectChapter(chapter.id));
+      elements.chapterTabs.appendChild(btn);
+    });
+
+    // Also populate select dropdown
+    if (elements.chapterSelect) {
+      elements.chapterSelect.innerHTML = '<option value="">Tất cả chương</option>';
+      chapters.forEach(chapter => {
+        const opt = document.createElement('option');
+        opt.value = chapter.id;
+        opt.textContent = chapter.title;
+        elements.chapterSelect.appendChild(opt);
+      });
+      elements.chapterSelect.value = currentChapterId || '';
+    }
+  }
+
+  function renderLessons() {
+    if (!elements.lessonsGrid || !elements.emptyLessons) return;
+
+    let lessons = allLessons;
+    if (currentChapterId) {
+      lessons = lessons.filter(l => l.chapterId === currentChapterId);
+    }
+
+    if (lessons.length === 0) {
+      elements.lessonsGrid.innerHTML = '';
+      elements.emptyLessons.classList.remove('hidden');
+      if (elements.lessonsSubtitle) {
+        elements.lessonsSubtitle.textContent = currentChapterId
+          ? 'Chương này chưa có bài học'
+          : 'Không có bài học nào';
+      }
+      return;
+    }
+
+    elements.emptyLessons.classList.add('hidden');
+    elements.lessonsGrid.innerHTML = '';
+
+    lessons.forEach((lesson, index) => {
+      const progress = userProgress[lesson.id] || { completed: false, progress: 0 };
+      const isLocked = progress.completed === false && lesson.order > 1 && !isPreviousCompleted(lesson);
+      const chapter = window.MS_ChaptersUtils.getById(lesson.chapterId);
+
+      const card = document.createElement('article');
+      card.className = `lesson-card ${isLocked ? 'locked' : ''} ${progress.completed ? 'completed' : ''}`;
+      card.style.animationDelay = `${index * 60}ms`;
+      card.innerHTML = `
+        <div class="lesson-header">
+          <span class="lesson-number">${lesson.order}</span>
+          ${isLocked ? `<span class="badge badge-neutral"><span class="badge-dot" style="background: var(--text-muted)"></span> Đã khóa</span>` : progress.completed ? `<span class="badge badge-success"><span class="badge-dot"></span> Hoàn thành</span>` : ''}
+        </div>
+        <h3 class="lesson-title">${lesson.title}</h3>
+        <p class="lesson-desc">${lesson.summary}</p>
+        <div class="lesson-meta">
+          <span class="lesson-meta-item">
+            ${getIcon('clock')}
+            <span>${formatTime(lesson.estimatedTime || 20)}</span>
+          </span>
+          <span class="lesson-meta-item">
+            ${getIcon('xp')}
+            <span>${lesson.xpReward || 100} XP</span>
+          </span>
+        </div>
+        <div class="lesson-progress">
+          <div class="progress-bar lesson-progress-bar">
+            <div class="progress-fill" style="width: ${progress.progress}%"></div>
+          </div>
+          <div class="lesson-progress-text">
+            <span>${progress.progress}%</span>
+            <span>${progress.completed ? 'Đã hoàn thành' : 'Chưa bắt đầu'}</span>
+          </div>
+        </div>
+        <div class="lesson-actions">
+          <button class="btn btn-primary btn-block ${isLocked ? 'disabled' : ''}" data-action="start" data-lesson="${lesson.id}" ${isLocked ? 'aria-disabled="true"' : ''}>
+            ${getIcon('play')} ${progress.completed ? 'Học lại' : 'Bắt đầu'}
+          </button>
+          <button class="btn btn-outline-primary btn-sm" data-action="detail" data-lesson="${lesson.id}">
+            ${getIcon('example')} Chi tiết
+          </button>
+        </div>
+      `;
+
+      elements.lessonsGrid.appendChild(card);
+    });
+
+    // Bind events
+    elements.lessonsGrid.querySelectorAll('[data-action="start"]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        if (!btn.disabled) startLesson(btn.dataset.lesson);
+      });
+    });
+
+    elements.lessonsGrid.querySelectorAll('[data-action="detail"]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        showLessonDetail(btn.dataset.lesson);
+      });
+    });
+  }
+
+  function isPreviousCompleted(lesson) {
+    const prevLesson = allLessons.find(l =>
+      l.chapterId === lesson.chapterId && l.order === lesson.order - 1
+    );
+    if (!prevLesson) return true;
+    const prevProgress = userProgress[prevLesson.id];
+    return prevProgress?.completed === true;
+  }
+
+  function renderLessonDetail(lesson) {
+    if (!elements.modalLessonBody || !elements.modalLessonTitle) return;
+
+    const progress = userProgress[lesson.id] || { completed: false, progress: 0 };
+    const chapter = window.MS_ChaptersUtils.getById(lesson.chapterId);
+
+    elements.modalLessonTitle.textContent = lesson.title;
+    elements.startLessonBtn.dataset.lesson = lesson.id;
+    elements.startLessonBtn.innerHTML = `${getIcon('play')} ${progress.completed ? 'Học lại' : 'Bắt đầu học'}`;
+
+    let html = `
+      <div class="lesson-detail">
+        <div class="lesson-detail-header">
+          <span class="badge badge-${chapter?.colorClass?.replace('chapter-', '') || 'primary'}">${chapter?.title || 'Chương'}</span>
+          <span class="badge badge-neutral">Bài ${lesson.order}</span>
+          ${progress.completed ? '<span class="badge badge-success"><span class="badge-dot"></span> Đã hoàn thành</span>' : ''}
+        </div>
+
+        <div class="lesson-detail-section">
+          <h4 class="lesson-detail-title">${getIcon('book-open')} Mô tả</h4>
+          <p>${lesson.summary}</p>
+        </div>
+
+        <div class="lesson-detail-section">
+          <h4 class="lesson-detail-title">${getIcon('formula')} Công thức chính</h4>
+          <div class="formulas-list">
+    `;
+
+    if (lesson.formulas && lesson.formulas.length > 0) {
+      lesson.formulas.forEach(formula => {
+        html += `<div class="formula-item"><code>${formula}</code></div>`;
       });
     }
 
-    // Lesson selection
-    if (elements.lessonList) {
-      elements.lessonList.addEventListener('click', (e) => {
-        const card = e.target.closest('.lesson-card');
-        if (card) {
-          const lessonId = card.dataset.lessonId;
-          if (lessonId) {
-            selectLesson(lessonId);
+    html += `
+          </div>
+        </div>
+
+        <div class="lesson-detail-section">
+          <h4 class="lesson-detail-title">${getIcon('example')} Ví dụ minh họa</h4>
+          <div class="examples-list">
+    `;
+
+    if (lesson.examples && lesson.examples.length > 0) {
+      lesson.examples.forEach((ex, idx) => {
+        html += `
+          <div class="example-item">
+            <h5>Ví dụ ${idx + 1}</h5>
+            <div class="example-question"><strong>Câu hỏi:</strong> ${ex.question}</div>
+            <div class="example-solution"><strong>Lời giải:</strong> ${ex.solution}</div>
+          </div>
+        `;
+      });
+    }
+
+    html += `
+          </div>
+        </div>
+
+        <div class="lesson-detail-meta">
+          <div class="meta-item">
+            ${getIcon('clock')}
+            <span>Thời gian ước tính: ${formatTime(lesson.estimatedTime || 20)}</span>
+          </div>
+          <div class="meta-item">
+            ${getIcon('xp')}
+            <span>Phần thưởng: ${lesson.xpReward || 100} XP</span>
+          </div>
+          <div class="meta-item">
+            ${getIcon('practice')}
+            <span>Chủ đề luyện tập: ${lesson.practiceTopic || 'Chưa có'}</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    elements.modalLessonBody.innerHTML = html;
+
+    // Render math
+    renderMath(elements.modalLessonBody);
+  }
+
+  // =========================================
+  // ACTIONS
+  // =========================================
+  function selectChapter(chapterId) {
+    currentChapterId = chapterId === '' ? null : chapterId;
+    renderChapterTabs();
+    renderLessons();
+
+    // Update URL
+    const url = new URL(window.location);
+    if (currentChapterId) {
+      url.searchParams.set('chapter', currentChapterId);
+    } else {
+      url.searchParams.delete('chapter');
+    }
+    window.history.replaceState({}, '', url);
+  }
+
+  function startLesson(lessonId) {
+    const lesson = allLessons.find(l => l.id === lessonId);
+    if (!lesson) return;
+
+    // Navigate to lesson detail page or show modal
+    // For now, show modal
+    showLessonDetail(lessonId);
+
+    // Track analytics
+    if (window.gtag) {
+      window.gtag('event', 'start_lesson', { lesson_id: lessonId, chapter_id: lesson.chapterId });
+    }
+  }
+
+  function showLessonDetail(lessonId) {
+    const lesson = allLessons.find(l => l.id === lessonId);
+    if (!lesson) return;
+
+    currentLessonId = lessonId;
+    renderLessonDetail(lesson);
+    showModal();
+  }
+
+  function completeLesson(lessonId) {
+    const lesson = allLessons.find(l => l.id === lessonId);
+    if (!lesson) return;
+
+    // Update local progress
+    userProgress[lessonId] = {
+      completed: true,
+      progress: 100,
+      completedAt: new Date().toISOString()
+    };
+    localStorage.setItem('ms_lesson_progress', JSON.stringify(userProgress));
+
+    // Award XP
+    if (window.MS_Dashboard) {
+      window.MS_Dashboard.addXP(lesson.xpReward || 100);
+    }
+
+    // Show success toast
+    showToast(`Chúc mừng! Bạn đã hoàn thành bài "${lesson.title}" và nhận ${lesson.xpReward || 100} XP!`, 'success');
+
+    // Re-render
+    renderLessons();
+    hideModal();
+  }
+
+  // =========================================
+  // DATA LOADING
+  // =========================================
+  async function loadData() {
+    // Load all lessons
+    allLessons = window.MS_LessonsUtils.getAll().sort((a, b) => {
+      const chapterOrder = (window.MS_ChaptersUtils.getById(a.chapterId)?.order || 0) - (window.MS_ChaptersUtils.getById(b.chapterId)?.order || 0);
+      if (chapterOrder !== 0) return chapterOrder;
+      return a.order - b.order;
+    });
+
+    // Load user progress from localStorage
+    try {
+      const stored = localStorage.getItem('ms_lesson_progress');
+      if (stored) {
+        userProgress = JSON.parse(stored);
+      }
+    } catch (e) {
+      userProgress = {};
+    }
+
+    // Try to load from Supabase
+    if (window.MS_Supabase?.isConfigured) {
+      try {
+        const user = JSON.parse(localStorage.getItem('ms_user') || '{}');
+        if (user.id) {
+          const { data, error } = await window.MS_Supabase.client
+            .from('lesson_progress')
+            .select('*')
+            .eq('user_id', user.id);
+
+          if (data && !error) {
+            data.forEach(p => {
+              userProgress[p.lesson_id] = {
+                completed: p.completed,
+                progress: p.progress,
+                completedAt: p.completed_at
+              };
+            });
+            localStorage.setItem('ms_lesson_progress', JSON.stringify(userProgress));
           }
         }
+      } catch (e) {
+        console.log('[Learning] Supabase progress load failed');
+      }
+    }
+  }
+
+  // =========================================
+  // INITIALIZATION
+  // =========================================
+  async function init() {
+    console.log('[Learning] Initializing...');
+
+    await loadData();
+
+    // Get chapter from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const chapterParam = urlParams.get('chapter');
+    if (chapterParam && window.MS_ChaptersUtils.getById(chapterParam)) {
+      currentChapterId = chapterParam;
+    }
+
+    // Render
+    renderChapterTabs();
+    renderLessons();
+
+    // Bind events
+    if (elements.chapterSelect) {
+      elements.chapterSelect.addEventListener('change', (e) => {
+        selectChapter(e.target.value);
       });
     }
 
-    // Navigation buttons
-    if (elements.btnPrevLesson) {
-      elements.btnPrevLesson.addEventListener('click', goToPrevLesson);
-    }
-    if (elements.btnNextLesson) {
-      elements.btnNextLesson.addEventListener('click', goToNextLesson);
-    }
-    if (elements.btnPractice) {
-      elements.btnPractice.addEventListener('click', goToPractice);
+    if (elements.closeLessonModal) {
+      elements.closeLessonModal.addEventListener('click', hideModal);
     }
 
-    // Example toggles
-    document.addEventListener('click', (e) => {
-      const toggle = e.target.closest('.example-toggle');
-      if (toggle) {
-        const solution = toggle.closest('.example-card').querySelector('.example-solution');
-        const expanded = toggle.getAttribute('aria-expanded') === 'true';
-        toggle.setAttribute('aria-expanded', !expanded);
-        solution.classList.toggle('visible', !expanded);
+    if (elements.closeModalBtn) {
+      elements.closeModalBtn.addEventListener('click', hideModal);
+    }
+
+    if (elements.lessonModal) {
+      elements.lessonModal.addEventListener('click', (e) => {
+        if (e.target === elements.lessonModal) hideModal();
+      });
+    }
+
+    if (elements.startLessonBtn) {
+      elements.startLessonBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const lessonId = e.currentTarget.dataset.lesson;
+        if (lessonId) {
+          hideModal();
+          // Navigate to lesson viewer or practice
+          window.location.href = `hanh-trinh.html?lesson=${lessonId}`;
+        }
+      });
+    }
+
+    // Keyboard: Escape to close modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !elements.lessonModal.classList.contains('hidden')) {
+        hideModal();
       }
     });
 
-    // Hash change
-    window.addEventListener('hashchange', detectChapterFromHash);
-  }
-
-  // Detect chapter from URL hash
-  function detectChapterFromHash() {
-    const hash = window.location.hash.slice(1);
-    if (hash && hash.startsWith('chapter-')) {
-      const chapterId = hash.replace('chapter-', '');
-      if (state.chapters.find(c => c.id === chapterId)) {
-        selectChapter(chapterId);
-        return;
-      }
-    }
-    // Default: show chapter selector
-    showChapterSelector();
-  }
-
-  // Render current view
-  function render() {
-    if (state.currentChapterId && state.currentLessonId) {
-      renderLessonDetail();
-    } else if (state.currentChapterId) {
-      renderLessonList();
-    } else {
-      showChapterSelector();
-    }
-  }
-
-  // Show Chapter Selector
-  function showChapterSelector() {
-    state.currentChapterId = null;
-    state.currentLessonId = null;
-    updateHash('');
-
-    if (elements.chapterSelect) elements.chapterSelect.style.display = 'block';
-    if (elements.lessonList) elements.lessonList.style.display = 'none';
-    if (elements.lessonDetail) elements.lessonDetail.style.display = 'none';
-    if (elements.breadcrumb) elements.breadcrumb.style.display = 'none';
-
-    renderChapterGrid();
-  }
-
-  // Render Chapter Grid
-  function renderChapterGrid() {
-    if (!elements.chapterGrid) return;
-
-    elements.chapterGrid.innerHTML = state.chapters.map(chapter => {
-      const progress = state.userProgress[chapter.id] || { completedLessons: 0, totalLessons: chapter.lessons || 4 };
-      const percent = progress.totalLessons > 0 ? Math.round((progress.completedLessons / progress.totalLessons) * 100) : 0;
-      const isCompleted = percent === 100;
-
-      return `
-        <article class="chapter-card ${isCompleted ? 'completed' : ''}" data-chapter-id="${chapter.id}">
-          <div class="chapter-header">
-            <div class="chapter-number">${chapter.number}</div>
-            <div class="chapter-info">
-              <h3 class="chapter-title">${chapter.title}</h3>
-              <p class="chapter-desc">${chapter.shortDesc}</p>
-            </div>
-            <div class="chapter-meta">
-              <span class="chapter-lessons-count">${progress.totalLessons} bài</span>
-              <div class="chapter-progress">
-                <span class="chapter-progress-text">${percent}%</span>
-                <div class="chapter-progress-bar">
-                  <div class="chapter-progress-fill" style="width: ${percent}%"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="chapter-topics">
-            ${chapter.topics.map(t => `<span class="chapter-topic-tag">${t}</span>`).join('')}
-          </div>
-          <div class="chapter-actions">
-            <button class="btn btn-primary" ${isCompleted ? 'disabled' : ''}>
-              ${isCompleted ? 'Đã hoàn thành' : 'Bắt đầu học'}
-            </button>
-          </div>
-        </article>
-      `;
-    }).join('');
-  }
-
-  // Select Chapter
-  function selectChapter(chapterId) {
-    const chapter = state.chapters.find(c => c.id === chapterId);
-    if (!chapter) return;
-
-    state.currentChapterId = chapterId;
-    state.currentLessonId = null;
-    updateHash(`chapter-${chapterId}`);
-
-    if (elements.chapterSelect) elements.chapterSelect.style.display = 'none';
-    if (elements.lessonList) elements.lessonList.style.display = 'block';
-    if (elements.lessonDetail) elements.lessonDetail.style.display = 'none';
-    if (elements.breadcrumb) {
-      elements.breadcrumb.style.display = 'flex';
-      elements.breadcrumb.innerHTML = `
-        <a href="#" data-action="back-to-chapters" class="breadcrumb-item">Chương ${chapter.number}</a>
-        <span class="breadcrumb-separator">/</span>
-        <span class="breadcrumb-item current">${chapter.title}</span>
-      `;
+    // Update navigation
+    if (window.Navigation) {
+      window.Navigation.updateUserInfo();
     }
 
-    renderLessonList();
-    scrollToTop();
+    console.log('[Learning] Initialized');
   }
 
-  // Render Lesson List
-  function renderLessonList() {
-    if (!elements.lessonList) return;
-
-    const chapter = state.chapters.find(c => c.id === state.currentChapterId);
-    const chapterLessons = state.lessons.filter(l => l.chapterId === state.currentChapterId);
-
-    elements.lessonList.innerHTML = chapterLessons.map(lesson => {
-      const progress = state.userProgress[lesson.id] || { completed: false };
-      const isCompleted = progress.completed;
-
-      return `
-        <article class="lesson-card ${isCompleted ? 'completed' : ''}" data-lesson-id="${lesson.id}">
-          <div class="lesson-card-header">
-            <div class="lesson-number">${lesson.number}</div>
-            <div class="lesson-card-info">
-              <h3 class="lesson-card-title">${lesson.title}</h3>
-              <p class="lesson-card-summary">${lesson.summary}</p>
-            </div>
-          </div>
-          <div class="lesson-card-actions">
-            <button class="btn btn-primary btn-sm" ${isCompleted ? 'disabled' : ''}>
-              ${isCompleted ? 'Đã học' : 'Học bài này'}
-            </button>
-            <a href="hanh-trinh.html#chapter-${state.currentChapterId}&level=1" class="btn btn-secondary btn-sm">
-              Luyện tập
-            </a>
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    // Update breadcrumb
-    if (elements.breadcrumb) {
-      elements.breadcrumb.innerHTML = `
-        <a href="#" data-action="back-to-chapters" class="breadcrumb-item">Chương ${chapter.number}</a>
-        <span class="breadcrumb-separator">/</span>
-        <span class="breadcrumb-item current">${chapter.title}</span>
-      `;
-    }
-
-    // Bind breadcrumb click
-    const backLink = elements.breadcrumb?.querySelector('[data-action="back-to-chapters"]');
-    if (backLink) {
-      backLink.addEventListener('click', (e) => {
-        e.preventDefault();
-        showChapterSelector();
-      });
-    }
-  }
-
-  // Select Lesson
-  function selectLesson(lessonId) {
-    const lesson = state.lessons.find(l => l.id === lessonId);
-    if (!lesson) return;
-
-    state.currentLessonId = lessonId;
-    updateHash(`chapter-${state.currentChapterId}&lesson-${lessonId}`);
-
-    if (elements.lessonList) elements.lessonList.style.display = 'none';
-    if (elements.lessonDetail) elements.lessonDetail.style.display = 'block';
-
-    renderLessonDetail();
-    scrollToTop();
-  }
-
-  // Render Lesson Detail
-  function renderLessonDetail() {
-    const lesson = state.lessons.find(l => l.id === state.currentLessonId);
-    const chapter = state.chapters.find(c => c.id === state.currentChapterId);
-    if (!lesson || !chapter) return;
-
-    // Update breadcrumb
-    if (elements.breadcrumb) {
-      elements.breadcrumb.innerHTML = `
-        <a href="#" data-action="back-to-chapters" class="breadcrumb-item">Chương ${chapter.number}</a>
-        <span class="breadcrumb-separator">/</span>
-        <a href="#chapter-${state.currentChapterId}" data-action="back-to-lessons" class="breadcrumb-item">${chapter.title}</a>
-        <span class="breadcrumb-separator">/</span>
-        <span class="breadcrumb-item current">Bài ${lesson.number}: ${lesson.title}</span>
-      `;
-
-      // Bind breadcrumb clicks
-      elements.breadcrumb.querySelectorAll('[data-action]').forEach(link => {
-        link.addEventListener('click', (e) => {
-          e.preventDefault();
-          const action = link.dataset.action;
-          if (action === 'back-to-chapters') showChapterSelector();
-          else if (action === 'back-to-lessons') selectChapter(state.currentChapterId);
-        });
-      });
-    }
-
-    // Lesson title
-    if (elements.lessonTitle) {
-      elements.lessonTitle.textContent = `Bài ${lesson.number}: ${lesson.title}`;
-    }
-
-    // Lesson summary
-    if (elements.lessonSummary) {
-      elements.lessonSummary.textContent = lesson.summary;
-    }
-
-    // Lesson content
-    if (elements.lessonContent) {
-      elements.lessonContent.innerHTML = `
-        ${renderFormulas(lesson.formulas)}
-        ${renderExamples(lesson.examples)}
-      `;
-    }
-
-    // Update navigation buttons
-    updateNavButtons(lesson);
-
-    // Render math
-    if (window.renderMathInElement) {
-      window.renderMathInElement(elements.lessonContent, {
-        delimiters: [{ left: '$', right: '$', display: false }]
-      });
-    }
-
-    // Mark lesson as viewed (not completed)
-    markLessonViewed(lesson.id);
-  }
-
-  // Render Formulas
-  function renderFormulas(formulas) {
-    if (!formulas || formulas.length === 0) return '';
-
-    return `
-      <div class="formula-box">
-        <div class="formula-box-title">Công thức cần nhớ</div>
-        <ul class="formula-list">
-          ${formulas.map(f => `<li class="formula-item">${f}</li>`).join('')}
-        </ul>
-      </div>
-    `;
-  }
-
-  // Render Examples
-  function renderExamples(examples) {
-    if (!examples || examples.length === 0) return '';
-
-    return `
-      <section class="examples-section">
-        <h3 class="examples-title">Ví dụ minh họa</h3>
-        ${examples.map((ex, i) => `
-          <article class="example-card">
-            <div class="example-question"><strong>Ví dụ ${i + 1}:</strong> ${ex.question}</div>
-            <button class="example-toggle" aria-expanded="false" aria-controls="solution-${lesson.id}-${i}">Xem lời giải</button>
-            <div class="example-solution" id="solution-${lesson.id}-${i}">${ex.solution}</div>
-          </article>
-        `).join('')}
-      </section>
-    `;
-  }
-
-  // Update Navigation Buttons
-  function updateNavButtons(currentLesson) {
-    const chapterLessons = state.lessons.filter(l => l.chapterId === state.currentChapterId)
-      .sort((a, b) => a.number - b.number);
-
-    const currentIndex = chapterLessons.findIndex(l => l.id === currentLesson.id);
-
-    // Previous button
-    if (elements.btnPrevLesson) {
-      if (currentIndex > 0) {
-        elements.btnPrevLesson.style.display = 'inline-flex';
-        elements.btnPrevLesson.dataset.lessonId = chapterLessons[currentIndex - 1].id;
-      } else {
-        elements.btnPrevLesson.style.display = 'none';
-      }
-    }
-
-    // Next button
-    if (elements.btnNextLesson) {
-      if (currentIndex < chapterLessons.length - 1) {
-        elements.btnNextLesson.style.display = 'inline-flex';
-        elements.btnNextLesson.dataset.lessonId = chapterLessons[currentIndex + 1].id;
-      } else {
-        elements.btnNextLesson.style.display = 'none';
-      }
-    }
-
-    // Practice button
-    if (elements.btnPractice) {
-      elements.btnPractice.href = `hanh-trinh.html#chapter-${state.currentChapterId}&level=1`;
-    }
-  }
-
-  // Navigation Functions
-  function goToPrevLesson() {
-    const lessonId = elements.btnPrevLesson?.dataset.lessonId;
-    if (lessonId) selectLesson(lessonId);
-  }
-
-  function goToNextLesson() {
-    const lessonId = elements.btnNextLesson?.dataset.lessonId;
-    if (lessonId) selectLesson(lessonId);
-  }
-
-  function goToPractice() {
-    window.location.href = `hanh-trinh.html#chapter-${state.currentChapterId}&level=1`;
-  }
-
-  // Mark Lesson Viewed
-  async function markLessonViewed(lessonId) {
-    const progress = state.userProgress[lessonId] || { viewed: false, completed: false };
-    if (!progress.viewed) {
-      progress.viewed = true;
-      state.userProgress[lessonId] = progress;
-      await saveProgress(lessonId, progress);
-    }
-  }
-
-  // Mark Lesson Completed
-  async function markLessonCompleted(lessonId) {
-    const progress = state.userProgress[lessonId] || { viewed: true, completed: false };
-    if (!progress.completed) {
-      progress.completed = true;
-      progress.completedAt = new Date().toISOString();
-      state.userProgress[lessonId] = progress;
-      await saveProgress(lessonId, progress);
-
-      // Update UI
-      const lessonCard = elements.lessonList?.querySelector(`[data-lesson-id="${lessonId}"]`);
-      if (lessonCard) {
-        lessonCard.classList.add('completed');
-        const btn = lessonCard.querySelector('.btn-primary');
-        if (btn) {
-          btn.textContent = 'Đã học';
-          btn.disabled = true;
-        }
-      }
-
-      // Check if chapter completed
-      checkChapterCompletion();
-    }
-  }
-
-  // Check Chapter Completion
-  function checkChapterCompletion() {
-    const chapterLessons = state.lessons.filter(l => l.chapterId === state.currentChapterId);
-    const allCompleted = chapterLessons.every(l => state.userProgress[l.id]?.completed);
-
-    if (allCompleted) {
-      const chapterCard = elements.chapterGrid?.querySelector(`[data-chapter-id="${state.currentChapterId}"]`);
-      if (chapterCard) {
-        chapterCard.classList.add('completed');
-        const btn = chapterCard.querySelector('.btn-primary');
-        if (btn) {
-          btn.textContent = 'Đã hoàn thành';
-          btn.disabled = true;
-        }
-        const progressFill = chapterCard.querySelector('.chapter-progress-fill');
-        const progressText = chapterCard.querySelector('.chapter-progress-text');
-        if (progressFill) progressFill.style.width = '100%';
-        if (progressText) progressText.textContent = '100%';
-
-        MS_UI.toast('Chúc mừng! Bạn đã hoàn thành chương này!', 'success');
-      }
-    }
-  }
-
-  // Save Progress to Supabase
-  async function saveProgress(lessonId, progress) {
-    if (window.MS_Supabase && window.MS_Auth && window.MS_Auth.isLoggedIn()) {
-      try {
-        await window.MS_Supabase.updateLessonProgress(lessonId, progress);
-      } catch (error) {
-        console.error('Error saving progress:', error);
-      }
-    }
-  }
-
-  // Update URL Hash
-  function updateHash(hash) {
-    window.history.replaceState(null, '', hash ? `#${hash}` : window.location.pathname);
-  }
-
-  // Show Loading
-  function showLoading(show) {
-    if (elements.loadingOverlay) {
-      elements.loadingOverlay.style.display = show ? 'flex' : 'none';
-    }
-  }
-
-  // Scroll to Top
-  function scrollToTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  // Public API
-  return {
+  // =========================================
+  // PUBLIC API
+  // =========================================
+  window.MS_Learning = {
     init,
     selectChapter,
-    selectLesson,
-    markLessonCompleted,
-    _state: state
+    startLesson,
+    showLessonDetail,
+    completeLesson,
+    refresh: () => {
+      loadData().then(() => {
+        renderLessons();
+      });
+    }
   };
+
 })();
-
-// Auto-init if on learning page
-document.addEventListener('DOMContentLoaded', () => {
-  if (document.getElementById('chapterGrid')) {
-    MS_Learning.init();
-  }
-});
-
-// Export
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = MS_Learning;
-}

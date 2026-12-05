@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Làm bài kiểm tra - Math Smart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Điều hướng chính"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <header class="site-header" role="banner">
+    <div class="header-left">
+      <button class="header-menu-btn" id="headerMenuBtn" aria-label="Mở menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="hamburger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span>
+        <span class="close-icon hidden" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+      </button>
+      <a href="index.html" class="header-logo" aria-label="Math Smart - Trang chủ">
+        <span class="header-logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 2 5 5 5 9s3 7 7 7 7-3 7-7-3-7-7-7z"/><path d="M12 6v6l4 4"/></svg></span>
+        <span class="header-logo-text">Math Smart</span>
+      </a>
+    </div>
+    <div class="header-center">
+      <div class="header-search" role="search">
+        <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" class="header-search-input" placeholder="Tìm kiếm bài học, công thức..." aria-label="Tìm kiếm">
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="header-action-btn" id="themeToggle" aria-label="Chuyển đổi giao diện" aria-pressed="false">
+        <span class="theme-icon-light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+        <span class="theme-icon-dark hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+      </button>
+      <div class="header-action-btn dropdown" id="notificationsBtn" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="header-action-badge hidden" id="notificationBadge">0</span>
+      </div>
+      <div class="header-action-btn dropdown" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+        <div class="avatar avatar-sm" id="headerAvatar"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-layout" id="pageLayout">
+    <main class="page-content" id="mainContent" role="main">
+      <!-- Quiz Header (during quiz) -->
+      <header class="quiz-header hidden" id="quizHeader" role="region" aria-label="Thông tin bài kiểm tra">
+        <div class="quiz-header-left">
+          <button class="btn btn-ghost btn-icon" id="exitQuizBtn" aria-label="Thoát bài kiểm tra">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <div class="quiz-title-info">
+            <h2 class="quiz-title" id="quizTitle">Bài kiểm tra</h2>
+            <p class="quiz-subtitle" id="quizSubtitle"></p>
+          </div>
+        </div>
+        <div class="quiz-header-center">
+          <div class="quiz-timer" id="quizTimer" aria-live="polite" aria-label="Thời gian còn lại">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span id="timerDisplay">30:00</span>
+          </div>
+        </div>
+        <div class="quiz-header-right">
+          <div class="quiz-progress-mini">
+            <span id="quizProgressText">1/20</span>
+            <div class="progress-bar progress-bar-sm" style="width: 120px;">
+              <div class="progress-fill" id="quizProgressFill" style="width: 5%"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Quiz Setup Screen -->
+      <section class="quiz-setup" id="quizSetup" aria-labelledby="setupTitle">
+        <header class="page-header">
+          <div class="page-title-group">
+            <h1 class="page-title" id="setupTitle">Làm bài kiểm tra</h1>
+            <p class="page-subtitle">Chọn chế độ và bắt đầu luyện tập</p>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Cài đặt bài kiểm tra</h3>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label" for="quizChapter">Chương</label>
+              <select id="quizChapter" class="select">
+                <option value="">Tất cả chương</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quizLevel">Cấp độ</label>
+              <select id="quizLevel" class="select">
+                <option value="1">Cấp độ 1 - Cơ bản</option>
+                <option value="2">Cấp độ 2 - Vận dụng</option>
+                <option value="3">Cấp độ 3 - Vận dụng cao</option>
+                <option value="4">Cấp độ 4 - Nâng cao</option>
+                <option value="5">Cấp độ 5 - Thử thách</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quizMode">Chế độ</label>
+              <select id="quizMode" class="select">
+                <option value="practice">Luyện tập (có gợi ý, không giới hạn thời gian)</option>
+                <option value="exam">Thi thử (giới hạn thời gian, chấm điểm)</option>
+                <option value="review">Ôn tập sai (chỉ câu đã làm sai)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quizQuestionCount">Số câu hỏi</label>
+              <select id="quizQuestionCount" class="select">
+                <option value="10">10 câu</option>
+                <option value="20" selected>20 câu</option>
+                <option value="30">30 câu</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quizTimeLimit">Giới hạn thời gian (phút)</label>
+              <input type="number" id="quizTimeLimit" class="input" value="30" min="5" max="120" step="5">
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-primary btn-lg" id="startQuizBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Bắt đầu làm bài
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz Screen -->
+      <section class="quiz-screen hidden" id="quizScreen" aria-labelledby="quizScreenTitle">
+        <h2 id="quizScreenTitle" class="visually-hidden">Nội dung bài kiểm tra</h2>
+
+        <!-- Question Navigation -->
+        <nav class="question-nav" id="questionNav" aria-label="Điều hướng câu hỏi">
+          <div class="question-nav-container" id="questionNavContainer">
+            <!-- Rendered by JS -->
+          </div>
+        </nav>
+
+        <!-- Question Content -->
+        <div class="quiz-questions" id="quizQuestions" role="form" aria-label="Danh sách câu hỏi">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Quiz Actions -->
+        <div class="quiz-actions">
+          <button class="btn btn-secondary" id="prevQuestionBtn" aria-label="Câu trước">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            Câu trước
+          </button>
+          <button class="btn btn-primary" id="nextQuestionBtn" aria-label="Câu sau">
+            Câu sau
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button class="btn btn-success btn-lg" id="submitQuizBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            Nộp bài
+          </button>
+        </div>
+      </section>
+
+      <!-- Quiz Result Screen -->
+      <section class="quiz-result hidden" id="quizResult" aria-labelledby="resultTitle">
+        <header class="page-header">
+          <div class="page-title-group">
+            <h1 class="page-title" id="resultTitle">Kết quả bài kiểm tra</h1>
+            <p class="page-subtitle" id="resultSubtitle"></p>
+          </div>
+        </header>
+
+        <div class="grid grid-cols-1 grid-cols-3 stagger-in" id="resultStats">
+          <article class="stat-card">
+            <div class="stat-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="stat-content">
+              <p class="stat-value" id="resultScore">0%</p>
+              <p class="stat-label">Điểm số</p>
+              <p class="stat-trend neutral" id="resultStatus">Chưa đạt</p>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="stat-content">
+              <p class="stat-value" id="resultCorrect">0/0</p>
+              <p class="stat-label">Đúng / Tổng</p>
+            </div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div class="stat-content">
+              <p class="stat-value" id="resultTime">0:00</p>
+              <p class="stat-label">Thời gian</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="card" id="resultBreakdown">
+          <div class="card-header">
+            <h3 class="card-title">Chi tiết kết quả</h3>
+          </div>
+          <div class="card-body" id="resultDetail">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn btn-primary" id="reviewMistakesBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Xem lại câu sai
+          </button>
+          <button class="btn btn-outline-primary" id="retakeQuizBtn">Làm lại</button>
+          <a href="hanh-trinh.html" class="btn btn-outline-primary">Về hành trình</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav" role="navigation" aria-label="Điều hướng nhanh"></nav>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/quiz.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.Navigation) {
+        window.Navigation.updateUserInfo();
+      }
+      if (window.MS_Quiz) {
+        window.MS_Quiz.init();
+      }
+    });
+  </script>
+</body>
+</html>

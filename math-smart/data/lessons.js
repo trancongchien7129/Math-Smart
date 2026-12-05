@@ -1,13 +1,13 @@
 /**
  * Math Smart - data/lessons.js
- * Bài học Toán 10 - Cấu trúc đa chương
+ * Bài học Toán 10 - 5 chương, 14 bài học (theo SPECC)
  * Format: window.MS_LESSONS = { chapterId: [lessons...] }
- * Mỗi lesson có: id, chapterId, title, summary, formulas[], examples[], practiceTopic
+ * Mỗi lesson có: id, chapterId, order, title, summary, formulas[], examples[], practiceTopic, xpReward
  */
 
 window.MS_LESSONS = {
   // =========================================
-  // CHƯƠNG 1: HÀM SỐ BẬC NHẤT VÀ BẬC HAI
+  // CHƯƠNG 1: HÀM SỐ BẬC NHẤT VÀ BẬC HAI (4 bài)
   // =========================================
   chapter_01: [
     {
@@ -31,7 +31,9 @@ window.MS_LESSONS = {
           solution: "Cần x - 2 ≥ 0 ⇔ x ≥ 2. Vậy D = [2; +∞)."
         }
       ],
-      practiceTopic: "Khai niem ham so"
+      practiceTopic: "Khai niem ham so",
+      xpReward: 100,
+      estimatedTime: 15
     },
     {
       id: "ch1_lesson_02",
@@ -54,7 +56,9 @@ window.MS_LESSONS = {
           solution: "Hệ: a + b = 3 và 2a + b = 5 ⇒ a = 2, b = 1. Hàm số: y = 2x + 1."
         }
       ],
-      practiceTopic: "Ham so bac nhat"
+      practiceTopic: "Ham so bac nhat",
+      xpReward: 100,
+      estimatedTime: 15
     },
     {
       id: "ch1_lesson_03",
@@ -78,7 +82,9 @@ window.MS_LESSONS = {
           solution: "Δ = 4 - 4m = 4(1 - m). Δ > 0 ⇔ m < 1 (2 nghiệm); Δ = 0 ⇔ m = 1 (nghiệm kép); Δ < 0 ⇔ m > 1 (vô nghiệm)."
         }
       ],
-      practiceTopic: "Ham so bac hai"
+      practiceTopic: "Ham so bac hai",
+      xpReward: 100,
+      estimatedTime: 20
     },
     {
       id: "ch1_lesson_04",
@@ -101,12 +107,14 @@ window.MS_LESSONS = {
           solution: "Δ' = (m-1)² - 3(m+1) > 0 và x₁·x₂ = 3/(m+1) > 0. Giải hệ tìm m."
         }
       ],
-      practiceTopic: "Phuong trinh bat phuong trinh bac hai"
+      practiceTopic: "Phuong trinh bat phuong trinh bac hai",
+      xpReward: 100,
+      estimatedTime: 20
     }
   ],
 
   // =========================================
-  // CHƯƠNG 2: HÀM SỐ MŨ VÀ LOGARIT
+  // CHƯƠNG 2: HÀM SỐ MŨ VÀ LOGARIT (4 bài)
   // =========================================
   chapter_02: [
     {
@@ -131,7 +139,9 @@ window.MS_LESSONS = {
           solution: "y = 2^x: qua (0;1), (1;2), (-1;0.5), tăng. y = (1/2)^x: qua (0;1), (1;0.5), (-1;2), giảm."
         }
       ],
-      practiceTopic: "Ham so mu"
+      practiceTopic: "Ham so mu",
+      xpReward: 100,
+      estimatedTime: 20
     },
     {
       id: "ch2_lesson_02",
@@ -156,7 +166,9 @@ window.MS_LESSONS = {
           solution: "log_2(3x/(x+1))."
         }
       ],
-      practiceTopic: "Logarit"
+      practiceTopic: "Logarit",
+      xpReward: 100,
+      estimatedTime: 20
     },
     {
       id: "ch2_lesson_03",
@@ -180,7 +192,9 @@ window.MS_LESSONS = {
           solution: "ĐK: x > 1. log_2((x+1)(x-1)) = 3 ⇒ x² - 1 = 8 ⇒ x = 3 (x = -3 loại). NG: {3}."
         }
       ],
-      practiceTopic: "Phuong trinh mu logarit"
+      practiceTopic: "Phuong trinh mu logarit",
+      xpReward: 100,
+      estimatedTime: 20
     },
     {
       id: "ch2_lesson_04",
@@ -204,24 +218,31 @@ window.MS_LESSONS = {
           solution: "ĐK: x² - 3 > 0. log_2(x² - 3) > log_2(2) ⇒ x² - 3 > 2 ⇒ x² > 5 ⇒ x < -√5 hoặc x > √5. Kết hợp ĐK: x < -√5 hoặc x > √5."
         }
       ],
-      practiceTopic: "Bat phuong trinh mu logarit"
+      practiceTopic: "Bat phuong trinh mu logarit",
+      xpReward: 100,
+      estimatedTime: 20
     }
   ],
 
   // =========================================
-  // CHƯƠNG 3: LƯỢNG GIÁC
+  // CHƯƠNG 3: LƯỢNG GIÁC (2 bài)
   // =========================================
   chapter_03: [
     {
       id: "ch3_lesson_01",
       chapterId: "chapter_03",
       order: 1,
-      title: "Góc và đo góc (Radian)",
-      summary: "Góc định hướng, góc đo bằng radian. 1 rad = 180°/π. Quan hệ: độ = rad·180°/π. Góc đồng cuối. Cung lượng giác trên đường tròn đơn vị.",
+      title: "Góc và đo góc (Radian), công thức lượng giác cơ bản",
+      summary: "Góc định hướng, góc đo bằng radian. 1 rad = 180°/π. Quan hệ: độ = rad·180°/π. Góc đồng cuối. Cung lượng giác trên đường tròn đơn vị. Các công thức cơ bản: sin²α + cos²α = 1, tan α = sin α/cos α, công thức cộng, gấp đôi.",
       formulas: [
         "180° = π rad; 1° = π/180 rad; 1 rad = 180°/π",
         "Góc đồng cuối: α = β + k·2π (k ∈ ℤ)",
-        "Tọa độ trên đường tròn đơn vị: (cos α, sin α)"
+        "Tọa độ trên đường tròn đơn vị: (cos α, sin α)",
+        "sin²α + cos²α = 1",
+        "tan α · cot α = 1; 1 + tan²α = 1/cos²α; 1 + cot²α = 1/sin²α",
+        "sin(α±β) = sin α cos β ± cos α sin β",
+        "cos(α±β) = cos α cos β ∓ sin α sin β",
+        "sin 2α = 2 sin α cos α; cos 2α = cos²α - sin²α"
       ],
       examples: [
         {
@@ -231,24 +252,7 @@ window.MS_LESSONS = {
         {
           question: "Tìm góc α đồng cuối với -π/3 và nằm trong [0; 2π).",
           solution: "α = -π/3 + 2π = 5π/3."
-        }
-      ],
-      practiceTopic: "Goc radian"
-    },
-    {
-      id: "ch3_lesson_02",
-      chapterId: "chapter_03",
-      order: 2,
-      title: "Công thức lượng giác cơ bản",
-      summary: "sin²α + cos²α = 1. tan α = sin α/cos α, cot α = cos α/sin α. 1 + tan²α = 1/cos²α. Công thức cộng: sin(α±β), cos(α±β), tan(α±β). Công thức gấp đôi, gấp ba, hóa tích thành tổng, tổng thành tích.",
-      formulas: [
-        "sin²α + cos²α = 1",
-        "tan α · cot α = 1; 1 + tan²α = 1/cos²α; 1 + cot²α = 1/sin²α",
-        "sin(α±β) = sin α cos β ± cos α sin β",
-        "cos(α±β) = cos α cos β ∓ sin α sin β",
-        "sin 2α = 2 sin α cos α; cos 2α = cos²α - sin²α"
-      ],
-      examples: [
+        },
         {
           question: "Chứng minh: sin 75° = (√6 + √2)/4.",
           solution: "sin 75° = sin(45°+30°) = sin 45° cos 30° + cos 45° sin 30° = (√2/2)(√3/2) + (√2/2)(1/2) = (√6 + √2)/4."
@@ -258,19 +262,24 @@ window.MS_LESSONS = {
           solution: "sin(50°+20°) = sin 70°."
         }
       ],
-      practiceTopic: "Cong thuc luong giac"
+      practiceTopic: "Goc radian va cong thuc",
+      xpReward: 125,
+      estimatedTime: 25
     },
     {
-      id: "ch3_lesson_03",
+      id: "ch3_lesson_02",
       chapterId: "chapter_03",
-      order: 3,
+      order: 2,
       title: "Phương trình lượng giác cơ bản",
       summary: "sin x = a, cos x = a, tan x = a, cot x = a. Điều kiện nghiệm: |a| ≤ 1 (sin, cos), a ∈ ℝ (tan, cot). Nghiệm tổng quát: x = (-1)^k·arcsin(a) + kπ, x = ±arccos(a) + k·2π, x = arctan(a) + kπ, x = arccot(a) + kπ.",
       formulas: [
         "sin x = a (|a| ≤ 1) ⇒ x = (-1)^k·arcsin(a) + kπ",
         "cos x = a (|a| ≤ 1) ⇒ x = ±arccos(a) + k·2π",
         "tan x = a ⇒ x = arctan(a) + kπ",
-        "cot x = a ⇒ x = arccot(a) + kπ"
+        "cot x = a ⇒ x = arccot(a) + kπ",
+        "sin x = sin α ⇒ x = α + k·2π hoặc x = π - α + k·2π",
+        "cos x = cos α ⇒ x = ±α + k·2π",
+        "tan x = tan α ⇒ x = α + kπ"
       ],
       examples: [
         {
@@ -280,50 +289,41 @@ window.MS_LESSONS = {
         {
           question: "Giải: cos x = -√2/2 trên [0; 2π).",
           solution: "x = 3π/4, 5π/4."
-        }
-      ],
-      practiceTopic: "Phuong trinh luong giac"
-    },
-    {
-      id: "ch3_lesson_04",
-      chapterId: "chapter_03",
-      order: 4,
-      title: "Bất phương trình lượng giác",
-      summary: "Bất phương trình sin x > a, cos x < a, tan x ≥ a, cot x ≤ a. Giải bằng đồ thị hoặc bảng biến thiên. Sử dụng tính đơn điệu của sin, cos trên các khoảng đặc trưng.",
-      formulas: [
-        "sin x > a: x ∈ (arcsin(a) + k·2π; π - arcsin(a) + k·2π)",
-        "cos x < a: x ∈ (arccos(a) + k·2π; 2π - arccos(a) + k·2π)",
-        "tan x > a: x ∈ (arctan(a) + kπ; π/2 + kπ)"
-      ],
-      examples: [
-        {
-          question: "Giải bất phương trình: sin x > 1/2 trên [0; 2π).",
-          solution: "sin x > sin(π/6). Trên [0; 2π): x ∈ (π/6; 5π/6)."
         },
         {
-          question: "Giải: tan x ≤ √3.",
-          solution: "tan x ≤ tan(π/3). x ∈ [kπ; π/3 + kπ), k ∈ ℤ."
+          question: "Giải: 2sin x + 1 = 0.",
+          solution: "sin x = -1/2 ⇒ x = (-1)^(k+1)·π/6 + kπ, k ∈ ℤ."
+        },
+        {
+          question: "Giải: tan x = √3 trên [0; π).",
+          solution: "x = π/3."
         }
       ],
-      practiceTopic: "Bat phuong trinh luong giac"
+      practiceTopic: "Phuong trinh luong giac",
+      xpReward: 125,
+      estimatedTime: 25
     }
   ],
 
   // =========================================
-  // CHƯƠNG 4: TỔ HỢP VÀ XÁC SUẤT
+  // CHƯƠNG 4: TỔ HỢP VÀ XÁC SUẤT (2 bài)
   // =========================================
   chapter_04: [
     {
       id: "ch4_lesson_01",
       chapterId: "chapter_04",
       order: 1,
-      title: "Quy tắc đếm và hoán vị",
-      summary: "Quy tắc cộng: n cách làm A, m cách làm B ⇒ n+m cách làm A hoặc B. Quy tắc nhân: n cách làm A, m cách làm B ⇒ n·m cách làm A và B. Hoán vị n phần tử: P_n = n!. Hoán vị lặp: n!/(p!q!r!...).",
+      title: "Quy tắc đếm, hoán vị, tổ hợp, nhị thức Newton",
+      summary: "Quy tắc cộng: n cách làm A, m cách làm B ⇒ n+m cách làm A hoặc B. Quy tắc nhân: n cách làm A, m cách làm B ⇒ n·m cách làm A và B. Hoán vị n phần tử: P_n = n!. Hoán vị lặp: n!/(p!q!r!...). Tổ hợp chập k của n: C_n^k = n!/(k!(n-k)!). Nhị thức Newton: (a+b)^n = Σ C_n^k·a^(n-k)·b^k.",
       formulas: [
         "Quy tắc cộng: n + m",
         "Quy tắc nhân: n × m",
         "Hoán vị: P_n = n! = n·(n-1)·...·1",
-        "Hoán vị lặp: n!/(p!q!r!...)"
+        "Hoán vị lặp: n!/(p!q!r!...)",
+        "Tổ hợp: C_n^k = n!/(k!(n-k)!)",
+        "C_n^0 = C_n^n = 1; C_n^k = C_n^(n-k)",
+        "C_n^k + C_n^(k+1) = C_(n+1)^(k+1) (Tam giác Pascal)",
+        "Nhị thức Newton: (a+b)^n = Σ_{k=0}^n C_n^k·a^(n-k)·b^k"
       ],
       examples: [
         {
@@ -333,23 +333,7 @@ window.MS_LESSONS = {
         {
           question: "Số hoán vị của từ 'TOÁN' (không trùng chữ).",
           solution: "4! = 24."
-        }
-      ],
-      practiceTopic: "Quy tac dem hoan vi"
-    },
-    {
-      id: "ch4_lesson_02",
-      chapterId: "chapter_04",
-      order: 2,
-      title: "Tổ hợp và nhị thức Newton",
-      summary: "Tổ hợp chập k của n: C_n^k = n!/(k!(n-k)!). Tính chất: C_n^k = C_n^(n-k); C_n^k + C_n^(k+1) = C_(n+1)^(k+1). Nhị thức Newton: (a+b)^n = Σ C_n^k·a^(n-k)·b^k.",
-      formulas: [
-        "Tổ hợp: C_n^k = n!/(k!(n-k)!)",
-        "C_n^0 = C_n^n = 1; C_n^k = C_n^(n-k)",
-        "C_n^k + C_n^(k+1) = C_(n+1)^(k+1) (Tam giác Pascal)",
-        "Nhị thức Newton: (a+b)^n = Σ_{k=0}^n C_n^k·a^(n-k)·b^k"
-      ],
-      examples: [
+        },
         {
           question: "Tìm hệ số của x^3 trong khai triển (2x - 1)^5.",
           solution: "Hệ số x^3 ứng với k=2: C_5^2·(2x)^3·(-1)^2 = 10·8x^3 = 80x^3. Hệ số = 80."
@@ -359,48 +343,120 @@ window.MS_LESSONS = {
           solution: "C_10^3 + C_10^4 = C_11^4 = 330."
         }
       ],
-      practiceTopic: "To hop nhi thuc Newton"
+      practiceTopic: "Quy tac dem hoan vi to hop",
+      xpReward: 125,
+      estimatedTime: 25
     },
     {
-      id: "ch4_lesson_03",
+      id: "ch4_lesson_02",
       chapterId: "chapter_04",
-      order: 3,
+      order: 2,
       title: "Xác suất và biến ngẫu nhiên",
-      summary: "Xác suất sự kiện: P(A) = n(A)/n(Ω) (thử nghiệm đẳng khả năng). Biến ngẫu nhiên rời rạc X: tập giá trị {x_i} với xác suất {p_i}. Kì vọng E(X) = Σ x_i·p_i. Phương sai Var(X) = E(X²) - [E(X)]².",
+      summary: "Xác suất sự kiện: P(A) = n(A)/n(Ω) (thử nghiệm đẳng khả năng). Biến ngẫu nhiên rời rạc X: tập giá trị {x_i} với xác suất {p_i}. Kì vọng E(X) = Σ x_i·p_i. Phương sai Var(X) = E(X²) - [E(X)]². Phân phối nhị thức: X ~ B(n; p).",
       formulas: [
         "Xác suất: P(A) = n(A)/n(Ω)",
         "P(A∪B) = P(A) + P(B) - P(A∩B)",
         "Biến ngẫu nhiên: X = (x_1, x_2, ..., x_n; p_1, p_2, ..., p_n)",
         "Kì vọng: E(X) = Σ x_i·p_i",
-        "Phương sai: Var(X) = Σ (x_i - E(X))²·p_i = E(X²) - [E(X)]²"
+        "Phương sai: Var(X) = Σ (x_i - E(X))²·p_i = E(X²) - [E(X)]²",
+        "Phân phối nhị thức: P(X=k) = C_n^k·p^k·(1-p)^(n-k)",
+        "E(X) = n·p; Var(X) = n·p·(1-p)"
       ],
       examples: [
         {
           question: "Tung một xúc xắc cân đối. Tính E(X) và Var(X) với X là số chấm xuất hiện.",
           solution: "X = (1,2,3,4,5,6; 1/6,...,1/6). E(X) = (1+2+3+4+5+6)/6 = 3.5. E(X²) = (1+4+9+16+25+36)/6 = 91/6. Var(X) = 91/6 - (3.5)² = 35/12 ≈ 2.92."
-        }
-      ],
-      practiceTopic: "Xac suat bien ngau nhien"
-    },
-    {
-      id: "ch4_lesson_04",
-      chapterId: "chapter_04",
-      order: 4,
-      title: "Phân phối xác suất và thống kê",
-      summary: "Phân phối nhị thức: X ~ B(n; p) - số thành công trong n lần thử độc lập. Phân phối chuẩn: X ~ N(μ; σ). Thống kê mô tả: trung bình, trung vị, độ lệch chuẩn. Biểu đồ hộp, histogram.",
-      formulas: [
-        "Phân phối nhị thức: P(X=k) = C_n^k·p^k·(1-p)^(n-k)",
-        "E(X) = n·p; Var(X) = n·p·(1-p)",
-        "Phân phối chuẩn: f(x) = 1/(σ√2π)·e^(-(x-μ)²/2σ²)",
-        "Quy tắc 68-95-99.7: P(μ-σ<X<μ+σ)≈68%"
-      ],
-      examples: [
+        },
         {
           question: "Tung một đồng xu 10 lần. Xác suất xuất hiện đúng 5 lần mặt Ngửa?",
           solution: "X ~ B(10; 0.5). P(X=5) = C_10^5·(0.5)^5·(0.5)^5 = 252/1024 ≈ 0.246."
+        },
+        {
+          question: "Một hộp có 5 bi đỏ, 3 bi xanh. Rút ngẫu nhiên 2 bi. Xác suất 2 bi cùng màu?",
+          solution: "Tổng C_8^2 = 28. Cùng màu đỏ: C_5^2 = 10. Cùng màu xanh: C_3^2 = 3. P = (10+3)/28 = 13/28."
         }
       ],
-      practiceTopic: "Phan phoi xac suat thong ke"
+      practiceTopic: "Xac suat bien ngau nhien",
+      xpReward: 125,
+      estimatedTime: 25
+    }
+  ],
+
+  // =========================================
+  // CHƯƠNG 5: HÌNH HỌC PHẲNG (2 bài)
+  // =========================================
+  chapter_05: [
+    {
+      id: "ch5_lesson_01",
+      chapterId: "chapter_05",
+      order: 1,
+      title: "Đường thẳng & đường tròn trong mặt phẳng",
+      summary: "Phương trình đường thẳng: ax + by + c = 0, y = kx + m. Vị trí tương đối: song song, vuông góc, cắt nhau. Khoảng cách điểm đến đường thẳng. Đường tròn: (x-a)² + (y-b)² = R². Tiếp tuyến, dây, cung. Vị trí đường thẳng và đường tròn.",
+      formulas: [
+        "Phương trình đường thẳng: ax + by + c = 0 (a²+b²≠0)",
+        "Điểm cho trước: (x-x₀) = k(y-y₀) hoặc y-y₀ = k(x-x₀)",
+        "Hai đường thẳng song song: A₁/A₂ = B₁/B₂ ≠ C₁/C₂",
+        "Hai đường thẳng vuông góc: A₁A₂ + B₁B₂ = 0",
+        "Khoảng cách điểm M(x₀;y₀) đến đường thẳng d: d(M,d) = |ax₀+by₀+c|/√(a²+b²)",
+        "Đường tròn: (x-a)² + (y-b)² = R² (tâm I(a;b), bán kính R)",
+        "Tiếp tuyến tại M₀(x₀;y₀): (x₀-a)(x-a) + (y₀-b)(y-b) = R²",
+        "Vị trí đường thẳng và đường tròn: d(I,d) < R (cắt), = R (tiếp xúc), > R (không giao)"
+      ],
+      examples: [
+        {
+          question: "Viết phương trình đường thẳng đi qua A(1;2) và vuông góc với d: 2x - 3y + 1 = 0.",
+          solution: "Đường thẳng vuông góc có phương trình: 3x + 2y + c = 0. Thay A: 3·1 + 2·2 + c = 0 ⇒ c = -7. Đáp án: 3x + 2y - 7 = 0."
+        },
+        {
+          question: "Tìm tiếp tuyến của đường tròn (x-2)² + (y+1)² = 9 tại M(5; -1).",
+          solution: "Tâm I(2; -1), R = 3. Tiếp tuyến: (5-2)(x-2) + (-1+1)(y+1) = 9 ⇒ 3(x-2) = 9 ⇒ x = 5."
+        },
+        {
+          question: "Khoảng cách từ I(1;2) đến đường thẳng d: 3x - 4y + 5 = 0.",
+          solution: "d = |3·1 - 4·2 + 5|/√(9+16) = |3-8+5|/5 = 0. I nằm trên d."
+        }
+      ],
+      practiceTopic: "Duong thang duong tron",
+      xpReward: 125,
+      estimatedTime: 25
+    },
+    {
+      id: "ch5_lesson_02",
+      chapterId: "chapter_05",
+      order: 2,
+      title: "Vectơ trong mặt phẳng & ứng dụng",
+      summary: "Khái niệm vectơ, độ dài, góc giữa hai vectơ. Phép cộng, trừ, nhân với số. Tọa độ vectơ. Điều kiện song song, vuông góc. Ứng dụng: chứng minh đường thẳng song song, tam giác đồng dạng, tính diện tích.",
+      formulas: [
+        "Vectơ: a = (x; y) hoặc \vec{AB} = (x_B-x_A; y_B-y_A)",
+        "Độ dài: |a| = √(x²+y²)",
+        "Góc giữa hai vectơ: cos α = (a·b)/(|a||b|)",
+        "Cộng: a + b = (x₁+x₂; y₁+y₂)",
+        "Nhân số: k·a = (kx; ky)",
+        "Song song: a || b ⇔ x₁y₂ - x₂y₁ = 0",
+        "Vuông góc: a ⟂ b ⇔ x₁x₂ + y₁y₂ = 0",
+        "Diện tích tam giác: S = 1/2 |x₁y₂ - x₂y₁|"
+      ],
+      examples: [
+        {
+          question: "Cho A(1;2), B(4;6). Tìm vectơ \vec{AB} và độ dài.",
+          solution: "\vec{AB} = (4-1; 6-2) = (3; 4). |\vec{AB}| = √(3²+4²) = 5."
+        },
+        {
+          question: "Hai vectơ a = (2; 3) và b = (4; 6). Kiểm tra song song.",
+          solution: "2·6 - 4·3 = 12 - 12 = 0 ⇒ a || b."
+        },
+        {
+          question: "Tìm k để a = (k; 2) vuông góc với b = (3; -6).",
+          solution: "a·b = 3k + 2·(-6) = 0 ⇒ 3k - 12 = 0 ⇒ k = 4."
+        },
+        {
+          question: "Diện tích tam giác ABC với A(0;0), B(3;0), C(0;4).",
+          solution: "\vec{AB} = (3;0), \vec{AC} = (0;4). S = 1/2|3·4 - 0·0| = 6."
+        }
+      ],
+      practiceTopic: "Vector mat phang",
+      xpReward: 125,
+      estimatedTime: 25
     }
   ]
 };
@@ -425,5 +481,19 @@ window.MS_LessonsUtils = {
   getPracticeTopic: (lessonId) => {
     const lesson = window.MS_LessonsUtils.getLesson(lessonId);
     return lesson?.practiceTopic || '';
+  },
+  getTotalLessons: () => {
+    let count = 0;
+    for (const chapter in window.MS_LESSONS) {
+      count += window.MS_LESSONS[chapter].length;
+    }
+    return count;
+  },
+  getTotalXP: () => {
+    let total = 0;
+    for (const chapter in window.MS_LESSONS) {
+      total += window.MS_LESSONS[chapter].reduce((sum, l) => sum + (l.xpReward || 0), 0);
+    }
+    return total;
   }
 };

@@ -1,464 +1,521 @@
 /**
  * Math Smart - dashboard.js
- * Dashboard Logic: Stats, Chapters, Activity, User Menu
+ * Dashboard page logic - XP, Stats, Chapters, Subsystems, Activity
  */
 
-// =========================================
-// Dashboard Module
-// =========================================
-const MS_Dashboard = {
-  state: {
-    user: null,
-    profile: null,
-    stats: null,
-    chaptersProgress: [],
-    activity: [],
-    chaptersData: []
-  },
+(function() {
+  'use strict';
 
   // =========================================
-  // Init
+  // STATE
   // =========================================
+  let userData = null;
+  let userStats = null;
+  let chaptersData = [];
+  let subsystemsData = [];
+  let activitiesData = [];
 
-  async init() {
-    console.log('[Dashboard] Initializing...');
+  // =========================================
+  // ELEMENTS
+  // =========================================
+  const elements = {
+    // XP & Level
+    levelBadge: document.getElementById('levelBadge'),
+    levelLabel: document.getElementById('levelLabel'),
+    xpText: document.getElementById('xpText'),
+    xpFill: document.getElementById('xpFill'),
+    todayXP: document.getElementById('todayXP'),
+    streakDays: document.getElementById('streakDays'),
 
-    // Load chapters data
-    await this.loadChaptersData();
+    // Stats
+    statXP: document.getElementById('statXP'),
+    statLevel: document.getElementById('statLevel'),
+    statStreak: document.getElementById('statStreak'),
+    statLessons: document.getElementById('statLessons'),
+    xpTrend: document.getElementById('xpTrend'),
+    levelTrend: document.getElementById('levelTrend'),
+    streakTrend: document.getElementById('streakTrend'),
+    lessonsTrend: document.getElementById('lessonsTrend'),
 
-    // Check auth state
-    await this.checkAuthAndLoad();
+    // Grids
+    chaptersGrid: document.getElementById('chaptersGrid'),
+    subsystemsGrid: document.getElementById('subsystemsGrid'),
+    activityList: document.getElementById('activityList'),
+    emptyActivity: document.getElementById('emptyActivity')
+  };
 
-    // Setup user menu
-    this.setupUserMenu();
-
-    // Setup active nav
-    this.setActiveNav();
-  },
-
-  async loadChaptersData() {
-    // Load from data/chapters.js if exists, otherwise use default
-    if (window.MS_CHAPTERS) {
-      this.state.chaptersData = window.MS_CHAPTERS;
-    } else {
-      // Default chapters for Toán 10 - sẽ cập nhật khi có tài liệu
-      this.state.chaptersData = [
-        {
-          id: 'chapter_01',
-          number: 1,
-          title: 'Hàm số bậc nhất và bậc hai',
-          description: 'Khái niệm hàm số, đồ thị, tính chất, phương trình bậc hai',
-          icon: 'parabola',
-          lessonsCount: 4,
-          color: 'from-indigo-500 to-purple-600'
-        },
-        {
-          id: 'chapter_02',
-          number: 2,
-          title: 'Hàm số mũ và logarit',
-          description: 'Hàm số mũ, logarit, phương trình, bất phương trình',
-          icon: 'exponential',
-          lessonsCount: 4,
-          color: 'from-emerald-500 to-teal-600'
-        },
-        {
-          id: 'chapter_03',
-          number: 3,
-          title: 'Lượng giác',
-          description: 'Công thức lượng giác, phương trình lượng giác cơ bản',
-          icon: 'trigonometry',
-          lessonsCount: 4,
-          color: 'from-amber-500 to-orange-600'
-        },
-        {
-          id: 'chapter_04',
-          number: 4,
-          title: 'Tổ hợp & Xác suất',
-          description: 'Quy tắc đếm, hoán vị, tổ hợp, xác suất thống kê',
-          icon: 'probability',
-          lessonsCount: 4,
-          color: 'from-rose-500 to-pink-600'
-        }
-      ];
+  // =========================================
+  // SUBSYSTEMS CONFIG
+  // =========================================
+  const SUBSYSTEMS = [
+    {
+      id: 'hoc-toan',
+      title: 'Học Toán 10',
+      desc: 'Lý thuyết, công thức, ví dụ minh họa theo chương trình sách giáo khoa',
+      icon: 'book-open',
+      href: 'hoc-toan.html',
+      color: 'primary',
+      enabled: true
+    },
+    {
+      id: 'hanh-trinh',
+      title: 'Hành trình 5 cấp độ',
+      desc: 'Luyện tập từ cơ bản đến nâng cao, mở khóa cấp độ mới khi đạt 70%',
+      icon: 'map',
+      href: 'hanh-trinh.html',
+      color: 'success',
+      enabled: true
+    },
+    {
+      id: 'ban-do-nang-luc',
+      title: 'Bản đồ năng lực',
+      desc: 'Theo dõi điểm mạnh, điểm yếu theo chuyên đề, nhận gợi ý ôn tập thông minh',
+      icon: 'target',
+      href: 'ban-do-nang-luc.html',
+      color: 'accent',
+      enabled: true
+    },
+    {
+      id: 'so-tay-loi',
+      title: 'Sổ tay lỗi sai',
+      desc: 'Ghi nhớ câu sai, xem lời giải, theo dõi quá trình khắc phục lỗi theo chuyên đề',
+      icon: 'alert-triangle',
+      href: 'so-tay-loi.html',
+      color: 'danger',
+      enabled: true
+    },
+    {
+      id: 'phong-thi-nghiem',
+      title: 'Phòng thí nghiệm Toán',
+      desc: 'Mô phỏng tương tác: đồ thị hàm số, hình học, xác suất thống kê',
+      icon: 'flask-conical',
+      href: 'phong-thi-nghiem.html',
+      color: 'secondary',
+      enabled: true
+    },
+    {
+      id: 'thanh-tich',
+      title: 'Thành tích & Huy hiệu',
+      desc: 'Bộ sưu tập huy hiệu, bảng xếp hạng, thử thách hàng ngày',
+      icon: 'trophy',
+      href: 'thanh-tich.html',
+      color: 'accent',
+      enabled: false,
+      badge: 'Sắp ra mắt'
+    },
+    {
+      id: 'community',
+      title: 'Math Community',
+      desc: 'Diễn đàn hỏi đáp, chia sẻ kinh nghiệm, thi đấu cùng bạn bè',
+      icon: 'users',
+      href: '#',
+      color: 'primary',
+      enabled: false,
+      badge: 'Sắp ra mắt'
     }
-  },
+  ];
 
-  async checkAuthAndLoad() {
-    // Subscribe to auth state
-    if (window.MS_Supabase?.subscribeAuthState) {
-      window.MS_Supabase.subscribeAuthState(async (session) => {
-        if (session?.user) {
-          this.state.user = session.user;
-          await this.loadUserData(session.user.id);
-          this.updateHeaderUser(session.user);
-          this.showHeaderUser();
-        } else {
-          this.state.user = null;
-          this.state.profile = null;
-          this.state.stats = null;
-          this.state.chaptersProgress = [];
-          this.state.activity = [];
-          this.updateHeaderUser(null);
-          this.showHeaderGuest();
-          this.renderEmptyStates();
-        }
-      });
-    } else {
-      // Fallback: check session directly
-      const session = await window.MS_Auth?.getSession?.();
-      if (session?.user) {
-        this.state.user = session.user;
-        await this.loadUserData(session.user.id);
-        this.updateHeaderUser(session.user);
-        this.showHeaderUser();
-      } else {
-        this.showHeaderGuest();
-        this.renderEmptyStates();
-      }
+  // =========================================
+  // ICONS MAP
+  // =========================================
+  const ICONS = window.Navigation?.getIcon ? {} : {
+    dashboard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
+    'book-open': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+    map: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
+    target: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+    'alert-triangle': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+    'flask-conical': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"/><path d="M14 2v7.31"/><path d="M8.5 2h7"/><path d="M7 9.31a5 5 0 0 0 10 0"/><path d="M12 14v6"/><path d="M8 20h8"/></svg>`,
+    trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 2.5-2 2.5-2 5h.01"/><path d="M18 14.66V17c0 2.5-2 2.5-2 5h.01"/></svg>`,
+    users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    parabola: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8 2 5 5 5 9s3 7 7 7 7-3 7-7-3-7-7-7z"/><path d="M12 6v6l4 4"/></svg>`,
+    exponential: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18"/><path d="M3 12h18"/><path d="M3 6h18"/><path d="M12 3v15"/></svg>`,
+    trigonometry: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/><path d="M12 12l5-5"/></svg>`,
+    probability: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/><path d="M21 13.5V21m-6-7.5H21m-6 0V12"/></svg>`,
+    geometry: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><path d="M12 22V12M22 8.5L12 15.5M2 8.5l10 7"/></svg>`
+  };
+
+  // =========================================
+  // UTILITIES
+  // =========================================
+  function formatNumber(num) {
+    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+    return num.toString();
+  }
+
+  function calculateLevel(xp) {
+    return Math.floor(Math.sqrt(xp / 100)) + 1;
+  }
+
+  function xpForNextLevel(level) {
+    return (level * level) * 100;
+  }
+
+  function xpForCurrentLevel(level) {
+    return ((level - 1) * (level - 1)) * 100;
+  }
+
+  function getIcon(name) {
+    return ICONS[name] || '';
+  }
+
+  function createElement(html) {
+    const template = document.createElement('template');
+    template.innerHTML = html.trim();
+    return template.content.firstElementChild;
+  }
+
+  // =========================================
+  // RENDER FUNCTIONS
+  // =========================================
+  function renderXPBar() {
+    if (!userData) return;
+
+    const xp = userData.xp || 0;
+    const level = calculateLevel(xp);
+    const currentLevelXP = xpForCurrentLevel(level);
+    const nextLevelXP = xpForNextLevel(level);
+    const progressXP = xp - currentLevelXP;
+    const neededXP = nextLevelXP - currentLevelXP;
+    const percent = Math.min(100, Math.max(0, (progressXP / neededXP) * 100));
+
+    // Update elements
+    if (elements.levelBadge) elements.levelBadge.textContent = level;
+    if (elements.levelLabel) elements.levelLabel.textContent = `Cấp ${level}`;
+    if (elements.xpText) elements.xpText.textContent = `${formatNumber(progressXP)} / ${formatNumber(neededXP)} XP`;
+    if (elements.xpFill) {
+      elements.xpFill.style.width = `${percent}%`;
+      elements.xpFill.setAttribute('aria-valuenow', Math.round(percent));
     }
-  },
+    if (elements.todayXP) elements.todayXP.textContent = formatNumber(userData.todayXP || 0);
+    if (elements.streakDays) elements.streakDays.textContent = userData.streak || 0;
+  }
 
-  // =========================================
-  // Data Loading
-  // =========================================
+  function renderStats() {
+    if (!userData || !userStats) return;
 
-  async loadUserData(userId) {
-    try {
-      // Load profile
-      const { data: profile } = await window.MS_Supabase?.getProfile?.(userId);
-      this.state.profile = profile;
+    const xp = userData.xp || 0;
+    const level = calculateLevel(xp);
 
-      // Load stats
-      const { data: stats } = await window.MS_Supabase?.getUserStats?.(userId);
-      this.state.stats = stats || { total_xp: 0, current_level: 1, current_streak: 0, longest_streak: 0 };
+    if (elements.statXP) elements.statXP.textContent = formatNumber(xp);
+    if (elements.statLevel) elements.statLevel.textContent = level;
+    if (elements.statStreak) elements.statStreak.textContent = userData.streak || 0;
+    if (elements.statLessons) elements.statLessons.textContent = userStats.completedLessons || 0;
 
-      // Load chapters progress
-      const { data: progress } = await window.MS_Supabase?.getLearningProgress?.(userId);
-      this.state.chaptersProgress = progress || [];
-
-      // Load recent activity
-      const { data: activity } = await window.MS_Supabase?.getQuizAttempts?.(userId, { limit: 10 });
-      this.state.activity = activity || [];
-
-      // Render all
-      this.renderStats();
-      this.renderChapters();
-      this.renderActivity();
-    } catch (error) {
-      console.error('[Dashboard] Load user data error:', error);
-      MS_APP.ui.toast.error('Lỗi', 'Không thể tải dữ liệu người dùng');
+    // Trends
+    if (elements.xpTrend) elements.xpTrend.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="stat-trend-icon"><polyline points="23 6 13.5 15.5 8.5 10.5"/></svg>+${formatNumber(userData.todayXP || 0)} hôm nay`;
+    if (elements.levelTrend) {
+      const nextLevelXP = xpForNextLevel(level);
+      const needed = nextLevelXP - xp;
+      elements.levelTrend.textContent = `Cần ${formatNumber(needed)} XP để lên cấp ${level + 1}`;
     }
-  },
+    if (elements.streakTrend) elements.streakTrend.textContent = `${userData.streak || 0} ngày liên tục`;
+    if (elements.lessonsTrend) elements.lessonsTrend.textContent = `${userStats.completedLessons || 0}/${MS_LessonsUtils.getTotalLessons()} bài`;
+  }
 
-  // =========================================
-  // Render Functions
-  // =========================================
+  function renderChapters() {
+    if (!elements.chaptersGrid) return;
 
-  renderStats() {
-    const stats = this.state.stats;
-    if (!stats) return;
+    const publishedChapters = window.MS_ChaptersUtils.getPublished();
 
-    const elements = {
-      statXP: document.getElementById('statXP'),
-      statLevel: document.getElementById('statLevel'),
-      statStreak: document.getElementById('statStreak'),
-      statStreakLabel: document.getElementById('statStreakLabel'),
-      statLessons: document.getElementById('statLessons'),
-      statBadges: document.getElementById('statBadges')
-    };
+    elements.chaptersGrid.innerHTML = '';
 
-    if (elements.statXP) elements.statXP.textContent = MS_APP.utils.formatNumber(stats.total_xp || 0);
-    if (elements.statLevel) elements.statLevel.textContent = stats.current_level || 1;
-    if (elements.statStreak) elements.statStreak.textContent = stats.current_streak || 0;
-    if (elements.statStreakLabel) elements.statStreakLabel.textContent = `${stats.current_streak || 0} ngày liên tục`;
-    if (elements.statLessons) {
-      const completedLessons = this.state.chaptersProgress.reduce((sum, p) => {
-        const lessons = p.completed_lessons || {};
-        return sum + Object.keys(lessons).length;
-      }, 0);
-      elements.statLessons.textContent = completedLessons;
-    }
-    if (elements.statBadges) elements.statBadges.textContent = '0'; // TODO: load from achievements
-  },
+    publishedChapters.forEach((chapter, index) => {
+      const chapterStats = userStats?.chapterProgress?.[chapter.id] || { completed: 0, total: chapter.lessonsCount, progress: 0 };
+      const isLocked = index > 0 && (!userStats?.chapterProgress?.[publishedChapters[index - 1].id]?.completed);
 
-  renderChapters() {
-    const container = document.getElementById('chaptersGrid');
-    if (!container) return;
-
-    const progressMap = new Map();
-    this.state.chaptersProgress.forEach(p => {
-      progressMap.set(p.chapter_id, p);
-    });
-
-    container.innerHTML = this.state.chaptersData.map((chapter, index) => {
-      const progress = progressMap.get(chapter.id);
-      const unlockedLevel = progress?.unlocked_level || 1;
-      const completedLessons = progress?.completed_lessons || {};
-      const completedCount = Object.keys(completedLessons).length;
-      const totalLessons = chapter.lessonsCount || 4;
-      const progressPercent = Math.round((unlockedLevel - 1) / 5 * 100);
-      const lessonProgressPercent = totalLessons > 0 ? Math.round(completedCount / totalLessons * 100) : 0;
-
-      const isUnlocked = index === 0 || (progress && progress.unlocked_level > 1);
-      const isCurrent = !isUnlocked && index > 0; // Next locked chapter
-
-      return `
-        <article class="chapter-card ${!isUnlocked ? 'locked' : ''} ${isCurrent ? 'next' : ''}" data-chapter="${chapter.id}">
-          <div class="chapter-header">
-            <div class="chapter-number">${chapter.number}</div>
-            <div class="chapter-info">
-              <h3 class="chapter-title">${MS_APP.utils.escapeHtml(chapter.title)}</h3>
-              <p class="chapter-desc">${MS_APP.utils.escapeHtml(chapter.description)}</p>
-            </div>
-            <div class="chapter-progress">
-              <span class="chapter-progress-text">Cấp ${unlockedLevel} / 5</span>
-              <div class="chapter-progress-bar">
-                <div class="chapter-progress-fill" style="width: ${progressPercent}%"></div>
-              </div>
-            </div>
+      const card = createElement(`
+        <article class="chapter-card ${isLocked ? 'locked' : ''}" data-chapter="${chapter.id}" style="animation-delay: ${index * 60}ms">
+          <div class="chapter-icon" style="background: ${chapter.color}; color: white;">
+            ${getIcon(chapter.icon)}
           </div>
-          <div class="chapter-lessons">
-            ${this.renderLessonTags(chapter, completedLessons)}
+          <h3 class="chapter-title">${chapter.title}</h3>
+          <p class="chapter-desc">${chapter.description}</p>
+          <div class="chapter-stats">
+            <span class="chapter-stat">
+              ${getIcon('book-open')}
+              <span>${chapterStats.completed}/${chapterStats.total} bài</span>
+            </span>
+            <span class="chapter-stat">
+              ${getIcon('trophy')}
+              <span>${chapter.xpReward} XP</span>
+            </span>
+          </div>
+          <div class="chapter-progress">
+            <div class="progress-bar chapter-progress-bar">
+              <div class="progress-fill" style="width: ${chapterStats.progress}%"></div>
+            </div>
+            <div class="chapter-progress-text">
+              <span>${chapterStats.progress}% hoàn thành</span>
+              <span>${chapterStats.completed}/${chapterStats.total}</span>
+            </div>
           </div>
           <div class="chapter-actions">
-            ${isUnlocked ? `
-              <a href="pages/hanh-trinh.html?chapter=${chapter.id}" class="btn btn-primary">Tiếp tục học</a>
-              <a href="pages/hoc-toan.html?chapter=${chapter.id}" class="btn btn-secondary">Xem bài học</a>
-            ` : `
-              <button class="btn btn-primary btn-block" disabled>
-                <svg class="spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 100" stroke-linecap="round"/></svg>
-                Đang khóa
-              </button>
-            `}
+            <a href="${isLocked ? '#' : chapter.slug ? `hoc-toan.html?chapter=${chapter.slug}` : '#'}" class="btn btn-primary btn-sm ${isLocked ? 'disabled' : ''}" ${isLocked ? 'aria-disabled="true"' : ''}>
+              ${isLocked ? 'Đã khóa' : 'Vào học'}
+            </a>
+            <a href="${isLocked ? '#' : chapter.slug ? `hanh-trinh.html?chapter=${chapter.id}` : '#'}" class="btn btn-outline-primary btn-sm ${isLocked ? 'disabled' : ''}" ${isLocked ? 'aria-disabled="true"' : ''}>
+              Luyện tập
+            </a>
           </div>
         </article>
-      `;
-    }).join('');
-
-    // Add click handlers for lesson tags
-    container.querySelectorAll('.chapter-lesson-tag').forEach(tag => {
-      tag.addEventListener('click', e => {
-        e.stopPropagation();
-        const chapterId = tag.dataset.chapter;
-        const lessonId = tag.dataset.lesson;
-        if (chapterId && lessonId) {
-          window.location.href = `pages/hoc-toan.html?chapter=${chapterId}#${lessonId}`;
-        }
-      });
-    });
-  },
-
-  renderLessonTags(chapter, completedLessons) {
-    // This would ideally load from lessons.js
-    // For now, generate placeholder tags
-    const lessonCount = chapter.lessonsCount || 4;
-    const tags = [];
-    for (let i = 1; i <= lessonCount; i++) {
-      const lessonId = `${chapter.id}_lesson_${String(i).padStart(2, '0')}`;
-      const isCompleted = completedLessons[lessonId];
-      tags.push(`
-        <span class="chapter-lesson-tag ${isCompleted ? 'completed' : ''}" 
-              data-chapter="${chapter.id}" 
-              data-lesson="${lessonId}"
-              title="${isCompleted ? 'Đã hoàn thành' : 'Chưa học'}">
-          Bài ${i}
-        </span>
       `);
-    }
-    return tags.join('');
-  },
 
-  renderActivity() {
-    const container = document.getElementById('activityList');
-    if (!container) return;
+      elements.chaptersGrid.appendChild(card);
+    });
+  }
 
-    const emptyState = document.getElementById('emptyActivity');
+  function renderSubsystems() {
+    if (!elements.subsystemsGrid) return;
 
-    if (!this.state.activity || this.state.activity.length === 0) {
-      if (emptyState) emptyState.style.display = 'flex';
+    elements.subsystemsGrid.innerHTML = '';
+
+    SUBSYSTEMS.forEach((sys, index) => {
+      const card = createElement(`
+        <article class="subsystem-card ${!sys.enabled ? 'disabled' : ''}" style="animation-delay: ${index * 60}ms">
+          <div class="subsystem-icon ${sys.color}">
+            ${getIcon(sys.icon)}
+          </div>
+          <h3 class="subsystem-title">${sys.title}</h3>
+          <p class="subsystem-desc">${sys.desc}</p>
+          ${sys.enabled
+            ? `<a href="${sys.href}" class="btn btn-${sys.color} btn-block">${sys.badge || 'Vào ngay'}</a>`
+            : `<span class="badge badge-neutral">${sys.badge || 'Sắp ra mắt'}</span>`
+          }
+        </article>
+      `);
+
+      elements.subsystemsGrid.appendChild(card);
+    });
+  }
+
+  function renderActivities() {
+    if (!elements.activityList) return;
+
+    if (!activitiesData || activitiesData.length === 0) {
+      elements.activityList.innerHTML = `
+        <div class="empty-state" id="emptyActivity">
+          <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <h3 class="empty-state-title">Chưa có hoạt động</h3>
+          <p class="empty-state-message">Hãy bắt đầu học Toán 10 để xem tiến độ của bạn tại đây!</p>
+          <a href="hanh-trinh.html" class="btn btn-primary">Bắt đầu ngay</a>
+        </div>
+      `;
       return;
     }
 
-    if (emptyState) emptyState.style.display = 'none';
-
-    container.innerHTML = this.state.activity.map(attempt => {
-      const accuracy = attempt.total_questions > 0
-        ? Math.round((attempt.correct_answers / attempt.total_questions) * 100)
-        : 0;
-
-      let scoreClass = 'low';
-      if (accuracy >= 80) scoreClass = 'high';
-      else if (accuracy >= 50) scoreClass = 'medium';
-
-      const iconType = attempt.level >= 4 ? 'mistake' : (accuracy >= 70 ? 'quiz' : 'mistake');
-      const chapterLabel = this.getChapterLabel(attempt.chapter_id);
-      const topicLabel = attempt.topic || 'Chuyên đề';
-
-      return `
-        <div class="activity-item">
-          <div class="activity-icon ${iconType}">
-            ${this.getActivityIcon(iconType)}
-          </div>
-          <div class="activity-content">
-            <div class="activity-title">
-              Luyện tập Cấp ${attempt.level} - ${MS_APP.utils.escapeHtml(topicLabel)}
-            </div>
-            <div class="activity-meta">
-              <span class="activity-chapter">${MS_APP.utils.escapeHtml(chapterLabel)}</span>
-              <span class="activity-score ${scoreClass}">${accuracy}% chính xác</span>
-              <span class="activity-time">${MS_APP.utils.formatRelativeTime(attempt.completed_at)}</span>
-            </div>
-          </div>
+    const html = activitiesData.map(activity => `
+      <article class="activity-item">
+        <div class="activity-icon ${activity.type}">
+          ${getIcon(activity.icon)}
         </div>
-      `;
-    }).join('');
-  },
+        <div class="activity-content">
+          <p class="activity-title">${activity.title}</p>
+          <p class="activity-meta">${activity.meta}</p>
+        </div>
+        <span class="activity-time">${activity.time}</span>
+      </article>
+    `).join('');
 
-  getChapterLabel(chapterId) {
-    const chapter = this.state.chaptersData.find(c => c.id === chapterId);
-    return chapter ? `Chương ${chapter.number}: ${chapter.title}` : 'Chương không xác định';
-  },
+    elements.activityList.innerHTML = html;
+  }
 
-  getActivityIcon(type) {
-    const icons = {
-      quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-      lesson: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>',
-      mistake: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
-    };
-    return icons[type] || icons.quiz;
-  },
+  function renderUserAvatar() {
+    const user = userData;
+    if (!user) return;
 
-  renderEmptyStates() {
-    // Stats
-    ['statXP', 'statLevel', 'statStreak', 'statLessons', 'statBadges'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = id === 'statLevel' ? '1' : '0';
-    });
-    if (document.getElementById('statStreakLabel')) {
-      document.getElementById('statStreakLabel').textContent = 'ngày liên tục';
-    }
-
-    // Chapters - already rendered with default locked state
-    this.renderChapters();
-
-    // Activity
-    const emptyActivity = document.getElementById('emptyActivity');
-    if (emptyActivity) emptyActivity.style.display = 'flex';
-  },
-
-  // =========================================
-  // Header User Menu
-  // =========================================
-
-  updateHeaderUser(user) {
-    const avatar = document.getElementById('userAvatar');
-    const name = document.getElementById('userName');
-    const dropdownAvatar = document.getElementById('dropdownAvatar');
-    const dropdownName = document.getElementById('dropdownName');
-    const dropdownEmail = document.getElementById('dropdownEmail');
-
-    if (user) {
-      const displayName = this.state.profile?.display_name || user.user_metadata?.display_name || user.email?.split('@')[0] || 'Học sinh';
-      const email = user.email || '';
-
-      const initials = displayName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-
-      if (avatar) {
-        avatar.textContent = initials;
-        avatar.style.background = 'linear-gradient(135deg, var(--primary), var(--secondary))';
+    const avatars = document.querySelectorAll('.avatar:not([data-static])');
+    avatars.forEach(avatar => {
+      if (user.avatar) {
+        avatar.innerHTML = `<img src="${user.avatar}" alt="${user.name}" loading="lazy">`;
+      } else {
+        avatar.textContent = user.name?.charAt(0).toUpperCase() || 'U';
       }
-      if (name) name.textContent = displayName;
-      if (dropdownAvatar) {
-        dropdownAvatar.textContent = initials;
-        dropdownAvatar.style.background = 'linear-gradient(135deg, var(--primary), var(--secondary))';
-      }
-      if (dropdownName) dropdownName.textContent = displayName;
-      if (dropdownEmail) dropdownEmail.textContent = email;
-    } else {
-      if (avatar) avatar.textContent = '?';
-      if (name) name.textContent = 'Tài khoản';
-      if (dropdownAvatar) dropdownAvatar.textContent = '?';
-      if (dropdownName) dropdownName.textContent = 'Chưa đăng nhập';
-      if (dropdownEmail) dropdownEmail.textContent = '';
-    }
-  },
-
-  showHeaderUser() {
-    const headerUser = document.getElementById('headerUser');
-    const headerGuest = document.getElementById('headerGuest');
-    if (headerUser) headerUser.style.display = 'block';
-    if (headerGuest) headerGuest.style.display = 'none';
-  },
-
-  showHeaderGuest() {
-    const headerUser = document.getElementById('headerUser');
-    const headerGuest = document.getElementById('headerGuest');
-    if (headerUser) headerUser.style.display = 'none';
-    if (headerGuest) headerGuest.style.display = 'flex';
-  },
-
-  setupUserMenu() {
-    const trigger = document.getElementById('userMenuTrigger');
-    const dropdown = document.getElementById('userDropdown');
-
-    if (!trigger || !dropdown) return;
-
-    trigger.addEventListener('click', e => {
-      e.stopPropagation();
-      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
-      trigger.setAttribute('aria-expanded', !isOpen);
-      dropdown.setAttribute('aria-hidden', isOpen);
     });
 
-    // Close on outside click handled in app.js
+    const names = document.querySelectorAll('.user-name, .dropdown-name');
+    names.forEach(el => el.textContent = user.name || 'Học sinh');
 
-    // Profile link
-    const profileLink = document.getElementById('btnProfile');
-    if (profileLink) {
-      profileLink.addEventListener('click', e => {
-        e.preventDefault();
-        trigger.setAttribute('aria-expanded', 'false');
-        dropdown.setAttribute('aria-hidden', 'true');
-        MS_APP.ui.toast.info('Tính năng đang phát triển', 'Trang hồ sơ sẽ có sẵn sàng sớm');
-      });
+    const emails = document.querySelectorAll('.dropdown-email');
+    emails.forEach(el => el.textContent = user.email || '');
+  }
+
+  // =========================================
+  // DATA FETCHING
+  // =========================================
+  async function loadUserData() {
+    try {
+      // Try to get from localStorage first (demo mode)
+      const stored = localStorage.getItem('ms_user') || sessionStorage.getItem('ms_user');
+      if (stored) {
+        userData = JSON.parse(stored);
+      }
+
+      // If no local data, create demo user
+      if (!userData) {
+        userData = {
+          id: 'demo-user',
+          name: 'Học sinh Demo',
+          email: 'demo@mathsmart.vn',
+          avatar: null,
+          xp: 1250,
+          streak: 7,
+          todayXP: 150,
+          level: calculateLevel(1250),
+          createdAt: new Date().toISOString()
+        };
+        localStorage.setItem('ms_user', JSON.stringify(userData));
+      }
+
+      // Try to fetch from Supabase if configured
+      if (window.MS_Supabase?.isConfigured) {
+        try {
+          const { data, error } = await window.MS_Supabase.client
+            .from('user_profiles')
+            .select('*')
+            .eq('id', userData.id)
+            .single();
+
+          if (data && !error) {
+            userData = { ...userData, ...data };
+            localStorage.setItem('ms_user', JSON.stringify(userData));
+          }
+        } catch (e) {
+          console.log('[Dashboard] Supabase fetch failed, using local data');
+        }
+      }
+
+      return userData;
+    } catch (e) {
+      console.error('[Dashboard] Failed to load user data', e);
+      return null;
+    }
+  }
+
+  async function loadUserStats() {
+    try {
+      // Demo stats
+      userStats = {
+        completedLessons: 8,
+        totalQuizzes: 24,
+        averageScore: 82,
+        chapterProgress: {
+          chapter_01: { completed: 4, total: 4, progress: 100 },
+          chapter_02: { completed: 3, total: 4, progress: 75 },
+          chapter_03: { completed: 1, total: 2, progress: 50 },
+          chapter_04: { completed: 0, total: 2, progress: 0 },
+          chapter_05: { completed: 0, total: 2, progress: 0 }
+        },
+        recentActivity: [
+          { type: 'lesson', icon: 'book-open', title: 'Hoàn thành bài: Hàm số bậc hai', meta: 'Chương 1 • Bài 3', time: '2 giờ trước' },
+          { type: 'quiz', icon: 'clipboard-check', title: 'Làm bài kiểm tra cấp độ 2', meta: 'Điểm: 85/100', time: '1 ngày trước' },
+          { type: 'achievement', icon: 'trophy', title: 'Mở khóa huy hiệu: "Người khai phá"', meta: 'Hoàn thành 5 bài học', time: '3 ngày trước' },
+          { type: 'streak', icon: 'calendar', title: 'Duy trì streak 7 ngày', meta: 'Tích lũy 150 XP hôm nay', time: 'Hôm nay' }
+        ]
+      };
+
+      // Try Supabase
+      if (window.MS_Supabase?.isConfigured && userData?.id) {
+        try {
+          const { data, error } = await window.MS_Supabase.client
+            .from('user_stats')
+            .select('*')
+            .eq('user_id', userData.id)
+            .single();
+
+          if (data && !error) {
+            userStats = { ...userStats, ...data };
+          }
+        } catch (e) {
+          console.log('[Dashboard] Stats fetch failed, using demo data');
+        }
+      }
+
+      activitiesData = userStats.recentActivity || [];
+      return userStats;
+    } catch (e) {
+      console.error('[Dashboard] Failed to load stats', e);
+      return null;
+    }
+  }
+
+  // =========================================
+  // INITIALIZATION
+  // =========================================
+  async function init() {
+    console.log('[Dashboard] Initializing...');
+
+    // Load data
+    await Promise.all([
+      loadUserData(),
+      loadUserStats()
+    ]);
+
+    // Render all sections
+    renderXPBar();
+    renderStats();
+    renderChapters();
+    renderSubsystems();
+    renderActivities();
+    renderUserAvatar();
+
+    // Update navigation
+    if (window.Navigation) {
+      window.Navigation.updateUserInfo();
     }
 
-    // Achievements link
-    const achievementsLink = document.getElementById('btnAchievements');
-    if (achievementsLink) {
-      achievementsLink.addEventListener('click', e => {
-        e.preventDefault();
-        trigger.setAttribute('aria-expanded', 'false');
-        dropdown.setAttribute('aria-hidden', 'true');
-        window.location.href = 'pages/hanh-trinh.html'; // Tạm thời chuyển đến hành trình
+    // Animate stat cards on scroll
+    initScrollAnimations();
+
+    console.log('[Dashboard] Initialized');
+  }
+
+  function initScrollAnimations() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-slide-up');
+          observer.unobserve(entry.target);
+        }
       });
-    }
-  },
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
-  setActiveNav() {
-    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-    const pageMap = {
-      'index.html': 'dashboard',
-      'hoc-toan.html': 'hoc-toan',
-      'hanh-trinh.html': 'hanh-trinh',
-      'ban-do-nang-luc.html': 'ban-do-nang-luc',
-      'so-tay-loi.html': 'so-tay-loi',
-      'phong-thi-nghiem.html': 'phong-thi-nghiem'
-    };
-
-    const activePage = pageMap[currentPage] || 'dashboard';
-
-    document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(link => {
-      link.classList.toggle('active', link.dataset.page === activePage);
+    document.querySelectorAll('.stat-card, .chapter-card, .subsystem-card').forEach(el => {
+      observer.observe(el);
     });
   }
-};
 
-// =========================================
-// Global Access
-// =========================================
-window.MS_Dashboard = MS_Dashboard;
+  // =========================================
+  // PUBLIC API
+  // =========================================
+  window.MS_Dashboard = {
+    init,
+    refresh: () => {
+      loadUserData().then(() => {
+        renderXPBar();
+        renderStats();
+        renderChapters();
+        renderUserAvatar();
+      });
+      loadUserStats().then(() => {
+        renderActivities();
+      });
+    },
+    addXP: (amount) => {
+      if (userData) {
+        userData.xp = (userData.xp || 0) + amount;
+        userData.todayXP = (userData.todayXP || 0) + amount;
+        localStorage.setItem('ms_user', JSON.stringify(userData));
+        renderXPBar();
+        renderStats();
+        // Show toast
+        if (window.showToast) {
+          window.showToast(`+${amount} XP`, 'success');
+        }
+      }
+    },
+    getUserData: () => userData,
+    getUserStats: () => userStats
+  };
 
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = MS_Dashboard;
-}
+})();

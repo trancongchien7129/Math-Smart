@@ -6,10 +6,12 @@
 // =========================================
 // Supabase Configuration
 // =========================================
-// THAY THẾ CÁC GIÁ TRỊ NÀY BẰNG CẤU HÌNH SUPABASE THỰC CỦA BẠN
+// Lấy từ Supabase Dashboard → Project Settings → API
+// URL: https://szhmogdzphmtztaoufup.supabase.co
+// Anon Key: Project Settings → API → anon public
 const SUPABASE_CONFIG = {
-  url: 'https://YOUR_PROJECT_ID.supabase.co',     // ← THAY BẰNG URL CỦA BẠN
-  anonKey: 'YOUR_ANON_KEY'                       // ← THAY BẰNG ANON KEY CỦA BẠN
+  url: 'https://szhmogdzphmtztaoufup.supabase.co',
+  anonKey: 'YOUR_ANON_KEY_HERE'  // ← DÁN ANON KEY TỪ SUPABASE DASHBOARD VÀO ĐÂY
 };
 
 // Kiểm tra config
