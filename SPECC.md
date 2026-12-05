@@ -120,37 +120,42 @@ Vercel:
 ```text
 math-smart/
 │
-├── index.html
-├── login.html
-├── register.html
-│
 ├── pages/
-│   ├── hoc-toan.html
-│   ├── hanh-trinh.html
-│   ├── lam-bai.html
-│   ├── so-tay-loi.html
 │   ├── ban-do-nang-luc.html
-│   └── phong-thi-nghiem.html
+│   ├── cai-dat.html
+│   ├── hanh-trinh.html
+│   ├── hoc-toan.html
+│   ├── index.html
+│   ├── lam-bai.html
+│   ├── login.html
+│   ├── phong-thi-nghiem.html
+│   ├── register.html
+│   ├── so-tay-loi.html
+│   └── thanh-tich.html
 │
 ├── css/
-│   ├── style.css
-│   ├── dashboard.css
 │   ├── auth.css
-│   ├── learning.css
-│   ├── quiz.css
-│   └── responsive.css
+│   ├── components.css
+│   └── design-system.css
 │
 ├── js/
 │   ├── app.js
-│   ├── supabase.js
 │   ├── auth.js
-│   ├── database.js
+│   ├── ban-do-nang-luc.js
+│   ├── cai-dat.js
 │   ├── dashboard.js
-│   ├── progress.js
+│   ├── database.js
 │   ├── gamification.js
-│   ├── quiz.js
+│   ├── hanh-trinh.js
+│   ├── lab.js
+│   ├── learning.js
 │   ├── mistakes.js
-│   └── lab.js
+│   ├── navigation.js
+│   ├── progress.js
+│   ├── quiz.js
+│   ├── storage.js
+│   ├── supabase.js
+│   └── thanh-tich.js
 │
 ├── data/
 │   ├── lessons.js
@@ -161,6 +166,7 @@ math-smart/
 │   └── images/
 │
 ├── database/
+│   ├── rpc_functions.sql
 │   └── schema.sql
 │
 └── README.md
