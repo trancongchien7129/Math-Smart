@@ -2886,4 +2886,141 @@
     flex-direction: column;
     gap: 0.75rem;
   }
+}/* =========================================
+   ICON BUTTON
+   ========================================= */
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition);
 }
+.icon-btn:hover {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+.icon-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   INPUT / SELECT SMALL
+   ========================================= */
+.input-sm {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  min-height: 36px;
+}
+.select-sm {
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  min-height: 36px;
+}
+
+/* =========================================
+   FILTER BAR
+   ========================================= */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+/* =========================================
+   MISTAKE STATS
+   ========================================= */
+.mistake-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  .mistake-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* =========================================
+   QUIZ HEADER
+   ========================================= */
+.quiz-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+}
+
+/* =========================================
+   QUESTION NAV
+   ========================================= */
+.question-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* =========================================
+   QUIZ ACTIONS
+   ========================================= */
+.quiz-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  width: 100%;
+}
+@media (max-width: 767px) {
+  .quiz-actions {
+    flex-direction: column;
+  }
+  .quiz-actions .btn {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   LEVEL QUIZ INFO
+   ========================================= */
+.level-quiz-info {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+}
+
+/* =========================================
+   LAB TOOLS SECTION
+   ========================================= */
+.lab-tools-section {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* =========================================
+   BAN DO NANG LUC SECTIONS
+   ========================================= */
+.radar-section,
+.competency-map-section,
+.recommendations-section,
+.breakdown-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+EOF
