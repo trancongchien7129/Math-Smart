@@ -72,6 +72,163 @@
     }
   }
 
+  function validateContentData() {
+    const errors = [];
+    const lessonIds = new Set();
+    const questionIds = new Set();
+    const validTopics = new Set();
+    const expectedChapters = {
+      chapter_01: "Mệnh đề và tập hợp",
+      chapter_02: "Bất phương trình và hệ bất phương trình bậc nhất hai ẩn",
+      chapter_03: "Hệ thức lượng trong tam giác",
+      chapter_04: "Vectơ",
+      chapter_05: "Các số đặc trưng của mẫu số liệu không ghép nhóm"
+    };
+
+    const chapters = window.MS_CHAPTERS || [];
+    if (chapters.length !== 5) {
+      errors.push("MS_CHAPTERS phải có đúng 5 chương.");
+    }
+
+    Object.entries(expectedChapters).forEach(([chapterId, expectedTitle]) => {
+      const chapter = chapters.find(item => item.id === chapterId);
+      if (!chapter) {
+        errors.push(`Thiếu chương ${chapterId}.`);
+      } else if (chapter.title !== expectedTitle) {
+        errors.push(`Tên chương ${chapterId} không khớp SPECC.`);
+      }
+    });
+
+    const lessons = window.MS_LESSONS || {};
+    Object.entries(lessons).forEach(([chapterId, chapterLessons]) => {
+      if (!Array.isArray(chapterLessons)) {
+        errors.push(`MS_LESSONS.${chapterId} phải là một mảng.`);
+        return;
+      }
+
+      chapterLessons.forEach((lesson, index) => {
+        if (!lesson || typeof lesson !== "object") {
+          errors.push(`Bài học ${chapterId}[${index}] không phải object.`);
+          return;
+        }
+
+        ["id", "chapterId", "title", "objectives", "keyPoints", "formulas", "explanation", "examples", "practiceTopic"].forEach(field => {
+          if (!(field in lesson)) {
+            errors.push(`Bài học ${lesson.id || `${chapterId}[${index}]`} thiếu trường ${field}.`);
+          }
+        });
+
+        if (lesson.id) {
+          if (lessonIds.has(lesson.id)) errors.push(`ID bài học trùng: ${lesson.id}`);
+          lessonIds.add(lesson.id);
+        }
+        if (lesson.chapterId !== chapterId) {
+          errors.push(`Bài học ${lesson.id || index} thuộc sai chapterId.`);
+        }
+        const chapterPrefix = chapterId.replace("chapter_", "c");
+        if (lesson.id && !new RegExp(`^${chapterPrefix}_l\\d{2}$`).test(lesson.id)) {
+          errors.push(`ID bài học ${lesson.id} không đúng quy tắc ${chapterPrefix}_lYY.`);
+        }
+        if (lesson.practiceTopic && !new RegExp(`^${chapterPrefix}_t\\d{2}$`).test(lesson.practiceTopic)) {
+          errors.push(`Topic ${lesson.practiceTopic} không đúng quy tắc ${chapterPrefix}_tYY.`);
+        }
+        if (lesson.practiceTopic) validTopics.add(lesson.practiceTopic);
+
+        if (lesson.objectives && !Array.isArray(lesson.objectives)) {
+          errors.push(`objectives của ${lesson.id || chapterId} phải là mảng.`);
+        }
+        if (lesson.objectives && lesson.objectives.some(item => typeof item !== "string")) {
+          errors.push(`Mọi phần tử objectives của ${lesson.id || chapterId} phải là chuỗi.`);
+        }
+        if (lesson.keyPoints && !Array.isArray(lesson.keyPoints)) {
+          errors.push(`keyPoints của ${lesson.id || chapterId} phải là mảng.`);
+        }
+        if (lesson.keyPoints && lesson.keyPoints.some(item => typeof item !== "string")) {
+          errors.push(`Mọi phần tử keyPoints của ${lesson.id || chapterId} phải là chuỗi.`);
+        }
+        if (lesson.formulas && !Array.isArray(lesson.formulas)) {
+          errors.push(`formulas của ${lesson.id || chapterId} phải là mảng.`);
+        }
+        if (lesson.formulas && lesson.formulas.some(item => typeof item !== "string")) {
+          errors.push(`Mọi phần tử formulas của ${lesson.id || chapterId} phải là chuỗi.`);
+        }
+        if (lesson.examples && !Array.isArray(lesson.examples)) {
+          errors.push(`examples của ${lesson.id || chapterId} phải là mảng.`);
+        } else if (lesson.examples) {
+          lesson.examples.forEach((example, exampleIndex) => {
+            if (!example || typeof example.question !== "string" || typeof example.solution !== "string") {
+              errors.push(`Ví dụ ${exampleIndex + 1} của ${lesson.id || chapterId} phải có question và solution dạng chuỗi.`);
+            }
+          });
+        }
+      });
+    });
+
+    const questions = window.MS_QUESTIONS || {};
+    Object.entries(questions).forEach(([chapterId, chapterQuestions]) => {
+      if (!Array.isArray(chapterQuestions)) {
+        errors.push(`MS_QUESTIONS.${chapterId} phải là một mảng.`);
+        return;
+      }
+
+      const chapterLessons = Array.isArray(lessons[chapterId]) ? lessons[chapterId] : [];
+      const chapterTopics = [...new Set(chapterLessons
+        .map(lesson => lesson && lesson.practiceTopic)
+        .filter(Boolean))];
+      if (chapterQuestions.length > 0) {
+        const expectedCount = chapterTopics.length * 20;
+        if (chapterQuestions.length !== expectedCount) {
+          errors.push(`Chương ${chapterId} có ${chapterQuestions.length}/${expectedCount} câu hỏi theo ${chapterTopics.length} topic.`);
+        }
+
+        chapterTopics.forEach(topic => {
+          const topicQuestions = chapterQuestions.filter(question => question.topic === topic);
+          if (topicQuestions.length !== 20) {
+            errors.push(`Topic ${topic} có ${topicQuestions.length}/20 câu hỏi.`);
+          }
+          for (let level = 1; level <= 5; level += 1) {
+            const levelCount = topicQuestions.filter(question => question.level === level).length;
+            if (levelCount !== 4) {
+              errors.push(`Topic ${topic} cấp ${level} có ${levelCount}/4 câu hỏi.`);
+            }
+          }
+        });
+      }
+
+      chapterQuestions.forEach((question, index) => {
+        ["id", "chapterId", "level", "topic", "question", "options", "answer", "explanation", "commonMistake"].forEach(field => {
+          if (!(field in question)) {
+            errors.push(`Câu hỏi ${question.id || `${chapterId}[${index}]`} thiếu trường ${field}.`);
+          }
+        });
+
+        if (question.id) {
+          if (questionIds.has(question.id)) errors.push(`ID câu hỏi trùng: ${question.id}`);
+          questionIds.add(question.id);
+        }
+        if (question.chapterId !== chapterId) {
+          errors.push(`Câu hỏi ${question.id || index} thuộc sai chapterId.`);
+        }
+        if (!Number.isInteger(question.level) || question.level < 1 || question.level > 5) {
+          errors.push(`Level của câu hỏi ${question.id || index} không hợp lệ.`);
+        }
+        if (!Array.isArray(question.options) || question.options.length !== 4) {
+          errors.push(`Câu hỏi ${question.id || index} phải có đúng 4 đáp án.`);
+        }
+        if (!Number.isInteger(question.answer) || question.answer < 0 || question.answer > 3) {
+          errors.push(`Answer của câu hỏi ${question.id || index} không hợp lệ.`);
+        }
+        if (question.topic && validTopics.size > 0 && !validTopics.has(question.topic)) {
+          errors.push(`Topic ${question.topic} của câu hỏi ${question.id || index} không tồn tại trong bài học.`);
+        }
+      });
+    });
+
+    const result = { valid: errors.length === 0, errors };
+    console.log(`[MS_validateData] ${result.valid ? "PASS" : "FAIL"}`, result.errors);
+    return result;
+  }
+
   function getIcon(name) {
     return ICONS[name] || '';
   }
@@ -151,6 +308,10 @@
     if (lessons.length === 0) {
       elements.lessonsGrid.innerHTML = '';
       elements.emptyLessons.classList.remove('hidden');
+      const emptyTitle = elements.emptyLessons.querySelector('.empty-state-title');
+      const emptyMessage = elements.emptyLessons.querySelector('.empty-state-message');
+      if (emptyTitle) emptyTitle.textContent = 'Sắp có nội dung';
+      if (emptyMessage) emptyMessage.textContent = 'Chương này chưa có bài học được nhập.';
       if (elements.lessonsSubtitle) {
         elements.lessonsSubtitle.textContent = currentChapterId
           ? 'Chương này chưa có bài học'
@@ -176,7 +337,7 @@
           ${isLocked ? `<span class="badge badge-neutral"><span class="badge-dot" style="background: var(--text-muted)"></span> Đã khóa</span>` : progress.completed ? `<span class="badge badge-success"><span class="badge-dot"></span> Hoàn thành</span>` : ''}
         </div>
         <h3 class="lesson-title">${lesson.title}</h3>
-        <p class="lesson-desc">${lesson.summary}</p>
+        <p class="lesson-desc">${lesson.explanation || lesson.summary || ''}</p>
         <div class="lesson-meta">
           <span class="lesson-meta-item">
             ${getIcon('clock')}
@@ -240,7 +401,8 @@
 
     elements.modalLessonTitle.textContent = lesson.title;
     elements.startLessonBtn.dataset.lesson = lesson.id;
-    elements.startLessonBtn.innerHTML = `${getIcon('play')} ${progress.completed ? 'Học lại' : 'Bắt đầu học'}`;
+    elements.startLessonBtn.innerHTML = `${getIcon('practice')} Luyện tập bài này`;
+    elements.startLessonBtn.href = `lam-bai.html?chapterId=${encodeURIComponent(lesson.chapterId)}&topic=${encodeURIComponent(lesson.practiceTopic || '')}`;
 
     let html = `
       <div class="lesson-detail">
@@ -251,8 +413,22 @@
         </div>
 
         <div class="lesson-detail-section">
+          <h4 class="lesson-detail-title">${getIcon('book-open')} Mục tiêu bài học</h4>
+          ${lesson.objectives && lesson.objectives.length > 0
+            ? `<ul>${lesson.objectives.map(item => `<li>${item}</li>`).join('')}</ul>`
+            : '<p>Chưa có mục tiêu được cung cấp.</p>'}
+        </div>
+
+        <div class="lesson-detail-section">
+          <h4 class="lesson-detail-title">${getIcon('book-open')} Kiến thức trọng tâm</h4>
+          ${lesson.keyPoints && lesson.keyPoints.length > 0
+            ? `<ul>${lesson.keyPoints.map(item => `<li>${item}</li>`).join('')}</ul>`
+            : '<p>Chưa có kiến thức trọng tâm được cung cấp.</p>'}
+        </div>
+
+        <div class="lesson-detail-section">
           <h4 class="lesson-detail-title">${getIcon('book-open')} Mô tả</h4>
-          <p>${lesson.summary}</p>
+          <p>${lesson.explanation || lesson.summary || ''}</p>
         </div>
 
         <div class="lesson-detail-section">
@@ -262,7 +438,7 @@
 
     if (lesson.formulas && lesson.formulas.length > 0) {
       lesson.formulas.forEach(formula => {
-        html += `<div class="formula-item"><code>${formula}</code></div>`;
+        html += `<div class="formula-item"><span class="formula-math"></span></div>`;
       });
     }
 
@@ -310,7 +486,22 @@
 
     elements.modalLessonBody.innerHTML = html;
 
-    // Render math
+    // Render formulas directly so KaTeX handles raw formula strings.
+    if (window.katex && lesson.formulas) {
+      elements.modalLessonBody.querySelectorAll('.formula-math').forEach((element, index) => {
+        try {
+          window.katex.render(lesson.formulas[index], element, {
+            throwOnError: false,
+            strict: false
+          });
+        } catch (error) {
+          console.warn('[Learning] KaTeX render failed:', error);
+          element.textContent = lesson.formulas[index];
+        }
+      });
+    }
+
+    // Render remaining math inside examples and explanations.
     renderMath(elements.modalLessonBody);
   }
 
@@ -470,13 +661,8 @@
 
     if (elements.startLessonBtn) {
       elements.startLessonBtn.addEventListener('click', (e) => {
-        e.preventDefault();
         const lessonId = e.currentTarget.dataset.lesson;
-        if (lessonId) {
-          hideModal();
-          // Navigate to lesson viewer or practice
-          window.location.href = `hanh-trinh.html?lesson=${lessonId}`;
-        }
+        if (!lessonId) e.preventDefault();
       });
     }
 
@@ -504,11 +690,26 @@
     startLesson,
     showLessonDetail,
     completeLesson,
+    validateData: validateContentData,
+    getChapters: () => window.MS_ChaptersUtils?.getPublished() || [],
+    getLessons: (chapterId = null) => chapterId
+      ? window.MS_LessonsUtils?.getByChapter(chapterId) || []
+      : window.MS_LessonsUtils?.getAll() || [],
+    getQuestions: (filters = {}) => {
+      const all = window.MS_QuestionsUtils?.getAll() || [];
+      return all.filter(question =>
+        (!filters.chapterId || question.chapterId === filters.chapterId) &&
+        (!filters.level || question.level === filters.level) &&
+        (!filters.topic || question.topic === filters.topic)
+      );
+    },
     refresh: () => {
       loadData().then(() => {
         renderLessons();
       });
     }
   };
+
+  window.MS_validateData = validateContentData;
 
 })();

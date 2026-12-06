@@ -22,25 +22,9 @@ const MS_Database = (function() {
     if (cache.chapters && Date.now() - cache.lastFetch < CACHE_TTL) {
       return cache.chapters;
     }
-
-    if (window.MS_Supabase?.client) {
-      try {
-        const { data, error } = await window.MS_Supabase.client
-          .from('chapters')
-          .select('*')
-          .order('number');
-
-        if (error) throw error;
-        cache.chapters = data || [];
-        cache.lastFetch = Date.now();
-        return cache.chapters;
-      } catch (error) {
-        console.error('Error fetching chapters:', error);
-      }
-    }
-
-    // Fallback to local data
-    return window.MS_Chapters?.getAll() || [];
+    cache.chapters = window.MS_ChaptersUtils?.getAll() || [];
+    cache.lastFetch = Date.now();
+    return cache.chapters;
   }
 
   async function getChapter(chapterId) {
@@ -54,28 +38,11 @@ const MS_Database = (function() {
       return cache.lessons;
     }
 
-    if (window.MS_Supabase?.client) {
-      try {
-        let query = window.MS_Supabase.client.from('lessons').select('*').order('chapter_id, number');
-        if (chapterId) query = query.eq('chapter_id', chapterId);
-
-        const { data, error } = await query;
-        if (error) throw error;
-
-        const lessons = (data || []).map(formatLesson);
-        if (!chapterId) {
-          cache.lessons = lessons;
-          cache.lastFetch = Date.now();
-        }
-        return lessons;
-      } catch (error) {
-        console.error('Error fetching lessons:', error);
-      }
-    }
-
-    // Fallback
-    const allLessons = window.MS_Lessons?.getAll() || [];
-    return chapterId ? allLessons.filter(l => l.chapterId === chapterId) : allLessons;
+    const allLessons = window.MS_LessonsUtils?.getAll() || [];
+    const lessons = chapterId ? allLessons.filter(l => l.chapterId === chapterId) : allLessons;
+    cache.lessons = lessons;
+    cache.lastFetch = Date.now();
+    return lessons;
   }
 
   async function getLesson(lessonId) {
@@ -104,30 +71,7 @@ const MS_Database = (function() {
       return cache.questions;
     }
 
-    if (window.MS_Supabase?.client) {
-      try {
-        let query = window.MS_Supabase.client.from('questions').select('*');
-
-        if (filters.chapterId) query = query.eq('chapter_id', filters.chapterId);
-        if (filters.level) query = query.eq('level', filters.level);
-        if (filters.limit) query = query.limit(filters.limit);
-
-        const { data, error } = await query;
-        if (error) throw error;
-
-        const questions = (data || []).map(formatQuestion);
-        if (Object.keys(filters).length === 0) {
-          cache.questions = questions;
-          cache.lastFetch = Date.now();
-        }
-        return questions;
-      } catch (error) {
-        console.error('Error fetching questions:', error);
-      }
-    }
-
-    // Fallback
-    const allQuestions = window.MS_Questions?.getAll() || [];
+    const allQuestions = window.MS_QuestionsUtils?.getAll() || [];
     let filtered = allQuestions;
     if (filters.chapterId) filtered = filtered.filter(q => q.chapterId === filters.chapterId);
     if (filters.level) filtered = filtered.filter(q => q.level === filters.level);

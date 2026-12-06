@@ -1,10 +1,11 @@
 # MATH SMART – WEBSITE HỌC TOÁN 10 GAMIFIED
 
-**Phiên bản:** 2.0  
+**Phiên bản:** 2.3  
+**Ngày:** 07/12/2026  
 **Loại dự án:** Website học tập tương tác  
 **Đối tượng:** Học sinh lớp 10  
 **Sách giáo khoa:** Kết nối tri thức với cuộc sống  
-**Chương triển khai:** Nhiều chương (danh sách sẽ cập nhật sau khi nhận tài liệu)  
+**Chương triển khai:** 5 chương Toán 10 Tập 1 (Chương I–V)  
 **Thời gian dự kiến:** 6 ngày  
 **Ngôn ngữ giao diện:** Tiếng Việt
 
@@ -29,7 +30,7 @@ Mục tiêu thiết kế là tạo ra trải nghiệm học tập có tính tư�
 
 ## 0.2. Phạm vi triển khai
 
-Xây dựng bản demo hoàn chỉnh cho **nhiều chương Toán 10** (danh sách chương cụ thể sẽ được cung cấp sau).
+Xây dựng bản demo hoàn chỉnh cho **5 chương Toán 10 Tập 1** (Chương I–V, chi tiết ở mục 6.0). Các chương Tập 2 (từ Chương VI) chưa nằm trong phạm vi demo.
 
 Hệ thống được thiết kế để hỗ trợ đa chương từ đầu, không chỉ 1 chương.
 
@@ -47,6 +48,7 @@ Hệ thống được thiết kế để hỗ trợ đa chương từ đầu, kh
 | XP và Level | Phát triển |
 | Thành tích và huy hiệu | Phát triển |
 | Phòng thí nghiệm Toán | Phát triển |
+| Cài đặt | Phát triển |
 | Math Community | Chỉ hiện Sắp ra mắt |
 
 ## 0.4. Ngoài phạm vi
@@ -71,9 +73,12 @@ Không triển khai:
 | HTML | HTML5 |
 | CSS | CSS3 |
 | JavaScript | Vanilla JavaScript ES6+ |
-| Backend | Supabase |
+| Nội dung tĩnh | File JS trong thư mục `data/` |
+| Lưu trữ nội dung runtime | LocalStorage |
+| Dữ liệu người dùng | LocalStorage; Supabase (khi đăng nhập) |
+| Backend người dùng | Supabase |
 | Authentication | Supabase Auth |
-| Database | Supabase PostgreSQL |
+| Database người dùng | Supabase PostgreSQL |
 | Database Security | Row Level Security |
 | Hosting | Vercel |
 | Công thức Toán | KaTeX |
@@ -99,7 +104,8 @@ Frontend:
 - Điều hướng giữa các trang.
 - Xử lý tương tác.
 - Hiển thị bài học và câu hỏi.
-- Gọi Supabase để truy vấn dữ liệu.
+- Tải chương, bài học và câu hỏi từ `data/lessons.js`, `data/questions.js` và LocalStorage.
+- Không gọi Supabase để truy vấn nội dung chương, bài học hoặc câu hỏi.
 
 Supabase:
 - Quản lý tài khoản.
@@ -109,6 +115,7 @@ Supabase:
 - Lưu XP và thành tích.
 - Lưu lịch sử luyện tập.
 - Lưu sổ tay lỗi sai.
+- Không lưu hoặc cung cấp dữ liệu bài học/câu hỏi tĩnh.
 
 Vercel:
 - Hosting.
@@ -174,6 +181,8 @@ math-smart/
 
 Không tạo tất cả file ngay từ đầu. Chỉ tạo file khi nhiệm vụ tương ứng bắt đầu.
 
+`pages/cai-dat.html` và `js/cai-dat.js`: đổi tên hiển thị; nút "Xóa dữ liệu học tập trên máy này" có hộp thoại xác nhận. Chưa làm chuyển dark mode.
+
 ## 1.4. Quy ước lập trình
 
 - UTF-8.
@@ -185,6 +194,19 @@ Không tạo tất cả file ngay từ đầu. Chỉ tạo file khi nhiệm vụ
 - Không viết toàn bộ logic vào một file.
 - Hàm ngắn, tên biến rõ ràng.
 - Có chú thích tiếng Việt tại những phần logic quan trọng.
+
+## 1.5. Chế độ lưu trữ
+
+- **Dữ liệu nội dung:** chương, bài học, câu hỏi, đáp án, lời giải và topic được lưu trong các file JS thuộc thư mục `data/` và có thể lưu/cập nhật LocalStorage bằng khóa tiền tố `mathsmart:v1:content:`.
+- **Dữ liệu cá nhân:** tiến độ bài học, kết quả luyện tập, lịch sử, XP, streak, thành tích và sổ tay lỗi sai được lưu LocalStorage.
+- **Theme và tùy chọn giao diện:** lưu LocalStorage.
+- Giai đoạn 1: ứng dụng chạy chế độ khách, hồ sơ mặc định "Học sinh".
+- Giai đoạn 2: Supabase Auth dành cho tài khoản người dùng; dữ liệu cá nhân đồng bộ với Supabase khi người dùng đăng nhập.
+- Các module không đọc/ghi LocalStorage riêng lẻ tùy ý cho dữ liệu học tập; `js/storage.js` là lớp trung gian người dùng. Các khóa nội dung tĩnh sử dụng utility trong `data/lessons.js` và `data/questions.js`.
+- Khóa người dùng có tiền tố "mathsmart:v1:"; khóa nội dung có tiền tố "mathsmart:v1:content:".
+- Hàm tối thiểu: getProgress/saveProgress, getAttempts/saveAttempt, getMistakes/saveMistake/markMistakeFixed, getStats/saveStats (XP, level, streak, huy hiệu), resetAll.
+- Giới hạn: dữ liệu LocalStorage nằm ở trình duyệt và không chống gian lận. Xác thực XP/RPC (mục 3.4, 3.5, 8, 12.2) áp dụng cho dữ liệu người dùng sau khi đăng nhập.
+- Không cộng XP khi lưu thất bại; không mất dữ liệu khi tải lại trang.
 
 ---
 
@@ -200,31 +222,38 @@ Không sao chép nguyên mẫu giao diện, logo hoặc hình ảnh của sản 
 
 ## 2.2. Màu sắc
 
-Ưu tiên Dark Mode.
+Ưu tiên Light Mode (mặc định). Dark Mode là tùy chọn trong tương lai, chưa triển khai.
 
-Các biến CSS:
+Các biến CSS (light mode, đề xuất):
 
 ```css
 :root {
-    --bg-main: #0B1020;
-    --bg-card: #151D32;
-    --bg-secondary: #1C2740;
+    --bg-main: #F5F7FB;
+    --bg-card: #FFFFFF;
+    --bg-secondary: #EEF2FF;
 
-    --primary: #6366F1;
-    --secondary: #8B5CF6;
+    --primary: #4F46E5;
+    --secondary: #7C3AED;
     --accent: #F59E0B;
 
-    --success: #22C55E;
-    --danger: #EF4444;
+    --success: #16A34A;
+    --danger: #DC2626;
 
-    --text-primary: #F8FAFC;
-    --text-secondary: #94A3B8;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
 
-    --border: #29344D;
+    --border: #E2E8F0;
 }
 ```
 
-Đây là bảng màu khởi đầu, có thể điều chỉnh khi hoàn thiện thiết kế.
+Quy tắc:
+- Mọi màu phải dùng biến CSS, không viết màu cứng trong HTML/CSS/JS.
+- Chữ thường đạt tương phản tối thiểu 4.5:1.
+- Màu --accent chỉ dùng làm nền hoặc biểu tượng, không dùng làm màu chữ trên nền trắng.
+- Bóng đổ nhẹ, viền mảnh.
+- Thiết kế sẵn để sau này thêm dark mode bằng thuộc tính [data-theme="dark"].
+
+Đây là bảng màu khởi đầu (đề xuất), có thể điều chỉnh.
 
 ## 2.3. Thành phần giao diện
 
@@ -271,11 +300,11 @@ Không sử dụng animation quá nhiều gây ảnh hưởng hiệu suất.
 
 ## 3.1. Nguyên tắc
 
-Supabase là nơi lưu trữ dữ liệu học sinh.
+Supabase là nơi lưu trữ dữ liệu tài khoản và dữ liệu cá nhân của người học.
 
-Không sử dụng localStorage làm nơi lưu trữ chính cho dữ liệu học tập đã đăng nhập.
+LocalStorage lưu dữ liệu nội dung và dữ liệu người dùng ở Giai đoạn 1. Khi đăng nhập, Supabase là nơi đồng bộ dữ liệu người dùng.
 
-Dữ liệu bài học và câu hỏi tĩnh vẫn được lưu trong các file JavaScript.
+Dữ liệu bài học và câu hỏi tĩnh được lưu trong các file JavaScript/LocalStorage, không tải qua bảng Supabase `chapters`, `lessons` hoặc `questions`.
 
 ## 3.2. Các bảng database
 
@@ -357,6 +386,7 @@ Lịch sử làm bài.
 |---|---|---|
 | id | UUID | Khóa chính |
 | user_id | UUID | Người làm |
+| chapter_id | TEXT | Mã chương |
 | level | INTEGER | Cấp độ |
 | topic | TEXT | Chuyên đề |
 | total_questions | INTEGER | Tổng số câu |
@@ -385,6 +415,7 @@ Sổ tay lỗi sai.
 | id | UUID | Khóa chính |
 | user_id | UUID | Người sở hữu |
 | question_id | TEXT | Mã câu hỏi |
+| chapter_id | TEXT | Mã chương |
 | selected_answer | INTEGER | Đáp án sai |
 | is_fixed | BOOLEAN | Đã khắc phục |
 | first_wrong_at | TIMESTAMPTZ | Lần đầu sai |
@@ -477,7 +508,7 @@ Hỗ trợ:
 ## 4.3. Quản lý phiên
 
 - Kiểm tra trạng thái đăng nhập khi mở trang.
-- Người chưa đăng nhập không được truy cập các trang học tập cá nhân.
+- Người chưa đăng nhập không được truy cập các trang học tập cá nhân. (Áp dụng ở Giai đoạn 2. Ở Giai đoạn 1, ứng dụng chạy chế độ khách theo mục 1.5, không yêu cầu đăng nhập.)
 - Khi đăng xuất phải kết thúc phiên Supabase.
 - Không lưu mật khẩu vào localStorage.
 - Không đưa service_role key vào frontend.
@@ -542,6 +573,49 @@ Hiển thị:
 
 File: pages/hoc-toan.html.
 
+## 6.0. Danh mục chương
+
+Bản demo gồm 5 chương của Toán 10 Tập 1 (do chủ dự án cung cấp):
+
+| chapterId | Số chương (sách) | Tên chương | Các bài | Các topic |
+|---|---|---|---|---|
+| chapter_01 | I | Mệnh đề và tập hợp | [CHỜ TÀI LIỆU] | [CHỜ TÀI LIỆU] |
+| chapter_02 | II | Bất phương trình và hệ bất phương trình bậc nhất hai ẩn | [CHỜ TÀI LIỆU] | [CHỜ TÀI LIỆU] |
+| chapter_03 | III | Hệ thức lượng trong tam giác | [CHỜ TÀI LIỆU] | [CHỜ TÀI LIỆU] |
+| chapter_04 | IV | Vectơ | [CHỜ TÀI LIỆU] | [CHỜ TÀI LIỆU] |
+| chapter_05 | V | Các số đặc trưng của mẫu số liệu không ghép nhóm | [CHỜ TÀI LIỆU] | [CHỜ TÀI LIỆU] |
+
+Mô tả ngắn từng chương (dùng cho thẻ chương ở Dashboard và trang Học Toán):
+- Chương I: làm quen với mệnh đề toán học, các loại mệnh đề (phủ định, kéo theo, tương đương) và các phép toán trên tập hợp.
+- Chương II: biểu diễn miền nghiệm trên mặt phẳng tọa độ và ứng dụng tìm giá trị lớn nhất, nhỏ nhất.
+- Chương III: giá trị lượng giác của góc từ 0° đến 180°, định lí côsin, định lí sin và công thức tính diện tích.
+- Chương IV: khái niệm vectơ, các phép toán vectơ, tọa độ của vectơ, tích vô hướng và ứng dụng.
+- Chương V: số gần đúng, sai số; các số đo xu thế trung tâm và các số đo độ phân tán.
+
+Tên bài và topic của từng chương chỉ được điền khi chủ dự án cung cấp tài liệu. Không tự bịa tên bài.
+
+Quy ước ID:
+- chapterId theo số chương trong sách: chapter_01 ... chapter_05 (ví dụ chapter_03 là Chương III).
+- lessonId: c03_l01. topic: c03_t01. questionId: c03_q001 (duy nhất toàn dự án).
+
+Cấu trúc lessons.js: OBJECT THEO CHƯƠNG (không dùng mảng phẳng). Mỗi bài gồm: id, title, objectives (mảng), keyPoints (mảng), formulas (mảng chuỗi KaTeX), explanation, examples (mảng {question, solution}), practiceTopic. Danh sách chương nằm trong window.MS_CHAPTERS cùng file lessons.js.
+
+Ghi chú KaTeX: trong chuỗi JS viết dấu gạch chéo ngược kép (ví dụ "\\frac{a}{b}"); gọi KaTeX SAU khi render xong.
+
+Ràng buộc: practiceTopic của bài học phải trùng topic của câu hỏi trong questions.js; nút "Luyện tập bài này" điều hướng tới lam-bai.html?chapterId=...&topic=...
+
+Mỗi topic luyện tập có 20 câu (mỗi cấp 4 câu). Tổng số câu của chương bằng 20 nhân với số `practiceTopic` có bài học. Ví dụ chương 1 hiện có hai topic nên có 40 câu, 8 câu mỗi cấp và 4 câu mỗi cấp cho từng topic. Chương chưa có tài liệu hiển thị "Sắp có nội dung" ở giao diện, không tạo dữ liệu giả.
+
+Ngưỡng mở khóa: "đạt ít nhất 70%" được tính trong phạm vi một topic và cấp độ; với 4 câu mỗi topic/cấp cần đúng tối thiểu 3 câu.
+
+### Nguồn nội dung và quy tắc chuyển đổi
+
+- Nội dung bài học và câu hỏi do chủ dự án cung cấp (văn bản hoặc ảnh từ sách). Agent chỉ CHUYỂN ĐỊNH DẠNG vào đúng cấu trúc, giữ nguyên nội dung, không thêm, không sửa, không hoàn thiện chỗ thiếu.
+- Công thức chuyển sang KaTeX.
+- Trường mà nguồn không có thì để chuỗi rỗng và ghi chú "// TODO(nguồn): ..." thay vì tự điền.
+- Câu hỏi thiếu cấp độ hoặc đáp án đúng thì dừng và hỏi chủ dự án, không tự đoán.
+- window.MS_validateData() (trong js/learning.js) dùng trong Console để kiểm tra: ID trùng, topic hợp lệ, 20 câu mỗi topic, 4 câu mỗi cấp trong từng topic, số đáp án khác 4, answer ngoài 0–3 và level ngoài 1–5.
+
 ## 6.1. Cấu trúc
 
 Trang hiển thị danh sách chương → chọn chương → danh sách bài học của chương đó.
@@ -564,43 +638,35 @@ Sử dụng KaTeX để hiển thị công thức.
 File: data/lessons.js.
 
 ```js
+window.MS_CHAPTERS = [
+  { id: "chapter_01", order: 1, numeral: "I", title: "Mệnh đề và tập hợp",
+    description: "Mô tả ngắn", volume: "Tập 1" }
+  // ... chapter_02 đến chapter_05
+];
+
 window.MS_LESSONS = {
   "chapter_01": [
     {
-      id: "lesson_01",
+      id: "c01_l01",
       title: "Tên bài học",
-      summary: "Tóm tắt kiến thức",
-      formulas: [],
-      examples: [],
-      practiceTopic: "topic_01"
+      objectives: [],
+      keyPoints: [],
+      formulas: [],          // chuỗi KaTeX, ví dụ "\\frac{a}{b}"
+      explanation: "",
+      examples: [],          // [{ question: "", solution: "" }]
+      practiceTopic: "c01_t01"
     }
   ],
-  "chapter_02": [
-    // bài học chương 2
-  ]
-  // thêm chương khác
+  "chapter_02": [],
+  "chapter_03": [],
+  "chapter_04": [],
+  "chapter_05": []
 };
 ```
 
-Hoặc dạng mảng phẳng với trường `chapterId`:
+Cách lưu trữ đã thống nhất: object theo chương (không dùng mảng phẳng).
 
-```js
-window.MS_LESSONS = [
-  {
-    id: "lesson_01",
-    chapterId: "chapter_01",
-    title: "Tên bài học",
-    summary: "Tóm tắt kiến thức",
-    formulas: [],
-    examples: [],
-    practiceTopic: "topic_01"
-  }
-];
-```
-
-**Cách lưu trữ sẽ thống nhất khi nhận tài liệu chương cụ thể.**
-
-Tạo 3–4 bài học cho mỗi chương ban đầu.
+Tạo 3–4 bài học cho mỗi chương khi có tài liệu.
 
 Nội dung phải phù hợp chương trình Toán 10 Kết nối tri thức.
 
@@ -644,7 +710,7 @@ Mỗi cấp có:
 
 File: data/questions.js.
 
-Mỗi chương có bộ câu hỏi riêng. Tổng số câu mỗi chương: 20 câu (mỗi cấp 4 câu).
+Mỗi `practiceTopic` có 20 câu (mỗi cấp 4 câu). Các câu được gắn `topic` tương ứng để bài luyện tập theo bài học chỉ lấy đúng ngân hàng câu hỏi của topic đó.
 
 Mỗi câu có 4 đáp án.
 Không xáo thứ tự đáp án.
@@ -654,10 +720,10 @@ Mẫu:
 
 ```js
 {
-  id: "q001",
+  id: "c01_q001",
   chapterId: "chapter_01",
   level: 1,
-  topic: "topic_01",
+  topic: "c01_t01",
   question: "Nội dung câu hỏi",
   options: ["A", "B", "C", "D"],
   answer: 0,
@@ -672,15 +738,14 @@ File: pages/lam-bai.html.
 
 Luồng:
 1. Nhận tham số chapterId, level hoặc topic.
-2. Lấy câu hỏi phù hợp theo chương và cấp độ.
+2. Lấy câu hỏi phù hợp theo chương và cấp độ từ `MS_QUESTIONS`/LocalStorage.
 3. Hiển thị từng câu.
 4. Chọn đáp án.
 5. Hiển thị đúng/sai.
 6. Hiển thị lời giải.
 7. Ghi nhận lỗi sai.
 8. Hoàn thành bài.
-9. Lưu lịch sử vào Supabase.
-10. Cập nhật tiến độ và XP thông qua backend.
+9. Giai đoạn 1: lưu qua storage.js; Giai đoạn 2: lưu vào Supabase và cập nhật XP qua RPC.
 
 ## 7.5. Màn hình kết quả
 
@@ -710,6 +775,8 @@ Không cho phép cộng XP nhiều lần cho cùng một lần hoàn thành.
 
 Công thức thưởng XP cần được cấu hình tập trung trong gamification.js và được xác thực phía backend.
 
+XP (đề xuất, cấu hình trong gamification.js): +10 XP mỗi câu đúng; +20 XP khi vượt cấp lần đầu; +20 XP khi đạt 4/4 lần đầu ở cấp đó. Làm lại cấp đã mở: chỉ cộng 10 XP cho mỗi câu đúng vượt quá điểm cao nhất trước đó; không cộng thưởng vượt cấp hay 4/4 lần hai.
+
 ## 8.2. Level
 
 Level thể hiện quá trình tích lũy kinh nghiệm.
@@ -722,6 +789,8 @@ Hiển thị:
 
 Không phân tán công thức tính Level ở nhiều file.
 
+Level: XP để đi từ Level n lên Level n+1 là 100 × n (Level 1 bắt đầu từ 0 XP).
+
 ## 8.3. Streak
 
 Ghi nhận số ngày học liên tục.
@@ -731,6 +800,8 @@ Quy tắc:
 - Ngày học mới nối tiếp ngày trước thì tăng streak.
 - Bỏ lỡ một ngày thì streak hiện tại được đặt lại.
 - Lưu lịch sử ngày hoạt động qua user_stats.
+
+Streak: một ngày được tính khi hoàn thành ít nhất 1 lượt làm bài; múi giờ Asia/Ho_Chi_Minh.
 
 ## 8.4. Achievement
 
@@ -745,6 +816,8 @@ Tạo một số huy hiệu ban đầu:
 Điều kiện và phần thưởng phải được cấu hình rõ ràng.
 
 Không tự động trao huy hiệu chỉ bằng JavaScript phía client.
+
+Huy hiệu (mỗi huy hiệu nhận một lần): First Step – lượt luyện tập đầu tiên (+20 XP); Perfect Score – 4/4 ở bất kỳ cấp nào (+30 XP); Consistency – streak từ 3 ngày (+30 XP); Explorer – hoàn thành tối thiểu 5 bài học (+30 XP); Master – hoàn thành Cấp 5 của bất kỳ chương nào (+50 XP).
 
 ---
 
@@ -812,11 +885,11 @@ File: pages/phong-thi-nghiem.html.
 
 Sử dụng Canvas hoặc SVG thuần JavaScript.
 
-## 11.1. Mô phỏng đồ thị hàm số bậc hai (Chương VI)
+## 11.1. Mô phỏng miền nghiệm bất phương trình bậc nhất hai ẩn (Chương II)
 
-Sử dụng hàm:
+Sử dụng bất phương trình:
 
-f(x) = ax² + bx + c
+ax + by ≤ c
 
 Ba thanh trượt:
 - a.
@@ -827,43 +900,47 @@ Giới hạn ban đầu: từ -5 đến 5, bước 0,1.
 
 Giá trị mặc định:
 - a = 1.
-- b = 0.
-- c = 0.
+- b = 1.
+- c = 2.
+
+Bộ chọn dấu bất đẳng thức: ≤, <, ≥, >. Mặc định ≤.
+
+Cửa sổ tọa độ hiển thị: từ -10 đến 10 trên cả hai trục (đề xuất).
 
 Hiển thị:
-- Đồ thị parabol.
 - Trục tọa độ.
 - Lưới tọa độ.
-- Đỉnh parabol.
-- Trục đối xứng.
-- Giao điểm với trục tung.
-- Giao điểm với trục hoành khi tồn tại.
+- Đường thẳng biên ax + by = c (nét liền với ≤ hoặc ≥, nét đứt với < hoặc >).
+- Miền nghiệm (nửa mặt phẳng) được tô màu theo dấu đã chọn.
+- Giao điểm của đường thẳng với trục tung và trục hoành khi tồn tại.
+- Điểm kiểm tra O(0; 0) và kết luận O có thuộc miền nghiệm hay không.
 
-Khi thay đổi tham số, đồ thị phải cập nhật ngay lập tức.
+Khi thay đổi tham số hoặc dấu, hình phải cập nhật ngay lập tức.
 
 Xử lý:
-- a = 0.
-- Hàm số bậc nhất.
-- Hàm hằng.
-- Không có nghiệm thực.
-- Có nghiệm kép.
-- Có hai nghiệm phân biệt.
+- a = 0 (đường thẳng nằm ngang).
+- b = 0 (đường thẳng đứng).
+- a = 0 và b = 0 (bất đẳng thức dạng 0 ≤ c: miền nghiệm là cả mặt phẳng hoặc rỗng; hiển thị thông báo rõ ràng).
+- Đường thẳng đi qua gốc tọa độ (c = 0): không dùng O làm điểm kiểm tra, chọn điểm kiểm tra khác và nêu rõ.
+- Đường thẳng nằm ngoài cửa sổ tọa độ.
 
 Hiển thị công thức và kết quả tính toán bên dưới.
 
 Có nút Đặt lại.
 
+Ghi chú: mô phỏng đồ thị hàm số bậc hai (parabol, Chương VI Tập 2) để dành cho giai đoạn mở rộng khi bổ sung Tập 2.
+
 ## 11.2. Mô phỏng khác (các chương khác)
 
-Sẽ bổ sung mô phỏng tương ứng với từng chương (ví dụ: hàm số bậc 3, lượng giác, tổ hợp xác suất, v.v.) khi nhận tài liệu.
+Sẽ bổ sung mô phỏng tương ứng với từng chương (ví dụ: định lí côsin/sin trong tam giác – Chương III, phép toán vectơ – Chương IV, v.v.) khi nhận tài liệu.
 
 ## 11.3. Gợi ý khám phá
 
-Ví dụ (cho parabol):
-- Khi thay đổi hệ số a, đồ thị thay đổi như thế nào?
-- Khi nào parabol quay lên và khi nào quay xuống?
-- Hệ số b và c ảnh hưởng thế nào đến vị trí đồ thị?
-- Khi nào đồ thị cắt trục hoành?
+Ví dụ (cho miền nghiệm):
+- Khi thay đổi hệ số a hoặc b, đường thẳng biên thay đổi như thế nào?
+- Khi nào đường thẳng biên nằm ngang hoặc thẳng đứng?
+- Đổi dấu từ ≤ sang ≥ thì miền nghiệm thay đổi ra sao?
+- Khi nào điểm O(0; 0) thuộc miền nghiệm?
 
 Chỉ triển khai mô phỏng thứ hai trở đi nếu hoàn thành toàn bộ chức năng chính.
 
@@ -874,7 +951,8 @@ Chỉ triển khai mô phỏng thứ hai trở đi nếu hoàn thành toàn bộ
 ## 12.1. Chất lượng
 
 - Không có lỗi JavaScript trên Console.
-- Không có lỗi truy vấn Supabase.
+- Không có truy vấn Supabase nào phục vụ tải chương, bài học hoặc câu hỏi.
+- Không có lỗi truy vấn Supabase đối với dữ liệu người dùng (khi tính năng Giai đoạn 2 được kích hoạt).
 - Không có liên kết hỏng.
 - Hiển thị tốt trên điện thoại và máy tính.
 - Không có thanh cuộn ngang ngoài ý muốn.
@@ -903,11 +981,11 @@ Nếu Supabase mất kết nối:
 
 ---
 
-# 13. QUY TRÌNH LÀM VIỆC CỦA KILO CODE
+# 13. QUY TRÌNH LÀM VIỆC CỦA COPILOT AGENT
 
-Kilo Code là AI Coding Agent trực tiếp viết và chỉnh sửa code.
+Copilot Agent là AI Coding Agent trực tiếp viết và chỉnh sửa code.
 
-ChatGPT đóng vai trò Lead Developer:
+Claude đóng vai trò Lead Developer:
 - Thiết kế kiến trúc.
 - Viết nhiệm vụ.
 - Kiểm tra logic.
@@ -955,13 +1033,13 @@ Nếu phát hiện lỗi:
 
 ## Ngày 1 – Khởi tạo dự án
 
-- Tạo cấu trúc thư mục.
-- Tạo trang chủ.
-- Xây dựng CSS nền tảng (Dark Mode).
-- Xây dựng Sidebar và Header.
-- Thiết kế Dashboard (đa chương).
-- Khởi tạo GitHub.
-- Triển khai phiên bản đầu tiên lên Vercel.
+- Tạo cấu trúc thư mục. (đã xong)
+- Tạo trang chủ. (đã xong)
+- Xây dựng CSS nền tảng (Light Mode). (đã xong)
+- Xây dựng Sidebar và Header. (đã xong)
+- Thiết kế Dashboard (đa chương). (đã xong)
+- Khởi tạo GitHub. (đã xong)
+- Triển khai phiên bản đầu tiên lên Vercel. (cần kiểm tra)
 
 Hoàn thành khi:
 - Website hoạt động.
@@ -971,16 +1049,16 @@ Hoàn thành khi:
 
 ## Ngày 2 – Supabase và Authentication (TẠM HOÃN - Sẽ hoàn thành sau)
 
-- Tạo dự án Supabase.
-- Tạo schema.sql.
-- Tạo 8 bảng.
-- Thiết lập khóa ngoại.
-- Bật RLS.
-- Viết các chính sách bảo mật.
-- Kết nối Supabase Client.
-- Làm trang đăng ký.
-- Làm trang đăng nhập.
-- Kiểm tra phiên đăng nhập.
+- Tạo dự án Supabase. (cần kiểm tra)
+- Tạo schema.sql. (đã xong)
+- Tạo 8 bảng. (cần kiểm tra)
+- Thiết lập khóa ngoại. (đã xong)
+- Bật RLS. (đã xong)
+- Viết các chính sách bảo mật. (đã xong)
+- Kết nối Supabase Client. (cần kiểm tra)
+- Làm trang đăng ký. (đã xong)
+- Làm trang đăng nhập. (đã xong)
+- Kiểm tra phiên đăng nhập. (cần kiểm tra)
 
 Hoàn thành khi:
 - Đăng ký được.
@@ -993,16 +1071,18 @@ Hoàn thành khi:
 > 1. Deploy Supabase project & chạy `database/schema.sql` + `database/rpc_functions.sql`
 > 2. Cập nhật `js/supabase.js:14` với anon key thật
 > 3. Kết nối `js/auth.js` với Supabase Auth (signup/login/logout/reset password)
-> 4. Trigger `on_auth_user_created` tạo profiles + user_gamification
+> 4. Trigger `on_auth_user_created` tạo profiles + user_gamification (Tên bảng trong SPEC là user_stats; schema.sql đang dùng user_gamification — cần thống nhất khi triển khai Giai đoạn 2.)
 > 5. RPC functions: `complete_practice`, `get_user_dashboard`, `check_and_award_badges`, `get_user_mistakes`, `update_user_streak`
-> 6. Thay thế localStorage gamification logic bằng RPC calls
+> 6. Đồng bộ gamification và dữ liệu người dùng với Supabase RPC khi đã đăng nhập; dữ liệu nội dung vẫn lấy từ LocalStorage/file dữ liệu
 > 7. Test RLS policies, verify no cross-user data access
 > 8. Deploy Vercel & test full flow
 
 ## Ngày 3 – Nội dung học tập (đa chương)
 
-- Tạo lessons.js (cấu trúc đa chương).
+- Tạo lessons.js (MS_CHAPTERS và MS_LESSONS, 5 chương Tập 1).
 - Tạo questions.js (cấu trúc đa chương).
+- Tạo hàm kiểm tra dữ liệu MS_validateData() trong js/learning.js.
+- Nhập nội dung do chủ dự án cung cấp (agent chỉ chuyển định dạng, theo mục 6.0).
 - Tích hợp KaTeX.
 - Hoàn thiện trang Học Toán (chọn chương → bài học).
 - Hiển thị công thức.
@@ -1014,6 +1094,8 @@ Hoàn thành khi:
 - Công thức không bị lỗi.
 - Điều hướng tới bài luyện tập hoạt động.
 - Chuyển chương được.
+- Chương chưa có tài liệu hiển thị "Sắp có nội dung".
+- MS_validateData() không báo lỗi trên dữ liệu đã nhập.
 
 ## Ngày 4 – Luyện tập và Gamification
 
@@ -1027,7 +1109,7 @@ Hoàn thành khi:
 - Thiết lập Level.
 - Thiết lập Streak.
 - Thiết lập Achievement.
-- Kết nối database.
+- Lưu dữ liệu bằng storage.js (Giai đoạn 1).
 
 Hoàn thành khi:
 - Làm bài được.
@@ -1041,7 +1123,7 @@ Hoàn thành khi:
 - Xây dựng bản đồ năng lực (tổng thể + theo chương).
 - Tính tỷ lệ chính xác.
 - Hiển thị chuyên đề mạnh/yếu.
-- Xây dựng mô phỏng parabol (Chương VI).
+- Xây dựng mô phỏng miền nghiệm bất phương trình bậc nhất hai ẩn (Chương II).
 - Kiểm tra các trường hợp đặc biệt.
 
 Hoàn thành khi:
@@ -1052,13 +1134,11 @@ Hoàn thành khi:
 ## Ngày 6 – Kiểm thử và hoàn thiện
 
 - Kiểm tra toàn bộ website.
-- Kiểm tra database.
-- Kiểm tra RLS.
-- Kiểm tra đăng nhập.
+- Kiểm tra database, RLS, đăng nhập: thuộc Giai đoạn 2 (hoãn).
 - Kiểm tra XP và Level.
 - Kiểm tra responsive.
 - Sửa lỗi.
-- Chuẩn bị dữ liệu trình diễn.
+- Chuẩn bị dữ liệu trình diễn (dữ liệu MẪU phục vụ demo, gắn nhãn rõ ràng, không thay thế dữ liệu thật).
 - Kiểm tra website trên điện thoại.
 
 Chỉ sửa lỗi trong ngày cuối, không mở rộng tính năng.
@@ -1069,77 +1149,80 @@ Chỉ sửa lỗi trong ngày cuối, không mở rộng tính năng.
 
 Website chỉ được xem là hoàn thành khi đáp ứng:
 
+**Giai đoạn 1 – bắt buộc cho bản demo**
+
 - [ ] Website chạy trên Vercel.
 - [ ] HTML, CSS, JavaScript thuần.
-- [ ] ~~Đăng ký và đăng nhập Supabase hoạt động.~~ **(Tạm hoãn - Sẽ làm sau)**
-- [ ] Database có đủ 8 bảng.
-- [ ] RLS hoạt động.
-- [ ] Hồ sơ học sinh được lưu.
 - [ ] Nội dung Toán 10 hiển thị chính xác (đa chương).
 - [ ] Có 5 cấp độ luyện tập **từng chương**.
 - [ ] Có XP và Level.
 - [ ] Có Streak.
 - [ ] Có Achievement.
-- [ ] Có lịch sử luyện tập.
+- [ ] Có lịch sử luyện tập (qua storage.js).
 - [ ] Có sổ tay lỗi sai.
 - [ ] Có bản đồ năng lực (tổng thể + theo chương).
-- [ ] Có mô phỏng hàm số bậc hai (Chương VI).
+- [ ] Có mô phỏng miền nghiệm bất phương trình bậc nhất hai ẩn (Chương II).
+- [ ] Dữ liệu nội dung tải từ file JS/LocalStorage, không qua Supabase.
+- [ ] Tiến độ, lịch sử và gamification cá nhân lưu và tải lại ổn định bằng LocalStorage.
+- [ ] Theme và tùy chọn giao diện lưu bằng LocalStorage.
 - [ ] Responsive.
 - [ ] Không có lỗi Console nghiêm trọng.
 
+**Giai đoạn 2 – tài khoản người dùng, hoãn**
+
+- [ ] Supabase Auth đăng ký/đăng nhập.
+- [ ] Database đủ 8 bảng.
+- [ ] RLS hoạt động.
+- [ ] Hồ sơ học sinh lưu trên server.
+
 ---
 
-# 16. NHIỆM VỤ ĐẦU TIÊN CHO KILO CODE
+# 16. NHIỆM VỤ ĐẦU TIÊN CHO COPILOT AGENT
 
-**TASK 001 – PROJECT INITIALIZATION**
+**TASK 003 – Ngày 3: Nội dung học tập**
 
-Đọc toàn bộ SPECC.
-
-Chưa được triển khai toàn bộ website.
-
-Nhiệm vụ đầu tiên:
-1. Kiểm tra workspace hiện tại.
-2. Kiểm tra các file và thư mục đang tồn tại.
-3. Đối chiếu với kiến trúc mới.
-4. Báo cáo những gì đã có và những gì còn thiếu.
-5. Đề xuất cấu trúc thư mục cần tạo.
-6. Chưa xóa hoặc ghi đè bất kỳ file nào.
-7. Chưa cài đặt thư viện.
-8. Chưa tạo database.
-9. Chưa bắt đầu viết giao diện.
-
-Sau khi báo cáo, dừng lại và chờ người dùng xác nhận.
+Điều kiện bắt đầu: mục 6.0 đã có danh sách 5 chương Tập 1. Nội dung bài học và câu hỏi do chủ dự án cung cấp sau; agent chỉ dựng khung và chuyển định dạng, không tự viết nội dung.
+Phạm vi: tạo data/lessons.js (MS_CHAPTERS, MS_LESSONS) và data/questions.js theo mục 6.3 và 7.3; lưu/cập nhật dữ liệu nội dung bằng LocalStorage với tiền tố `mathsmart:v1:content:`; thêm getChapters/getLessons/getQuestions và MS_validateData() trong js/learning.js; tích hợp KaTeX; hoàn thiện pages/hoc-toan.html (chọn chương → bài học, công thức, ví dụ, lời giải; chương rỗng hiện "Sắp có nội dung"); nút "Luyện tập bài này" điều hướng tới lam-bai.html?chapterId=...&topic=...
+Không làm: giao diện luyện tập, XP, database. Sau khi xong, báo cáo theo mẫu mục 13 rồi DỪNG.
 
 **Nguyên tắc cuối cùng:** Thực hiện đúng thứ tự, mỗi lần một nhiệm vụ nhỏ. Không tự suy diễn yêu cầu chưa được xác nhận. Chất lượng và tính đúng đắn quan trọng hơn tốc độ hoàn thành.
 
 ---
 
+# LỊCH SỬ THAY ĐỔI
+
+- Phiên bản 2.3 (07/12/2026): Cập nhật kiến trúc lưu trữ: chương, bài học, câu hỏi và nội dung luyện tập lưu trong file dữ liệu JS/LocalStorage; Supabase chỉ giữ authentication và dữ liệu người dùng, không truy vấn dữ liệu nội dung tĩnh.
+- Phiên bản 2.2 (06/12/2026): Phạm vi demo chuyển thành 5 chương Toán 10 Tập 1 (mục 0.2, 6.0); điền danh mục chương và mô tả; quy ước ID theo chương (c03_l01...); thêm quy tắc nguồn nội dung và MS_validateData(); chuyển mô phỏng Phòng thí nghiệm từ parabol (Chương VI) sang miền nghiệm bất phương trình bậc nhất hai ẩn (Chương II) ở mục 11, 14, 15; cập nhật Ngày 3 và TASK 003; thêm chú thích Giai đoạn 2 cho mục 3.1, 4.3, 12.1.
+- Phiên bản 2.1 (06/12/2026): Khôi phục và phân tách mục 1.4/1.5; đối chiếu trạng thái Ngày 1/2; đổi hạng mục Ngày 4/6 sang lưu trữ Giai đoạn 1 và hoãn Giai đoạn 2; chia tiêu chí nghiệm thu thành Giai đoạn 1/Giai đoạn 2; bổ sung phân hệ và mô tả trang cài đặt; thống nhất tên Copilot Agent; bổ sung ghi chú chênh lệch bảng user_stats/user_gamification; dọn chuỗi lỗi cũ trong tài liệu.
+
+---
+
 # 17. CÔNG VIỆC TẠM HOÃN (DEFERRED WORK)
 
-Ngày cập nhật: 05/12/2026
+Ngày cập nhật: 07/12/2026
 
 ## Supabase Backend & Authentication
 **Lý do:** Ưu tiên hoàn thiện Frontend trước, Backend sẽ tích hợp sau khi có môi trường Supabase production.
 
 ### Đã chuẩn bị sẵn:
 - `database/schema.sql` - Schema 8 tables + RLS policies + triggers
-- `database/rpc_functions.sql` - RPC functions: `complete_practice`, `get_user_dashboard`, `check_and_award_badges`, `get_user_mistakes`, `update_user_streak`, `get_chapter_lessons`, `get_chapter_level_questions`, `get_leaderboard`
+- `database/rpc_functions.sql` - RPC functions dành cho dữ liệu người dùng: `complete_practice`, `get_user_dashboard`, `check_and_award_badges`, `get_user_mistakes`, `update_user_streak`
 - `js/supabase.js` - Client config (cần điền anon key thật tại line 14)
-- `js/auth.js` - Auth UI logic (signup/login/logout/reset password, OAuth Google/GitHub)
+- `js/auth.js` - Auth UI logic (signup/login/logout/reset password)
 - Frontend pages: `login.html`, `register.html` - Hoàn thiện UI
 
 ### Cần làm khi tích hợp:
 1. **Deploy Supabase**: Tạo project, chạy `schema.sql` + `rpc_functions.sql` trong SQL Editor
-2. **Cấu hình Auth**: Enable email/password, OAuth providers (Google, GitHub), cấu hình redirect URLs
+2. **Cấu hình Auth**: Enable email/password, cấu hình redirect URLs
 3. **Anon key**: Cập nhật `js/supabase.js:14` với key từ Supabase Dashboard
-4. **Trigger verification**: Test `on_auth_user_created` tạo `profiles` + `user_gamification` tự động
+4. **Trigger verification**: Test `on_auth_user_created` tạo `profiles` + `user_gamification` tự động (Tên bảng trong SPEC là user_stats; schema.sql đang dùng user_gamification — cần thống nhất khi triển khai Giai đoạn 2.)
 5. **RPC integration**: Thay thế localStorage calls trong:
    - `js/quiz.js` → `complete_practice()`
    - `js/mistakes.js` → `getMistakes()`, `fixMistake()`
    - `js/dashboard.js` → `getUserDashboard()`
-   - `js/thanh-tich.js` → `getLeaderboard()`, `getUserBadges()`
+   - `js/thanh-tich.js` → `getUserBadges()`
    - `js/hanh-trinh.js` → `getUserLevelProgress()`
-   - `js/hoc-toan.html` → `getChapterLessons()`
+   - Giữ `js/learning.js`, `quiz.js` tải nội dung từ file dữ liệu/LocalStorage; chỉ đồng bộ tiến độ người dùng qua RPC.
 6. **RLS testing**: Verify không truy cập được dữ liệu user khác
 7. **Vercel deploy**: Connect GitHub, set environment variables
 8. **E2E test**: Signup → Login → Learn → Practice → Dashboard updates

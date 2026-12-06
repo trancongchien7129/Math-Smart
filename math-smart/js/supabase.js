@@ -179,34 +179,6 @@ async function getUserGamification(userId) {
 }
 
 /**
- * Get chapter lessons
- */
-async function getChapterLessons(chapterId) {
-  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
-
-  const { data, error } = await supabase
-    .rpc('get_chapter_lessons', { p_chapter_id: chapterId });
-
-  return { data: data || [], error };
-}
-
-/**
- * Get questions for chapter level
- */
-async function getChapterLevelQuestions(chapterId, level, limit = 20) {
-  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
-
-  const { data, error } = await supabase
-    .rpc('get_chapter_level_questions', {
-      p_chapter_id: chapterId,
-      p_level: level,
-      p_limit: limit
-    });
-
-  return { data: data || [], error };
-}
-
-/**
  * Get user level progress for a chapter
  */
 async function getUserLevelProgress(userId, chapterId) {
@@ -338,21 +310,6 @@ async function updateStreak(userId) {
   return { data, error };
 }
 
-/**
- * Get chapters
- */
-async function getChapters() {
-  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
-
-  const { data, error } = await supabase
-    .from('chapters')
-    .select('*')
-    .eq('is_active', true)
-    .order('order_index');
-
-  return { data: data || [], error };
-}
-
 // =========================================
 // Real-time Subscriptions
 // =========================================
@@ -450,8 +407,6 @@ window.MS_Supabase = {
   getUserDashboard,
   completePractice,
   getUserGamification,
-  getChapterLessons,
-  getChapterLevelQuestions,
   getUserLevelProgress,
   getMistakes,
   recordMistake,
@@ -460,7 +415,6 @@ window.MS_Supabase = {
   getUserBadges,
   getLeaderboard,
   updateStreak,
-  getChapters,
   // Realtime
   subscribeToTable,
   unsubscribeFromTable,

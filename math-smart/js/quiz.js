@@ -11,6 +11,7 @@
   // =========================================
   let quizConfig = {
     chapterId: null,
+    topic: null,
     levelId: 1,
     mode: 'practice',
     questionCount: 20,
@@ -145,15 +146,17 @@
     chapters.forEach(ch => {
       const opt = document.createElement('option');
       opt.value = ch.id;
-      opt.textContent = `Chương ${ch.number}: ${ch.title}`;
+      opt.textContent = `Chương ${ch.numeral}: ${ch.title}`;
       elements.quizChapter.appendChild(opt);
     });
 
     // Pre-select from URL
     const params = new URLSearchParams(window.location.search);
-    if (params.has('chapter')) {
-      elements.quizChapter.value = params.get('chapter');
+    const chapterId = params.get('chapterId') || params.get('chapter');
+    if (chapterId) {
+      elements.quizChapter.value = chapterId;
     }
+    quizConfig.topic = params.get('topic') || null;
     if (params.has('level')) {
       elements.quizLevel.value = params.get('level');
     }
@@ -173,31 +176,7 @@
     elements.startQuizBtn.innerHTML = '<span class="spinner"></span> Đang tải...';
 
     try {
-      // Fetch from Supabase via RPC
-      if (window.MS_Supabase?.isConfigured) {
-        const { data, error } = await window.MS_Supabase.getChapterLevelQuestions(
-          quizConfig.chapterId,
-          quizConfig.levelId,
-          quizConfig.questionCount
-        );
-
-        if (data && data.length > 0 && !error) {
-          // Shuffle options for each question
-          quizQuestions = data.map(q => ({
-            ...q,
-            shuffledOptions: shuffleArray([...q.options]),
-            correctAnswer: q.correct_answer,
-            answer: q.correct_answer,
-            explanation: q.explanation,
-            type: q.type || 'multiple-choice'
-          }));
-        } else {
-          // Fallback to local data
-          quizQuestions = loadQuestionsFromLocal(quizConfig.chapterId, quizConfig.levelId);
-        }
-      } else {
-        quizQuestions = loadQuestionsFromLocal(quizConfig.chapterId, quizConfig.levelId);
-      }
+      quizQuestions = loadQuestionsFromLocal(quizConfig.chapterId, quizConfig.levelId, quizConfig.topic);
 
       if (quizQuestions.length === 0) {
         showToast('Không tìm thấy câu hỏi cho cấp độ này', 'error');
@@ -218,15 +197,17 @@
     }
   }
 
-  function loadQuestionsFromLocal(chapterId, level) {
-    if (!window.MS_QuestionsData) return [];
-    return window.MS_QuestionsData
-      .filter(q => q.chapterId === chapterId && q.level === level)
+  function loadQuestionsFromLocal(chapterId, level, topic) {
+    if (!window.MS_QuestionsUtils) return [];
+    return window.MS_QuestionsUtils
+      .getByChapterAndLevel(chapterId, level)
+      .filter(question => !topic || question.topic === topic)
       .map(q => ({
         id: q.id,
         question: q.question,
         options: [...q.options],
         correct_answer: q.answer,
+        answer: q.answer,
         explanation: q.explanation,
         type: q.type || 'multiple-choice'
       }));
