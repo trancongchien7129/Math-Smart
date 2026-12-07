@@ -11,6 +11,7 @@
   // =========================================
   let mistakes = [];
   let filteredMistakes = [];
+  let loadErrorMessage = '';
   let currentMistake = null;
 
   // =========================================
@@ -29,6 +30,7 @@
 
     mistakesList: document.getElementById('mistakesList'),
     emptyMistakes: document.getElementById('emptyMistakes'),
+    mistakesError: document.getElementById('mistakesError'),
     mistakesCount: document.getElementById('mistakesCount'),
 
     // Modal
@@ -109,6 +111,7 @@
   // DATA LOADING
   // =========================================
   async function loadMistakes() {
+    loadErrorMessage = '';
     // Get current user
     const session = window.MS_Supabase?.getClient()?.auth?.getSession();
     let userId = null;
@@ -148,11 +151,16 @@
             lastReviewed: m.reviewed_at || null
           }));
         } else {
+          if (error) {
+            loadErrorMessage = 'Không thể đồng bộ dữ liệu mới. Đang hiển thị dữ liệu đã lưu trên thiết bị.';
+            console.error('[Mistakes] Supabase fetch failed:', error);
+          }
           // Fallback to local data
           loadMistakesFromLocal();
         }
-      } catch (e) {
-        console.log('[Mistakes] Supabase fetch failed, using local data');
+      } catch (error) {
+        loadErrorMessage = 'Không thể đồng bộ dữ liệu mới. Đang hiển thị dữ liệu đã lưu trên thiết bị.';
+        console.error('[Mistakes] Supabase fetch failed:', error);
         loadMistakesFromLocal();
       }
     } else {
@@ -172,7 +180,10 @@
     try {
       const stored = localStorage.getItem('ms_quiz_history');
       if (stored) history = JSON.parse(stored);
-    } catch (e) {}
+    } catch (error) {
+      loadErrorMessage = 'Không thể đọc sổ tay lỗi sai đã lưu trên thiết bị.';
+      console.error('[Mistakes] Local history could not be read:', error);
+    }
 
     // Convert wrong answers to mistakes
     mistakes = [];
@@ -290,12 +301,34 @@
 
     if (filteredMistakes.length === 0) {
       elements.mistakesList.innerHTML = '';
+      if (loadErrorMessage && mistakes.length === 0) {
+        const message = elements.mistakesError?.querySelector('div p:last-child');
+        if (message) message.textContent = loadErrorMessage;
+        elements.mistakesError?.classList.remove('hidden');
+        elements.emptyMistakes.classList.add('hidden');
+        elements.mistakesCount.textContent = 'Chưa thể tải dữ liệu';
+        return;
+      }
+      elements.mistakesError?.classList.add('hidden');
       elements.emptyMistakes.classList.remove('hidden');
+      const emptyTitle = elements.emptyMistakes.querySelector('.empty-state-title');
+      const emptyMessage = elements.emptyMistakes.querySelector('.empty-state-message');
+      if (emptyTitle) emptyTitle.textContent = mistakes.length ? 'Không tìm thấy lỗi sai phù hợp' : 'Chưa có lỗi sai nào';
+      if (emptyMessage) emptyMessage.textContent = mistakes.length
+        ? 'Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.'
+        : 'Tuyệt vời! Hãy tiếp tục luyện tập để duy trì thành tích này.';
       elements.mistakesCount.textContent = '0 lỗi sai';
       return;
     }
 
     elements.emptyMistakes.classList.add('hidden');
+    if (loadErrorMessage) {
+      const message = elements.mistakesError?.querySelector('div p:last-child');
+      if (message) message.textContent = loadErrorMessage;
+      elements.mistakesError?.classList.remove('hidden');
+    } else {
+      elements.mistakesError?.classList.add('hidden');
+    }
     elements.mistakesCount.textContent = `${filteredMistakes.length} lỗi sai`;
 
     elements.mistakesList.innerHTML = filteredMistakes.map(mistake => {
@@ -549,7 +582,12 @@
   async function init() {
     console.log('[Mistakes] Initializing...');
 
-    await loadMistakes();
+    try {
+      await loadMistakes();
+    } catch (error) {
+      loadErrorMessage = 'Không thể tải dữ liệu sổ tay lỗi sai. Hãy thử tải lại trang.';
+      console.error('[Mistakes] Failed to load mistake data:', error);
+    }
 
     // Apply initial filters
     filteredMistakes = [...mistakes];
@@ -603,6 +641,10 @@
     getMistakes: () => mistakes,
     refresh: () => {
       loadMistakes().then(() => {
+        applyFilters();
+      }).catch(error => {
+        loadErrorMessage = 'Không thể tải dữ liệu sổ tay lỗi sai. Hãy thử lại sau.';
+        console.error('[Mistakes] Refresh failed:', error);
         applyFilters();
       });
     }

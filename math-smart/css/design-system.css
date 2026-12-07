@@ -6,66 +6,134 @@
 
 /* --- CSS Custom Properties (Light Mode) --- */
 :root {
-  /* Colors - White Mode */
-  --bg-main: #F8FAFC;
+  /* Warm, friendly gamified palette (PLAN-UI-GAMIFIED.md mục B) */
+  --bg-main: #FBF7EF;
   --bg-card: #FFFFFF;
-  --bg-secondary: #F1F5F9;
-  --bg-tertiary: #E2E8F0;
+  --bg-secondary: #F1EBDD;
+  --border: #E3DACA;
 
-  --primary: #2563EB;
-  --primary-hover: #1D4ED8;
-  --primary-light: #3B82F6;
-  --primary-bg: #DBEAFE;
+  --text-primary: #1B2A33;
+  --text-secondary: #4A5A63;
+  --text-muted: var(--text-secondary);
+  --text-inverse: var(--bg-card);
 
-  --secondary: #7C3AED;
-  --secondary-hover: #6D28D9;
-  --secondary-light: #8B5CF6;
-  --secondary-bg: #EDE9FE;
+  --primary: #0F766E;
+  --primary-deep: #0B5A54;
+  --reward: #FFC233;
+  --streak: #F2603C;
+  --success: #1E7A46;
+  --danger: #C0392B;
+  --locked: #CFC8B8;
 
-  --accent: #F59E0B;
-  --accent-hover: #D97706;
-  --accent-bg: #FEF3C7;
+  /* Compatibility aliases for existing components */
+  --primary-hover: var(--primary-deep);
+  --primary-light: #3D968F;
+  --primary-bg: #E4F1EF;
+  --secondary: #3F6B63;
+  --secondary-hover: #345B54;
+  --secondary-light: #78A99E;
+  --secondary-bg: #E7F0ED;
+  --accent: #7A5700;
+  --accent-hover: #654800;
+  --accent-bg: #FFF3CE;
+  --success-hover: #185F38;
+  --success-bg: #E5F2E9;
+  --danger-hover: #9E3025;
+  --danger-bg: #F9E9E6;
+  --warning: #7A5700;
+  --warning-hover: #654800;
+  --warning-bg: #FFF3CE;
+  --border-light: #EEE8DD;
+  --border-focus: var(--primary);
 
-  --success: #16A34A;
-  --success-hover: #15803D;
-  --success-bg: #DCFCE7;
+  /* Visualization and badge colors */
+  --chapter-1: #0F766E;
+  --chapter-2: #1E7A46;
+  --chapter-3: #7A5700;
+  --chapter-4: #A04468;
+  --chapter-5: #3F6B63;
+  --rarity-common: #687780;
+  --rarity-rare: #0F766E;
+  --rarity-epic: #6D527A;
+  --rarity-legendary: #7A5700;
+  --canvas-grid: #E3DACA;
+  --canvas-axis: #687780;
+  --canvas-primary: #0F766E;
+  --canvas-primary-fill: rgba(15, 118, 110, 0.7);
+  --canvas-primary-fill-soft: rgba(15, 118, 110, 0.3);
+  --canvas-danger-fill: rgba(192, 57, 43, 0.5);
+  --chart-fill: rgba(15, 118, 110, 0.15);
+  --chart-grid: rgba(74, 90, 99, 0.2);
+  --chart-axis: rgba(74, 90, 99, 0.3);
+  --tooltip-bg: var(--text-primary);
+  --surface-highlight: rgba(255, 255, 255, 0.2);
+  --surface-overlay: rgba(255, 255, 255, 0.9);
+  --success-ring: rgba(30, 122, 70, 0.2);
+  --reward-ring: rgba(255, 194, 51, 0.3);
+  --streak-bg: #FFF3E8;
+  --streak-border: #FAD8C0;
+  --palette-blue: #0F766E;
+  --palette-indigo: #3F6B63;
+  --palette-purple: #6D527A;
+  --palette-teal: #1E7A46;
+  --palette-orange: #7A5700;
+  --palette-rose: #A04468;
+  --brand-google-blue: #4285F4;
+  --brand-google-green: #34A853;
+  --brand-google-yellow: #FBBC05;
+  --brand-google-red: #EA4335;
+  --rank-silver: #B8C2C5;
+  --rank-bronze: #9B684C;
+  --overlay-bg: rgba(27, 42, 51, 0.6);
+  --shadow-glow-danger: 0 0 20px rgba(192, 57, 43, 0.25);
+  --shadow-glow-streak: 0 0 16px rgba(242, 96, 60, 0.3);
+  --rarity-common-bg: #EEE8DD;
+  --rarity-rare-bg: #E4F1EF;
+  --rarity-epic-bg: #EFEAF1;
+  --rarity-legendary-bg: #FFF3CE;
+  --progress-stripe: rgba(255, 255, 255, 0.15);
 
-  --danger: #DC2626;
-  --danger-hover: #B91C1C;
-  --danger-bg: #FEE2E2;
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(27, 42, 51, 0.05);
+  --shadow-md: 0 3px 8px rgba(27, 42, 51, 0.08);
+  --shadow-lg: 0 8px 18px rgba(27, 42, 51, 0.1);
+  --shadow-xl: 0 12px 24px rgba(27, 42, 51, 0.12);
+  --shadow-glow: 0 0 12px rgba(15, 118, 110, 0.14);
+  --shadow-glow-success: 0 0 12px rgba(30, 122, 70, 0.14);
+  --shadow-glow-accent: 0 0 12px rgba(255, 194, 51, 0.18);
 
-  --warning: #F59E0B;
-  --warning-hover: #D97706;
-  --warning-bg: #FEF3C7;
-
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #94A3B8;
-  --text-inverse: #FFFFFF;
-
-  --border: #E2E8F0;
-  --border-light: #F1F5F9;
-  --border-focus: #2563EB;
-
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 12px 24px rgba(15, 23, 42, 0.1);
-  --shadow-xl: 0 20px 40px rgba(15, 23, 42, 0.12);
-  --shadow-glow: 0 0 20px rgba(37, 99, 235, 0.25);
-  --shadow-glow-success: 0 0 20px rgba(22, 163, 74, 0.25);
-  --shadow-glow-accent: 0 0 20px rgba(245, 158, 11, 0.25);
-
+  /* Border radius */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 18px;
   --radius-full: 9999px;
+  --btn-depth: 4px;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  /* Font size */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
 
   --transition: 0.15s ease;
   --transition-slow: 0.25s ease;
   --transition-bounce: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Motion tokens - Duolingo-inspired */
+  /* Motion tokens */
   --motion-duration-instant: 50ms;
   --motion-duration-fast: 120ms;
   --motion-duration-base: 200ms;
@@ -91,9 +159,10 @@
   --motion-tab-indicator: transform var(--motion-duration-base) var(--motion-ease-spring-gentle);
   --motion-nav-transition: transform var(--motion-duration-base) var(--motion-ease-out), opacity var(--motion-duration-base) var(--motion-ease-out);
 
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
-  --font-display: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* Fonts */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font-display: system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Layout */
   --header-height: 64px;
@@ -112,49 +181,7 @@
   --z-toast: 600;
 }
 
-/* --- Dark Mode Override (for user preference) --- */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-main: #0B1020;
-    --bg-card: #151D32;
-    --bg-secondary: #1C2740;
-    --bg-tertiary: #232F4A;
-
-    --primary: #6366F1;
-    --primary-hover: #4F46E5;
-    --primary-light: #818CF8;
-    --primary-bg: rgba(99, 102, 241, 0.15);
-
-    --secondary: #8B5CF6;
-    --secondary-hover: #7C3AED;
-    --secondary-light: #A78BFA;
-    --secondary-bg: rgba(139, 92, 246, 0.15);
-
-    --accent: #F59E0B;
-    --accent-hover: #D97706;
-    --accent-bg: rgba(245, 158, 11, 0.15);
-
-    --success: #22C55E;
-    --success-hover: #16A34A;
-    --success-bg: rgba(34, 197, 94, 0.15);
-
-    --danger: #EF4444;
-    --danger-hover: #DC2626;
-    --danger-bg: rgba(239, 68, 68, 0.15);
-
-    --text-primary: #F8FAFC;
-    --text-secondary: #94A3B8;
-    --text-muted: #64748B;
-
-    --border: #29344D;
-    --border-light: #334155;
-
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-    --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.5);
-    --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.6);
-  }
-}
+/* [data-theme="dark"] { } - Reserved; dark theme is not implemented. */
 
 /* --- Reduced Motion --- */
 @media (prefers-reduced-motion: reduce) {
@@ -179,10 +206,10 @@
 /* --- High Contrast --- */
 @media (prefers-contrast: high) {
   :root {
-    --border: #334155;
-    --border-light: #475569;
-    --text-secondary: #1E293B;
-    --text-muted: #475569;
+    --border: var(--text-primary);
+    --border-light: var(--text-secondary);
+    --text-secondary: var(--text-primary);
+    --text-muted: var(--text-secondary);
   }
   .btn-primary {
     border: 2px solid var(--text-primary);
@@ -457,7 +484,7 @@ small {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.6);
+  background: var(--overlay-bg);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -563,7 +590,7 @@ small {
 @media print {
   .no-print { display: none !important; }
   body { background: white; color: black; }
-  .card { border: 1px solid #ddd; box-shadow: none; }
+  .card { border: 1px solid var(--border); box-shadow: none; }
   .site-header, .site-footer, .sidebar, .bottom-nav { display: none !important; }
 }
 
@@ -709,6 +736,7 @@ small {
 .text-xl { font-size: 1.125rem; }
 .text-2xl { font-size: 1.25rem; }
 .text-3xl { font-size: 1.5rem; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
 .leading-tight { line-height: 1.25; }
 .leading-normal { line-height: 1.6; }
 .leading-relaxed { line-height: 1.75; }
@@ -836,6 +864,7 @@ small {
 .btn-primary {
   background: var(--primary);
   color: var(--text-inverse);
+  border-bottom: var(--btn-depth) solid var(--primary-deep);
   box-shadow: var(--shadow-sm);
 }
 .btn-primary:hover:not(:disabled) {
@@ -844,7 +873,8 @@ small {
   box-shadow: var(--shadow-md), var(--shadow-glow);
 }
 .btn-primary:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translateY(2px);
+  border-bottom-width: 2px;
   box-shadow: var(--shadow-sm);
 }
 
@@ -875,7 +905,7 @@ small {
 .btn-danger:hover:not(:disabled) {
   background: var(--danger-hover);
   transform: translateY(-1px);
-  box-shadow: var(--shadow-md), 0 0 20px rgba(220, 38, 38, 0.25);
+  box-shadow: var(--shadow-md), var(--shadow-glow-danger);
 }
 
 .btn-success {
@@ -1147,6 +1177,7 @@ small {
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   transition: all var(--transition);
+  box-shadow: var(--shadow-sm);
 }
 .card:hover {
   border-color: var(--text-muted);
@@ -1222,10 +1253,10 @@ small {
   border: 1px solid currentColor;
 }
 
-.badge-rarity-common { color: #94A3B8; background: rgba(148, 163, 184, 0.15); }
-.badge-rarity-rare { color: #3B82F6; background: rgba(59, 130, 246, 0.15); }
-.badge-rarity-epic { color: #8B5CF6; background: rgba(139, 92, 246, 0.15); }
-.badge-rarity-legendary { color: #F59E0B; background: rgba(245, 158, 11, 0.15); }
+.badge-rarity-common { color: var(--text-secondary); background: var(--rarity-common-bg); }
+.badge-rarity-rare { color: var(--primary); background: var(--rarity-rare-bg); }
+.badge-rarity-epic { color: var(--rarity-epic); background: var(--rarity-epic-bg); }
+.badge-rarity-legendary { color: var(--accent); background: var(--rarity-legendary-bg); }
 
 /* --- Progress Bar --- */
 .progress-bar {
@@ -1244,11 +1275,11 @@ small {
   transition: width 0.5s ease-out;
   width: 0%;
 }
-.progress-fill-success { background: linear-gradient(90deg, var(--success), #4ADE80); }
-.progress-fill-danger { background: linear-gradient(90deg, var(--danger), #F87171); }
-.progress-fill-accent { background: linear-gradient(90deg, var(--accent), #FBBF24); }
+.progress-fill-success { background: linear-gradient(90deg, var(--success), var(--success-hover)); }
+.progress-fill-danger { background: linear-gradient(90deg, var(--danger), var(--danger-hover)); }
+.progress-fill-accent { background: linear-gradient(90deg, var(--accent), var(--reward)); }
 .progress-striped .progress-fill {
-  background-image: linear-gradient(45deg, rgba(255,255,255,0.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.15) 75%, transparent 75%, transparent);
+  background-image: linear-gradient(45deg, var(--progress-stripe) 25%, transparent 25%, transparent 50%, var(--progress-stripe) 50%, var(--progress-stripe) 75%, transparent 75%, transparent);
   background-size: 1rem 1rem;
   animation: progressStripe 1s linear infinite;
 }

@@ -36,19 +36,19 @@
   ];
 
   const CHAPTER_COLORS = {
-    1: '#3B82F6', // blue
-    2: '#10B981', // emerald
-    3: '#F59E0B', // amber
-    4: '#EC4899', // pink
-    5: '#06B6D4'  // cyan
+    1: '--chapter-1',
+    2: '--chapter-2',
+    3: '--chapter-3',
+    4: '--chapter-4',
+    5: '--chapter-5'
   };
 
   const RADAR_AXES = [
-    { key: 'concept', label: 'Hiểu khái niệm', color: '#3B82F6' },
-    { key: 'application', label: 'Vận dụng', color: '#10B981' },
-    { key: 'problem_solving', label: 'Giải quyết vấn đề', color: '#F59E0B' },
-    { key: 'reasoning', label: 'Suy luận chứng minh', color: '#EC4899' },
-    { key: 'connection', label: 'Liên kết kiến thức', color: '#06B6D4' }
+    { key: 'concept', label: 'Hiểu khái niệm', color: '--primary' },
+    { key: 'application', label: 'Vận dụng', color: '--success' },
+    { key: 'problem_solving', label: 'Giải quyết vấn đề', color: '--accent' },
+    { key: 'reasoning', label: 'Suy luận chứng minh', color: '--danger' },
+    { key: 'connection', label: 'Liên kết kiến thức', color: '--secondary' }
   ];
 
   // =========================================
@@ -56,6 +56,9 @@
   // =========================================
   let userCompetencyData = {};
   let radarChart = null;
+  let loadErrorMessage = '';
+  let viewMode = 'overall';
+  let selectedChapterId = '';
 
   // =========================================
   // ELEMENTS
@@ -66,7 +69,14 @@
     competencyMap: document.getElementById('competencyMap'),
     recommendationsGrid: document.getElementById('recommendationsGrid'),
     breakdownList: document.getElementById('breakdownList'),
-    refreshMapBtn: document.getElementById('refreshMapBtn')
+    refreshMapBtn: document.getElementById('refreshMapBtn'),
+    overallModeBtn: document.getElementById('overallModeBtn'),
+    chapterModeBtn: document.getElementById('chapterModeBtn'),
+    mapChapterSelect: document.getElementById('mapChapterSelect'),
+    radarChart: document.getElementById('radarChart'),
+    radarEmpty: document.getElementById('radarEmpty'),
+    competencyMapEmpty: document.getElementById('competencyMapEmpty'),
+    competencyError: document.getElementById('competencyError')
   };
 
   // =========================================
@@ -94,23 +104,48 @@
     setTimeout(() => toast.remove(), 5000);
   }
 
+  function getToken(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function getChapterColor(chapterNumber) {
+    return getToken(CHAPTER_COLORS[chapterNumber] || '--text-muted');
+  }
+
+  function hasVisibleCompetencyData() {
+    return getVisibleCompetencies().some(comp =>
+      userCompetencyData[comp.id] && Number(userCompetencyData[comp.id].attempts) > 0
+    );
+  }
+
+  function getVisibleCompetencies() {
+    return viewMode === 'chapter' && selectedChapterId
+      ? COMPETENCIES.filter(comp => comp.chapterId === selectedChapterId)
+      : COMPETENCIES;
+  }
+
+  function renderError(message) {
+    if (!elements.competencyError) return;
+    const text = elements.competencyError.querySelector('div p:last-child');
+    if (text && message) text.textContent = message;
+    elements.competencyError.classList.remove('hidden');
+  }
+
   // =========================================
   // DATA LOADING
   // =========================================
   async function loadCompetencyData() {
+    loadErrorMessage = '';
     // Load from localStorage
     try {
       const stored = localStorage.getItem('ms_competency_data');
       if (stored) {
         userCompetencyData = JSON.parse(stored);
       }
-    } catch (e) {
+    } catch (error) {
       userCompetencyData = {};
-    }
-
-    // Generate demo data if empty
-    if (Object.keys(userCompetencyData).length === 0) {
-      generateDemoData();
+      loadErrorMessage = 'Không thể đọc dữ liệu năng lực đã lưu trên thiết bị.';
+      console.error('[CompetencyMap] Local data could not be read:', error);
     }
 
     // Try Supabase
@@ -133,31 +168,15 @@
               };
             });
             localStorage.setItem('ms_competency_data', JSON.stringify(userCompetencyData));
+          } else if (error) {
+            loadErrorMessage = 'Không thể đồng bộ dữ liệu năng lực mới. Đang hiển thị dữ liệu đã lưu trên thiết bị.';
+            console.error('[CompetencyMap] Supabase query failed:', error);
           }
         }
       } catch (e) {
-        console.log('[CompetencyMap] Supabase load failed');
+        console.error('[CompetencyMap] Supabase load failed:', e);
       }
     }
-  }
-
-  function generateDemoData() {
-    COMPETENCIES.forEach(comp => {
-      const baseScore = 30 + Math.random() * 60;
-      userCompetencyData[comp.id] = {
-        score: Math.round(baseScore),
-        attempts: Math.floor(Math.random() * 5) + 1,
-        lastUpdated: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
-        details: {
-          concept: Math.round(baseScore + (Math.random() - 0.5) * 20),
-          application: Math.round(baseScore + (Math.random() - 0.5) * 20),
-          problem_solving: Math.round(baseScore + (Math.random() - 0.5) * 20),
-          reasoning: Math.round(baseScore + (Math.random() - 0.5) * 20),
-          connection: Math.round(baseScore + (Math.random() - 0.5) * 20)
-        }
-      };
-    });
-    localStorage.setItem('ms_competency_data', JSON.stringify(userCompetencyData));
   }
 
   function getCompetencyScore(compId) {
@@ -165,25 +184,28 @@
   }
 
   function getCompetencyStatus(compId) {
+    const data = userCompetencyData[compId];
+    if (!data || Number(data.attempts) <= 0) return 'locked';
     const score = getCompetencyScore(compId);
-    if (score === 0) return 'locked';
-    if (score < 40) return 'weak';
-    if (score < 60) return 'learning';
-    if (score < 80) return 'good';
+    if (score < 50) return 'weak';
+    if (score < 80) return 'learning';
     return 'mastered';
   }
 
   function getChapterAverage(chapter) {
     const comps = COMPETENCIES.filter(c => c.chapter === chapter);
-    if (comps.length === 0) return 0;
-    const sum = comps.reduce((acc, c) => acc + getCompetencyScore(c.id), 0);
-    return Math.round(sum / comps.length);
+    const attempted = comps.filter(c => userCompetencyData[c.id] && Number(userCompetencyData[c.id].attempts) > 0);
+    if (attempted.length === 0) return null;
+    const sum = attempted.reduce((acc, c) => acc + getCompetencyScore(c.id), 0);
+    return Math.round(sum / attempted.length);
   }
 
   function getRadarData() {
+    const visibleIds = new Set(getVisibleCompetencies().map(comp => comp.id));
     const axes = RADAR_AXES.map(axis => {
       let total = 0, count = 0;
       COMPETENCIES.forEach(comp => {
+        if (!visibleIds.has(comp.id)) return;
         const data = userCompetencyData[comp.id]?.details;
         if (data && data[axis.key] !== undefined) {
           total += data[axis.key];
@@ -201,79 +223,93 @@
   function renderRadarChart() {
     if (!elements.radarCanvas) return;
 
+    if (!hasVisibleCompetencyData()) {
+      elements.radarChart?.classList.add('hidden');
+      elements.radarEmpty?.classList.remove('hidden');
+      if (elements.radarLegend) elements.radarLegend.innerHTML = '';
+      return;
+    }
+
+    elements.radarChart?.classList.remove('hidden');
+    elements.radarEmpty?.classList.add('hidden');
+    if (typeof Chart === 'undefined') {
+      renderError('Thư viện biểu đồ không tải được. Hãy kiểm tra kết nối rồi tải lại trang.');
+      return;
+    }
+
     const ctx = elements.radarCanvas.getContext('2d');
     const data = getRadarData();
     const labels = RADAR_AXES.map(a => a.label);
+    const font = getToken('--font-sans');
 
     if (radarChart) {
       radarChart.data.datasets[0].data = data;
       radarChart.update();
-      return;
-    }
-
-    radarChart = new Chart(ctx, {
-      type: 'radar',
-      data: {
-        labels,
-        datasets: [{
-          label: 'Năng lực hiện tại',
-          data,
-          backgroundColor: 'rgba(37, 99, 235, 0.15)',
-          borderColor: '#2563EB',
-          borderWidth: 2,
-          pointBackgroundColor: '#2563EB',
-          pointBorderColor: '#fff',
-          pointBorderWidth: 2,
-          pointRadius: 4,
-          pointHoverRadius: 6
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: true,
-        scales: {
-          r: {
-            angleLines: { color: 'rgba(148, 163, 184, 0.3)' },
-            grid: { color: 'rgba(148, 163, 184, 0.2)' },
-            pointLabels: {
-              font: { size: 12, weight: '500', family: 'Inter' },
-              color: '#475569',
-              padding: 16
-            },
-            ticks: {
-              backdropColor: 'transparent',
-              color: '#94A3B8',
-              font: { size: 10, family: 'Inter' },
-              stepSize: 20,
-              maxTicksLimit: 6
-            },
-            min: 0,
-            max: 100
-          }
+    } else {
+      radarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Năng lực hiện tại',
+            data,
+            backgroundColor: getToken('--chart-fill'),
+            borderColor: getToken('--primary'),
+            borderWidth: 2,
+            pointBackgroundColor: getToken('--primary'),
+            pointBorderColor: getToken('--bg-card'),
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6
+          }]
         },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: '#1E293B',
-            titleFont: { family: 'Inter', weight: '600' },
-            bodyFont: { family: 'Inter' },
-            padding: 12,
-            callbacks: {
-              label: ctx => `${ctx.dataset.label}: ${ctx.raw}%`
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          scales: {
+            r: {
+              angleLines: { color: getToken('--chart-axis') },
+              grid: { color: getToken('--chart-grid') },
+              pointLabels: {
+                font: { size: 12, weight: '500', family: font },
+                color: getToken('--text-secondary'),
+                padding: 16
+              },
+              ticks: {
+                backdropColor: 'transparent',
+                color: getToken('--text-muted'),
+                font: { size: 10, family: font },
+                stepSize: 20,
+                maxTicksLimit: 6
+              },
+              min: 0,
+              max: 100
             }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: getToken('--tooltip-bg'),
+              titleFont: { family: font, weight: '600' },
+              bodyFont: { family: font },
+              padding: 12,
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${ctx.raw}%`
+              }
+            }
+          },
+          elements: {
+            line: { tension: 0.3 }
           }
-        },
-        elements: {
-          line: { tension: 0.3 }
         }
-      }
-    });
+      });
+    }
 
     // Render legend
     if (elements.radarLegend) {
       elements.radarLegend.innerHTML = RADAR_AXES.map((axis, i) => `
         <div class="radar-legend-item">
-          <span class="radar-legend-color" style="background: ${axis.color}"></span>
+          <span class="radar-legend-color" style="background: ${getToken(axis.color)}"></span>
           <span class="radar-legend-label">${axis.label}</span>
           <span class="radar-legend-value">${data[i]}%</span>
         </div>
@@ -287,35 +323,47 @@
   function renderCompetencyMap() {
     if (!elements.competencyMap) return;
 
-    const mapWidth = 550;
-    const mapHeight = 1100;
+    if (!hasVisibleCompetencyData()) {
+      elements.competencyMap.classList.add('hidden');
+      elements.competencyMapEmpty?.classList.remove('hidden');
+      return;
+    }
+
+    elements.competencyMap.classList.remove('hidden');
+    elements.competencyMapEmpty?.classList.add('hidden');
+    const visibleCompetencies = getVisibleCompetencies();
+    const visibleIds = new Set(visibleCompetencies.map(comp => comp.id));
+    const mapWidth = Math.max(300, elements.competencyMap.clientWidth || 550);
+    const xScale = mapWidth / 550;
+    const mapHeight = Math.max(500, ...visibleCompetencies.map(comp => comp.y + 160));
 
     let svgConnections = '';
-    COMPETENCIES.forEach(comp => {
+    visibleCompetencies.forEach(comp => {
       comp.prerequisites.forEach(preId => {
+        if (!visibleIds.has(preId)) return;
         const pre = COMPETENCIES.find(c => c.id === preId);
         if (pre) {
-          const color = getCompetencyStatus(preId) === 'mastered' ? '#22C55E' : '#E2E8F0';
+          const color = getCompetencyStatus(preId) === 'mastered' ? getToken('--success') : getToken('--border');
           svgConnections += `
-            <line class="competency-connection" x1="${pre.x + 32}" y1="${pre.y + 32}" x2="${comp.x + 32}" y2="${comp.y + 32}" stroke="${color}" stroke-width="2" stroke-dasharray="${getCompetencyStatus(preId) === 'mastered' ? '0' : '5,5'}"/>
+            <line class="competency-connection" x1="${pre.x * xScale + 32}" y1="${pre.y + 32}" x2="${comp.x * xScale + 32}" y2="${comp.y + 32}" stroke="${color}" stroke-width="2" stroke-dasharray="${getCompetencyStatus(preId) === 'mastered' ? '0' : '5,5'}"/>
           `;
         }
       });
     });
 
     let svgNodes = '';
-    COMPETENCIES.forEach(comp => {
+    visibleCompetencies.forEach(comp => {
       const status = getCompetencyStatus(comp.id);
       const score = getCompetencyScore(comp.id);
-      const color = CHAPTER_COLORS[comp.chapter] || '#64748B';
+      const color = getChapterColor(comp.chapter);
       const prereqMet = comp.prerequisites.every(p => getCompetencyStatus(p) !== 'locked');
 
       let nodeClass = `competency-node ${status}`;
       if (!prereqMet && status !== 'locked') nodeClass += ' prereq-missing';
 
       svgNodes += `
-        <div class="${nodeClass}" style="left: ${comp.x}px; top: ${comp.y}px;" data-id="${comp.id}" data-chapter="${comp.chapter}" role="button" tabindex="0" aria-label="${comp.name}: ${status === 'locked' ? 'Đã khóa' : score + '%'}">
-          <div class="competency-node-icon" style="background: ${status === 'locked' ? '#E2E8F0' : color};">
+        <div class="${nodeClass}" style="left: ${comp.x * xScale}px; top: ${comp.y}px;" data-id="${comp.id}" data-chapter="${comp.chapter}" role="button" tabindex="0" aria-label="${comp.name}: ${status === 'locked' ? 'Chưa có dữ liệu' : score + '%'}">
+          <div class="competency-node-icon" style="background: ${status === 'locked' ? 'var(--locked)' : color};">
             ${status === 'mastered' ? getIcon('check') : status === 'locked' ? getIcon('lock') : ''}
           </div>
           <span class="competency-node-name">${comp.shortName}</span>
@@ -334,15 +382,10 @@
         ${svgNodes}
       </div>
       <div class="competency-legend">
-        <div class="legend-row">
-          <span class="legend-item locked"><span class="legend-dot" style="background: #E2E8F0"></span>Đã khóa</span>
-          <span class="legend-item weak"><span class="legend-dot" style="background: #EF4444"></span>Yếu (<40%)</span>
-          <span class="legend-item learning"><span class="legend-dot" style="background: #F59E0B"></span>Đang học (40-60%)</span>
-        </div>
-        <div class="legend-row">
-          <span class="legend-item good"><span class="legend-dot" style="background: #3B82F6"></span>Khá (60-80%)</span>
-          <span class="legend-item mastered"><span class="legend-dot" style="background: #22C55E"></span>Thành thạo (>80%)</span>
-        </div>
+        <span class="legend-item map-status-locked"><span class="legend-dot"></span>Chưa có dữ liệu</span>
+        <span class="legend-item map-status-weak"><span class="legend-dot"></span>Cần cải thiện (&lt;50%)</span>
+        <span class="legend-item map-status-learning"><span class="legend-dot"></span>Đang tiến bộ (50–79%)</span>
+        <span class="legend-item map-status-mastered"><span class="legend-dot"></span>Thành thạo (≥80%)</span>
       </div>
     `;
 
@@ -364,9 +407,20 @@
   function renderRecommendations() {
     if (!elements.recommendationsGrid) return;
 
+    if (!hasVisibleCompetencyData()) {
+      elements.recommendationsGrid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;" role="status">
+          ${getIcon('target')}
+          <h3 class="empty-state-title">Chưa có gợi ý ôn tập</h3>
+          <p class="empty-state-message">Hoàn thành bài luyện tập để nhận gợi ý phù hợp với tiến độ của bạn.</p>
+        </div>
+      `;
+      return;
+    }
+
     // Find weak areas
-    const weakCompetencies = COMPETENCIES
-      .filter(c => getCompetencyScore(c.id) > 0 && getCompetencyScore(c.id) < 60)
+    const weakCompetencies = getVisibleCompetencies()
+      .filter(c => getCompetencyStatus(c.id) === 'weak')
       .sort((a, b) => getCompetencyScore(a.id) - getCompetencyScore(b.id))
       .slice(0, 6);
 
@@ -375,7 +429,7 @@
         <div class="empty-state" style="grid-column: 1/-1;">
           <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           <h3 class="empty-state-title">Tuyệt vời!</h3>
-          <p class="empty-state-message">Bạn không có điểm yếu nào đáng kể. Hãy thử thách bản thân với cấp độ cao hơn!</p>
+          <p class="empty-state-message">Không có chuyên đề nào dưới 50%. Hãy tiếp tục luyện tập để duy trì tiến độ!</p>
         </div>
       `;
       return;
@@ -384,10 +438,11 @@
     elements.recommendationsGrid.innerHTML = weakCompetencies.map(comp => {
       const score = getCompetencyScore(comp.id);
       const chapter = window.MS_ChaptersUtils.getById(comp.chapterId);
+      const color = getChapterColor(comp.chapter);
       return `
         <article class="recommendation-card">
-          <div class="recommendation-header" style="border-left-color: ${CHAPTER_COLORS[comp.chapter] || '#64748B'}">
-            <div class="recommendation-icon" style="background: ${CHAPTER_COLORS[comp.chapter] || '#64748B'}20; color: ${CHAPTER_COLORS[comp.chapter] || '#64748B'}">
+          <div class="recommendation-header" style="border-left-color: ${color}">
+            <div class="recommendation-icon" style="background: ${color}20; color: ${color}">
               ${getIcon('lightbulb')}
             </div>
             <div class="recommendation-score">${score}%</div>
@@ -409,33 +464,49 @@
   function renderBreakdown() {
     if (!elements.breakdownList) return;
 
-    const chapters = window.MS_ChaptersUtils.getPublished();
+    if (!hasVisibleCompetencyData()) {
+      elements.breakdownList.innerHTML = `
+        <div class="empty-state" role="status">
+          ${getIcon('target')}
+          <h3 class="empty-state-title">Chưa có dữ liệu theo chương</h3>
+          <p class="empty-state-message">Kết quả từng chương sẽ xuất hiện sau khi bạn luyện tập.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const chapters = window.MS_ChaptersUtils.getPublished().filter(chapter =>
+      viewMode !== 'chapter' || chapter.id === selectedChapterId
+    );
 
     elements.breakdownList.innerHTML = chapters.map(chapter => {
       const avg = getChapterAverage(chapter.number);
       const comps = COMPETENCIES.filter(c => c.chapter === chapter.number);
-      const completed = comps.filter(c => getCompetencyScore(c.id) >= 60).length;
-      const total = comps.length;
+      const attempted = comps.filter(c => userCompetencyData[c.id] && Number(userCompetencyData[c.id].attempts) > 0);
+      const completed = attempted.filter(c => getCompetencyScore(c.id) >= 80).length;
+      const total = attempted.length;
+      const color = getChapterColor(chapter.number);
+      const score = avg === null ? '—' : `${avg}%`;
 
       return `
         <div class="breakdown-item">
           <div class="breakdown-header">
-            <div class="breakdown-chapter" style="border-left-color: ${CHAPTER_COLORS[chapter.number] || '#64748B'}">
+            <div class="breakdown-chapter" style="border-left-color: ${color}">
               <h4>${chapter.title}</h4>
-              <p>${completed}/${total} chủ đề đạt chuẩn</p>
+              <p>${completed}/${total} chủ đề thành thạo</p>
             </div>
-            <div class="breakdown-score ${avg >= 80 ? 'success' : avg >= 60 ? 'warning' : 'danger'}">${avg}%</div>
+            <div class="breakdown-score ${avg === null ? 'neutral' : avg >= 80 ? 'success' : avg >= 50 ? 'warning' : 'danger'}">${score}</div>
           </div>
           <div class="progress-bar breakdown-progress">
-            <div class="progress-fill" style="width: ${avg}%; background: ${CHAPTER_COLORS[chapter.number] || '#64748B'}"></div>
+            <div class="progress-fill" style="width: ${avg || 0}%; background: ${color}"></div>
           </div>
           <div class="breakdown-topics">
             ${comps.map(comp => {
               const score = getCompetencyScore(comp.id);
               const status = getCompetencyStatus(comp.id);
               return `
-                <span class="topic-badge ${status}" title="${comp.name}: ${score}%">
-                  ${comp.shortName} ${score}%
+                <span class="topic-badge ${status}" title="${comp.name}: ${status === 'locked' ? 'Chưa có dữ liệu' : `${score}%`}">
+                  ${comp.shortName} ${status === 'locked' ? '—' : `${score}%`}
                 </span>
               `;
             }).join('')}
@@ -468,7 +539,7 @@
         </div>
         <div class="modal-body">
           <div class="competency-detail-header">
-            <span class="badge badge-${status === 'mastered' ? 'success' : status === 'good' ? 'primary' : status === 'learning' ? 'accent' : status === 'weak' ? 'danger' : 'neutral'}">${status === 'locked' ? 'Đã khóa' : score + '%'}</span>
+            <span class="badge badge-${status === 'mastered' ? 'success' : status === 'learning' ? 'accent' : status === 'weak' ? 'danger' : 'neutral'}">${status === 'locked' ? 'Chưa có dữ liệu' : status === 'mastered' ? `Thành thạo · ${score}%` : status === 'learning' ? `Đang tiến bộ · ${score}%` : `Cần cải thiện · ${score}%`}</span>
             <span class="badge badge-neutral">${chapter?.title || ''}</span>
           </div>
 
@@ -486,7 +557,7 @@
                     <span class="skill-value">${val}%</span>
                   </div>
                   <div class="progress-bar skill-progress">
-                    <div class="progress-fill" style="width: ${val}%; background: ${axis.color}"></div>
+                    <div class="progress-fill" style="width: ${val}%; background: ${getToken(axis.color)}"></div>
                   </div>
                 </div>
               `;
@@ -514,9 +585,11 @@
           labels: RADAR_AXES.map(a => a.label),
           datasets: [{
             data,
-            backgroundColor: 'rgba(37, 99, 235, 0.1)',
-            borderColor: '#2563EB',
+            backgroundColor: getToken('--chart-fill'),
+            borderColor: getToken('--primary'),
             borderWidth: 2,
+            pointBackgroundColor: getToken('--primary'),
+            pointBorderColor: getToken('--bg-card'),
             pointRadius: 3
           }]
         },
@@ -541,22 +614,56 @@
   async function init() {
     console.log('[CompetencyMap] Initializing...');
 
-    await loadCompetencyData();
+    try {
+      await loadCompetencyData();
+      const chapters = window.MS_ChaptersUtils.getPublished();
+      if (elements.mapChapterSelect) {
+        elements.mapChapterSelect.innerHTML = '<option value="">Chọn chương</option>';
+        chapters.forEach(chapter => {
+          const option = document.createElement('option');
+          option.value = chapter.id;
+          option.textContent = chapter.title;
+          elements.mapChapterSelect.appendChild(option);
+        });
+        selectedChapterId = chapters[0]?.id || '';
+        elements.mapChapterSelect.value = selectedChapterId;
+      }
 
-    renderRadarChart();
-    renderCompetencyMap();
-    renderRecommendations();
-    renderBreakdown();
+      renderCompetencyView();
+    } catch (error) {
+      console.error('[CompetencyMap] Failed to render competency data:', error);
+      renderError('Đã xảy ra lỗi khi tải dữ liệu. Hãy tải lại trang để thử lại.');
+    }
+
+    elements.overallModeBtn?.addEventListener('click', () => {
+      viewMode = 'overall';
+      renderCompetencyView();
+    });
+
+    elements.chapterModeBtn?.addEventListener('click', () => {
+      viewMode = 'chapter';
+      renderCompetencyView();
+    });
+
+    elements.mapChapterSelect?.addEventListener('change', () => {
+      selectedChapterId = elements.mapChapterSelect.value;
+      renderCompetencyView();
+    });
 
     // Bind refresh button
     if (elements.refreshMapBtn) {
       elements.refreshMapBtn.addEventListener('click', () => {
-        generateDemoData();
-        renderRadarChart();
-        renderCompetencyMap();
-        renderRecommendations();
-        renderBreakdown();
-        showToast('Đã làm mới bản đồ năng lực', 'success');
+        loadCompetencyData().then(() => {
+          renderCompetencyView();
+          if (loadErrorMessage) {
+            renderError(loadErrorMessage);
+          } else {
+            showToast('Đã làm mới bản đồ năng lực', 'success');
+          }
+        }).catch(error => {
+          console.error('[CompetencyMap] Refresh failed:', error);
+          renderError('Không thể làm mới dữ liệu. Hãy thử lại sau.');
+        });
       });
     }
 
@@ -568,6 +675,25 @@
     console.log('[CompetencyMap] Initialized');
   }
 
+  function renderCompetencyView() {
+    const isChapterMode = viewMode === 'chapter';
+    elements.mapChapterSelect?.toggleAttribute('hidden', !isChapterMode);
+    elements.overallModeBtn?.classList.toggle('active', !isChapterMode);
+    elements.chapterModeBtn?.classList.toggle('active', isChapterMode);
+    elements.overallModeBtn?.setAttribute('aria-pressed', String(!isChapterMode));
+    elements.chapterModeBtn?.setAttribute('aria-pressed', String(isChapterMode));
+
+    if (loadErrorMessage) {
+      renderError(loadErrorMessage);
+    } else {
+      elements.competencyError?.classList.add('hidden');
+    }
+    renderRadarChart();
+    renderCompetencyMap();
+    renderRecommendations();
+    renderBreakdown();
+  }
+
   // =========================================
   // PUBLIC API
   // =========================================
@@ -577,10 +703,10 @@
     getUserData: () => userCompetencyData,
     refresh: () => {
       loadCompetencyData().then(() => {
-        renderRadarChart();
-        renderCompetencyMap();
-        renderRecommendations();
-        renderBreakdown();
+        renderCompetencyView();
+      }).catch(error => {
+        console.error('[CompetencyMap] Refresh failed:', error);
+        renderError('Không thể làm mới dữ liệu. Hãy thử lại sau.');
       });
     }
   };

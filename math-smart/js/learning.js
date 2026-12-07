@@ -22,6 +22,7 @@
     chapterTabs: document.getElementById('chapterTabs'),
     lessonsGrid: document.getElementById('lessonsGrid'),
     emptyLessons: document.getElementById('emptyLessons'),
+    learningError: document.getElementById('learningError'),
     lessonsSubtitle: document.getElementById('lessonsSubtitle'),
 
     // Modal
@@ -440,6 +441,13 @@
       lesson.formulas.forEach(formula => {
         html += `<div class="formula-item"><span class="formula-math"></span></div>`;
       });
+    } else {
+      html += `
+        <div class="empty-state lesson-detail-empty" role="status">
+          ${getIcon('formula')}
+          <p>Chưa có công thức được cung cấp cho bài học này.</p>
+        </div>
+      `;
     }
 
     html += `
@@ -461,6 +469,13 @@
           </div>
         `;
       });
+    } else {
+      html += `
+        <div class="empty-state lesson-detail-empty" role="status">
+          ${getIcon('example')}
+          <p>Chưa có ví dụ và lời giải được cung cấp cho bài học này.</p>
+        </div>
+      `;
     }
 
     html += `
@@ -625,7 +640,14 @@
   async function init() {
     console.log('[Learning] Initializing...');
 
-    await loadData();
+    try {
+      await loadData();
+    } catch (error) {
+      console.error('[Learning] Failed to load lesson content:', error);
+      elements.learningError?.classList.remove('hidden');
+      elements.emptyLessons?.classList.add('hidden');
+      return;
+    }
 
     // Get chapter from URL
     const urlParams = new URLSearchParams(window.location.search);

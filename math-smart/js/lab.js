@@ -31,6 +31,24 @@
       }
     },
     {
+      id: 'inequality-simulator',
+      title: 'Miền nghiệm bất phương trình',
+      shortTitle: 'Miền nghiệm',
+      icon: 'chart-line',
+      description: 'Điều chỉnh các hệ số để quan sát đường biên và miền nghiệm của bất phương trình bậc nhất hai ẩn.',
+      category: 'Đại số',
+      component: 'InequalitySimulator',
+      guide: {
+        title: 'Hướng dẫn mô phỏng miền nghiệm',
+        steps: [
+          'Điều chỉnh các thanh trượt a, b, c hoặc chọn dấu bất đẳng thức',
+          'Quan sát đường biên ax + by = c và miền nghiệm được tô trên hệ trục tọa độ',
+          'Đọc giao điểm với các trục và kết quả kiểm tra điểm ở bảng bên dưới',
+          'Nhấn "Đặt lại" để khôi phục a = 1, b = 1, c = 2 và dấu ≤'
+        ]
+      }
+    },
+    {
       id: 'geometry-tool',
       title: 'Hình học động',
       shortTitle: 'Hình học',
@@ -142,6 +160,7 @@
     labViewportSection: document.getElementById('labViewportSection'),
     viewportTitle: document.getElementById('viewportTitle'),
     viewportContainer: document.getElementById('viewportContainer'),
+    labError: document.getElementById('labError'),
     closeViewportBtn: document.getElementById('closeViewportBtn'),
     guidesAccordion: document.getElementById('guidesAccordion')
   };
@@ -163,6 +182,10 @@
   // =========================================
   function getIcon(name) {
     return ICONS[name] || '';
+  }
+
+  function getToken(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   }
 
   function showToast(message, type = 'info') {
@@ -268,29 +291,298 @@
   function renderToolComponent(tool) {
     const container = elements.viewportContainer;
     container.innerHTML = '';
+    elements.labError?.classList.add('hidden');
 
-    switch (tool.component) {
-      case 'FunctionGrapher':
-        renderFunctionGrapher(container);
-        break;
-      case 'GeometryTool':
-        renderGeometryTool(container);
-        break;
-      case 'ProbabilitySimulator':
-        renderProbabilitySimulator(container);
-        break;
-      case 'VectorTool':
-        renderVectorTool(container);
-        break;
-      case 'StatisticsTool':
-        renderStatisticsTool(container);
-        break;
-      case 'EquationSolver':
-        renderEquationSolver(container);
-        break;
-      default:
-        container.innerHTML = '<div class="empty-state"><p>Công cụ đang được phát triển</p></div>';
+    try {
+      switch (tool.component) {
+        case 'InequalitySimulator':
+          renderInequalitySimulator(container);
+          break;
+        case 'FunctionGrapher':
+          renderFunctionGrapher(container);
+          break;
+        case 'GeometryTool':
+          renderGeometryTool(container);
+          break;
+        case 'ProbabilitySimulator':
+          renderProbabilitySimulator(container);
+          break;
+        case 'VectorTool':
+          renderVectorTool(container);
+          break;
+        case 'StatisticsTool':
+          renderStatisticsTool(container);
+          break;
+        case 'EquationSolver':
+          renderEquationSolver(container);
+          break;
+        default:
+          container.innerHTML = `<div class="empty-state" role="status">${getIcon(tool.icon)}<h3 class="empty-state-title">Công cụ đang được phát triển</h3><p class="empty-state-message">Nội dung sẽ được bổ sung sau.</p></div>`;
+      }
+    } catch (error) {
+      console.error(`[Lab] Failed to render ${tool.id}:`, error);
+      container.innerHTML = '';
+      elements.labError?.classList.remove('hidden');
     }
+  }
+
+  // --- Linear Inequality Region Simulator ---
+  function renderInequalitySimulator(container) {
+    container.innerHTML = `
+      <div class="tool-panel inequality-simulator">
+        <div class="inequality-controls">
+          <div class="inequality-control">
+            <label for="inequalityA">Hệ số a <output id="inequalityAValue" for="inequalityA">1</output></label>
+            <input id="inequalityA" type="range" min="-5" max="5" step="0.1" value="1">
+          </div>
+          <div class="inequality-control">
+            <label for="inequalityB">Hệ số b <output id="inequalityBValue" for="inequalityB">1</output></label>
+            <input id="inequalityB" type="range" min="-5" max="5" step="0.1" value="1">
+          </div>
+          <div class="inequality-control">
+            <label for="inequalityC">Hệ số c <output id="inequalityCValue" for="inequalityC">2</output></label>
+            <input id="inequalityC" type="range" min="-5" max="5" step="0.1" value="2">
+          </div>
+          <div class="inequality-sign-control">
+            <label class="form-label" for="inequalitySign">Dấu bất đẳng thức</label>
+            <select id="inequalitySign" class="select">
+              <option value="<=">≤</option>
+              <option value="<"><</option>
+              <option value=">=">≥</option>
+              <option value=">">></option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-secondary inequality-reset" id="inequalityReset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg>
+            Đặt lại
+          </button>
+        </div>
+        <div class="inequality-formula" id="inequalityFormula" aria-live="polite"></div>
+        <div class="inequality-canvas-wrap">
+          <canvas id="inequalityCanvas" width="800" height="500" role="img" aria-label="Đồ thị miền nghiệm bất phương trình"></canvas>
+        </div>
+        <div class="inequality-results">
+          <h3 class="inequality-results-title">Kết quả</h3>
+          <div class="table-responsive">
+            <table class="inequality-result-table">
+              <tbody>
+                <tr><th scope="row">Giao điểm với Ox</th><td id="inequalityXIntercept"></td></tr>
+                <tr><th scope="row">Giao điểm với Oy</th><td id="inequalityYIntercept"></td></tr>
+                <tr><th scope="row">Điểm kiểm tra</th><td id="inequalityTestPoint"></td></tr>
+                <tr><th scope="row">Kết luận</th><td id="inequalityConclusion"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="inequality-notice" id="inequalityNotice" role="status"></p>
+        </div>
+      </div>
+    `;
+
+    const canvas = container.querySelector('#inequalityCanvas');
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas 2D context is unavailable');
+
+    const controls = {
+      a: container.querySelector('#inequalityA'),
+      b: container.querySelector('#inequalityB'),
+      c: container.querySelector('#inequalityC'),
+      sign: container.querySelector('#inequalitySign')
+    };
+    const format = value => String(Number(value.toFixed(1)));
+    const satisfies = (value, sign) => {
+      if (sign === '<=') return value <= 0;
+      if (sign === '<') return value < 0;
+      if (sign === '>=') return value >= 0;
+      return value > 0;
+    };
+
+    function render() {
+      const a = Number(controls.a.value);
+      const b = Number(controls.b.value);
+      const c = Number(controls.c.value);
+      const sign = controls.sign.value;
+      const width = canvas.width;
+      const height = canvas.height;
+      const plot = { left: 58, top: 24, width: width - 82, height: height - 70 };
+      const toCanvas = (x, y) => ({
+        x: plot.left + ((x + 10) / 20) * plot.width,
+        y: plot.top + ((10 - y) / 20) * plot.height
+      });
+      const residual = ([x, y]) => a * x + b * y - c;
+      const points = [];
+      const addPoint = (x, y) => {
+        if (x < -10.0001 || x > 10.0001 || y < -10.0001 || y > 10.0001) return;
+        if (!points.some(point => Math.abs(point.x - x) < 0.0001 && Math.abs(point.y - y) < 0.0001)) {
+          points.push({ x, y });
+        }
+      };
+
+      context.clearRect(0, 0, width, height);
+      context.fillStyle = getToken('--bg-card');
+      context.fillRect(0, 0, width, height);
+
+      context.strokeStyle = getToken('--canvas-grid');
+      context.lineWidth = 1;
+      for (let tick = -10; tick <= 10; tick += 1) {
+        const vertical = toCanvas(tick, 0);
+        const horizontal = toCanvas(0, tick);
+        context.beginPath();
+        context.moveTo(vertical.x, plot.top);
+        context.lineTo(vertical.x, plot.top + plot.height);
+        context.stroke();
+        context.beginPath();
+        context.moveTo(plot.left, horizontal.y);
+        context.lineTo(plot.left + plot.width, horizontal.y);
+        context.stroke();
+      }
+
+      const corners = [[-10, -10], [10, -10], [10, 10], [-10, 10]];
+      const region = [];
+      if (a === 0 && b === 0) {
+        if (satisfies(-c, sign)) region.push(...corners);
+      } else {
+        corners.forEach((current, index) => {
+          const previous = corners[(index + corners.length - 1) % corners.length];
+          const currentValue = residual(current);
+          const previousValue = residual(previous);
+          const currentInside = satisfies(currentValue, sign);
+          const previousInside = satisfies(previousValue, sign);
+          if (currentInside !== previousInside) {
+            const ratio = previousValue / (previousValue - currentValue);
+            region.push([
+              previous[0] + ratio * (current[0] - previous[0]),
+              previous[1] + ratio * (current[1] - previous[1])
+            ]);
+          }
+          if (currentInside) region.push(current);
+        });
+
+        if (b !== 0) {
+          addPoint(-10, (c + 10 * a) / b);
+          addPoint(10, (c - 10 * a) / b);
+        }
+        if (a !== 0) {
+          addPoint((c + 10 * b) / a, -10);
+          addPoint((c - 10 * b) / a, 10);
+        }
+      }
+
+      if (region.length > 0) {
+        context.beginPath();
+        region.forEach((point, index) => {
+          const mapped = toCanvas(point[0], point[1]);
+          if (index === 0) context.moveTo(mapped.x, mapped.y);
+          else context.lineTo(mapped.x, mapped.y);
+        });
+        context.closePath();
+        context.fillStyle = getToken('--canvas-primary-fill-soft');
+        context.fill();
+      }
+
+      context.strokeStyle = getToken('--canvas-axis');
+      context.lineWidth = 2;
+      const origin = toCanvas(0, 0);
+      context.beginPath();
+      context.moveTo(plot.left, origin.y);
+      context.lineTo(plot.left + plot.width, origin.y);
+      context.moveTo(origin.x, plot.top);
+      context.lineTo(origin.x, plot.top + plot.height);
+      context.stroke();
+
+      context.fillStyle = getToken('--text-secondary');
+      context.font = `12px ${getComputedStyle(document.body).fontFamily}`;
+      context.textAlign = 'center';
+      context.textBaseline = 'top';
+      for (let tick = -10; tick <= 10; tick += 2) {
+        const point = toCanvas(tick, 0);
+        if (tick !== 0) context.fillText(String(tick), point.x, origin.y + 5);
+      }
+      context.textAlign = 'right';
+      context.textBaseline = 'middle';
+      for (let tick = -10; tick <= 10; tick += 2) {
+        const point = toCanvas(0, tick);
+        if (tick !== 0) context.fillText(String(tick), origin.x - 6, point.y);
+      }
+      context.textAlign = 'left';
+      context.textBaseline = 'bottom';
+      context.fillText('x', plot.left + plot.width - 4, origin.y - 5);
+      context.fillText('y', origin.x + 6, plot.top + 10);
+
+      if (points.length >= 2) {
+        const first = toCanvas(points[0].x, points[0].y);
+        const second = toCanvas(points[1].x, points[1].y);
+        context.beginPath();
+        context.setLineDash(sign === '<' || sign === '>' ? [7, 5] : []);
+        context.strokeStyle = getToken('--canvas-primary');
+        context.lineWidth = 3;
+        context.moveTo(first.x, first.y);
+        context.lineTo(second.x, second.y);
+        context.stroke();
+        context.setLineDash([]);
+      }
+
+      const isAllZero = a === 0 && b === 0;
+      const originOnBoundary = c === 0;
+      const testPoint = originOnBoundary && !isAllZero
+        ? (sign === '<=' || sign === '<' ? [-a, -b] : [a, b])
+        : [0, 0];
+      const testResult = satisfies(residual(testPoint), sign);
+      const equation = `${format(a)}x ${b < 0 ? '−' : '+'} ${format(Math.abs(b))}y ${sign.replace('<=', '≤').replace('>=', '≥')} ${format(c)}`;
+      const intercept = (coefficient, axis) => {
+        if (coefficient !== 0) {
+          const value = c / coefficient;
+          return Math.abs(value) > 10
+            ? `${axis} = ${format(value)} (ngoài khung tọa độ)`
+            : `(${format(value)}; 0)`;
+        }
+        if (c === 0) return `Mọi điểm trên trục ${axis}`;
+        return 'Không có giao điểm';
+      };
+      const yIntercept = (coefficient, axis) => {
+        if (coefficient !== 0) {
+          const value = c / coefficient;
+          return Math.abs(value) > 10
+            ? `${axis} = ${format(value)} (ngoài khung tọa độ)`
+            : `(0; ${format(value)})`;
+        }
+        if (c === 0) return 'Mọi điểm trên trục Oy';
+        return 'Không có giao điểm';
+      };
+
+      container.querySelector('#inequalityAValue').textContent = format(a);
+      container.querySelector('#inequalityBValue').textContent = format(b);
+      container.querySelector('#inequalityCValue').textContent = format(c);
+      container.querySelector('#inequalityFormula').textContent = equation;
+      container.querySelector('#inequalityXIntercept').textContent = intercept(a, 'x');
+      container.querySelector('#inequalityYIntercept').textContent = yIntercept(b, 'y');
+      container.querySelector('#inequalityTestPoint').textContent =
+        `(${format(testPoint[0])}; ${format(testPoint[1])}) ${testResult ? 'thuộc' : 'không thuộc'} miền nghiệm`;
+      container.querySelector('#inequalityConclusion').textContent = isAllZero
+        ? (satisfies(-c, sign) ? 'Miền nghiệm là toàn mặt phẳng' : 'Miền nghiệm rỗng')
+        : (testResult ? 'Điểm kiểm tra thuộc miền nghiệm' : 'Điểm kiểm tra không thuộc miền nghiệm');
+      const notice = container.querySelector('#inequalityNotice');
+      notice.textContent = isAllZero
+        ? 'Vì a = b = 0, bất phương trình không tạo đường biên; kết quả áp dụng cho toàn mặt phẳng.'
+        : originOnBoundary
+          ? 'Đường biên đi qua O(0; 0); đã dùng điểm kiểm tra khác O.'
+          : points.length === 0
+            ? 'Đường biên nằm ngoài khung tọa độ; miền nghiệm vẫn được xác định theo bất phương trình.'
+            : '';
+      canvas.setAttribute('aria-label', `Đồ thị miền nghiệm ${equation}`);
+    }
+
+    Object.values(controls).forEach(control => {
+      control.addEventListener('input', render);
+      control.addEventListener('change', render);
+    });
+    container.querySelector('#inequalityReset').addEventListener('click', () => {
+      controls.a.value = '1';
+      controls.b.value = '1';
+      controls.c.value = '2';
+      controls.sign.value = '<=';
+      render();
+    });
+    render();
   }
 
   // --- Function Grapher ---
@@ -355,7 +647,7 @@
       ctx.clearRect(0, 0, width, height);
 
       // Draw axes
-      ctx.strokeStyle = '#E2E8F0';
+      ctx.strokeStyle = getToken('--canvas-grid');
       ctx.lineWidth = 1;
 
       // Grid
@@ -373,7 +665,7 @@
       }
 
       // Main axes
-      ctx.strokeStyle = '#64748B';
+      ctx.strokeStyle = getToken('--canvas-axis');
       ctx.lineWidth = 2;
       const originX = padding + graphWidth / 2;
       const originY = height - padding - graphHeight / 2;
@@ -389,7 +681,7 @@
       ctx.stroke();
 
       // Plot function
-      ctx.strokeStyle = '#2563EB';
+      ctx.strokeStyle = getToken('--canvas-primary');
       ctx.lineWidth = 2;
       ctx.beginPath();
 
@@ -421,8 +713,8 @@
       ctx.stroke();
 
       // Labels
-      ctx.fillStyle = '#475569';
-      ctx.font = '12px Inter';
+      ctx.fillStyle = getToken('--text-secondary');
+      ctx.font = `12px ${getToken('--font-sans')}`;
       ctx.textAlign = 'center';
       for (let i = -5; i <= 5; i++) {
         if (i !== 0) {
@@ -746,7 +1038,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Axes
-      ctx.strokeStyle = '#E2E8F0';
+      ctx.strokeStyle = getToken('--canvas-grid');
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(padding, padding);
@@ -761,33 +1053,33 @@
         const y = canvas.height - padding - h;
 
         // Data bar
-        ctx.fillStyle = 'rgba(37, 99, 235, 0.7)';
+        ctx.fillStyle = getToken('--canvas-primary-fill');
         ctx.fillRect(x, y, barWidth, h);
 
         // Theoretical bar
         if (theoretical[i] > 0) {
           const th = theoretical[i] * scale;
           const ty = canvas.height - padding - th;
-          ctx.fillStyle = 'rgba(220, 38, 38, 0.5)';
+          ctx.fillStyle = getToken('--canvas-danger-fill');
           ctx.fillRect(x + barWidth / 4, ty, barWidth / 2, th);
         }
 
         // Label
-        ctx.fillStyle = '#64748B';
-        ctx.font = '10px Inter';
+        ctx.fillStyle = getToken('--canvas-axis');
+        ctx.font = `10px ${getToken('--font-sans')}`;
         ctx.textAlign = 'center';
         ctx.fillText(labels[i] || i, x + barWidth / 2, canvas.height - padding + 15);
       });
 
       // Legend
-      ctx.font = '12px Inter';
-      ctx.fillStyle = 'rgba(37, 99, 235, 0.7)';
+      ctx.font = `12px ${getToken('--font-sans')}`;
+      ctx.fillStyle = getToken('--canvas-primary-fill');
       ctx.fillRect(padding + 10, padding + 10, 20, 10);
-      ctx.fillStyle = '#475569';
+      ctx.fillStyle = getToken('--text-secondary');
       ctx.fillText('Mô phỏng', padding + 35, padding + 18);
-      ctx.fillStyle = 'rgba(220, 38, 38, 0.5)';
+      ctx.fillStyle = getToken('--canvas-danger-fill');
       ctx.fillRect(padding + 100, padding + 10, 20, 10);
-      ctx.fillStyle = '#475569';
+      ctx.fillStyle = getToken('--text-secondary');
       ctx.fillText('Lý thuyết', padding + 125, padding + 18);
     }
 
@@ -856,11 +1148,12 @@
         case 'sub':
           result = `a - b = (${a.x - b.x}, ${a.y - b.y})`;
           break;
-        case 'dot':
+        case 'dot': {
           const dot = a.x * b.x + a.y * b.y;
           result = `a · b = ${dot}`;
           break;
-        case 'angle':
+        }
+        case 'angle': {
           const dot = a.x * b.x + a.y * b.y;
           const magA = Math.hypot(a.x, a.y);
           const magB = Math.hypot(b.x, b.y);
@@ -868,6 +1161,7 @@
           const angle = Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI;
           result = `Góc (a,b) = ${angle.toFixed(2)}°`;
           break;
+        }
       }
 
       container.querySelector('#vectorResults').innerHTML = `
@@ -897,7 +1191,7 @@
       ctx.clearRect(0, 0, width, height);
 
       // Grid
-      ctx.strokeStyle = '#E2E8F0';
+      ctx.strokeStyle = getToken('--canvas-grid');
       ctx.lineWidth = 1;
       for (let i = -10; i <= 10; i++) {
         const x = centerX + i * scale;
@@ -913,7 +1207,7 @@
       }
 
       // Axes
-      ctx.strokeStyle = '#64748B';
+      ctx.strokeStyle = getToken('--canvas-axis');
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(centerX, 0);
@@ -923,15 +1217,15 @@
       ctx.stroke();
 
       // Vector a
-      drawArrow(ctx, centerX, centerY, centerX + a.x * scale, centerY - a.y * scale, '#2563EB', 'a');
+      drawArrow(ctx, centerX, centerY, centerX + a.x * scale, centerY - a.y * scale, getToken('--canvas-primary'), 'a');
       // Vector b
-      drawArrow(ctx, centerX, centerY, centerX + b.x * scale, centerY - b.y * scale, '#10B981', 'b');
+      drawArrow(ctx, centerX, centerY, centerX + b.x * scale, centerY - b.y * scale, getToken('--success'), 'b');
 
       // Result vector
       if (op === 'add') {
-        drawArrow(ctx, centerX, centerY, centerX + (a.x + b.x) * scale, centerY - (a.y + b.y) * scale, '#F59E0B', 'a+b');
+        drawArrow(ctx, centerX, centerY, centerX + (a.x + b.x) * scale, centerY - (a.y + b.y) * scale, getToken('--accent'), 'a+b');
       } else if (op === 'sub') {
-        drawArrow(ctx, centerX, centerY, centerX + (a.x - b.x) * scale, centerY - (a.y - b.y) * scale, '#F59E0B', 'a-b');
+        drawArrow(ctx, centerX, centerY, centerX + (a.x - b.x) * scale, centerY - (a.y - b.y) * scale, getToken('--accent'), 'a-b');
       }
     }
 
@@ -1077,7 +1371,7 @@
       data.forEach(v => {
         const bin = Math.min(Math.floor((v - min) / binWidth), bins - 1);
         counts[bin]++;
-      }
+      });
 
       const maxCount = Math.max(...counts);
       const barWidth = (width - 2 * padding) / bins * 0.8;
@@ -1089,11 +1383,11 @@
         const h = (count / Math.max(...counts)) * (height - 2 * padding);
         const y = height - padding - h;
 
-        ctx.fillStyle = 'rgba(37, 99, 235, 0.7)';
+        ctx.fillStyle = getToken('--canvas-primary-fill');
         ctx.fillRect(x, y, barWidth, h);
 
-        ctx.fillStyle = '#64748B';
-        ctx.font = '10px Inter';
+        ctx.fillStyle = getToken('--canvas-axis');
+        ctx.font = `10px ${getToken('--font-sans')}`;
         ctx.textAlign = 'center';
         ctx.fillText((min + i * binWidth).toFixed(1), x + barWidth / 2, height - padding + 15);
       });
@@ -1119,7 +1413,7 @@
       const cy = height / 2;
 
       // Whiskers
-      ctx.strokeStyle = '#64748B';
+      ctx.strokeStyle = getToken('--canvas-axis');
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(cx(min), cy);
@@ -1129,8 +1423,8 @@
       ctx.stroke();
 
       // Box
-      ctx.fillStyle = 'rgba(37, 99, 235, 0.3)';
-      ctx.strokeStyle = '#2563EB';
+      ctx.fillStyle = getToken('--canvas-primary-fill-soft');
+      ctx.strokeStyle = getToken('--canvas-primary');
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.rect(cx(q1), cy - 30, cx(q3) - cx(q1), 60);
@@ -1138,7 +1432,7 @@
       ctx.stroke();
 
       // Median line
-      ctx.strokeStyle = '#fff';
+      ctx.strokeStyle = getToken('--bg-card');
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(cx(median), cy - 30);
@@ -1146,8 +1440,8 @@
       ctx.stroke();
 
       // Labels
-      ctx.fillStyle = '#64748B';
-      ctx.font = '10px Inter';
+      ctx.fillStyle = getToken('--canvas-axis');
+      ctx.font = `10px ${getToken('--font-sans')}`;
       ctx.textAlign = 'center';
       [min, q1, median, q3, max].forEach(v => {
         ctx.fillText(v.toFixed(1), cx(v), cy + 50);

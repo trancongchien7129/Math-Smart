@@ -78,6 +78,14 @@
     }
   ];
 
+  const LEVEL_PRESENTATION = [
+    { name: 'Foundation', description: 'Nắm chắc kiến thức cơ bản.' },
+    { name: 'Understanding', description: 'Hiểu bản chất và biết cách vận dụng.' },
+    { name: 'Application', description: 'Giải quyết bài toán tổng hợp.' },
+    { name: 'Advanced', description: 'Chinh phục các thử thách nâng cao.' },
+    { name: 'Real World', description: 'Vận dụng Toán vào tình huống thực tế.' }
+  ];
+
   // =========================================
   // STATE
   // =========================================
@@ -135,13 +143,6 @@
     return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
   }
 
-  function getLevelStars(score, passScore) {
-    if (score < passScore) return 0;
-    if (score >= passScore && score < 85) return 1;
-    if (score >= 85 && score < 95) return 2;
-    return 3;
-  }
-
   function showToast(message, type = 'info') {
     const container = document.getElementById('toastContainer');
     if (!container) return;
@@ -184,166 +185,101 @@
 
     const chapter = currentChapterId ? window.MS_ChaptersUtils.getById(currentChapterId) : null;
     const progress = currentChapterId ? userLevelProgress[currentChapterId] : null;
+    const completedLevels = progress ? Object.values(progress).filter(item => item.completed).length : 0;
+    const completionPercent = chapter ? Math.round((completedLevels / LEVELS.length) * 100) : null;
 
-    let html = '';
-
-    if (!chapter) {
-      html = `
-        <div class="level-progress-empty">
-          <p>Chọn một chương để xem tiến độ 5 cấp độ</p>
+    elements.levelProgressContainer.innerHTML = `
+      <div class="journey-overview ${chapter ? '' : 'no-chapter'}">
+        <div class="journey-overview-copy">
+          <span class="journey-eyebrow">BẢN ĐỒ HÀNH TRÌNH</span>
+          <h3>${chapter ? chapter.title : 'Tất cả chương'}</h3>
+          <p>${chapter
+            ? `${completedLevels}/${LEVELS.length} cấp độ đã hoàn thành`
+            : 'Chọn chương để xem tiến độ riêng của bạn.'}</p>
         </div>
-      `;
-    } else {
-      const completedLevels = progress ? Object.values(progress).filter(p => p.completed).length : 0;
-      const totalLevels = LEVELS.length;
-
-      html = `
-        <div class="level-progress-header">
-          <div class="level-progress-info">
-            <h3>${chapter.title}</h3>
-            <p>${completedLevels}/${totalLevels} cấp độ đã hoàn thành</p>
+        ${chapter ? `
+          <div class="journey-overview-progress" role="progressbar"
+               aria-label="Tiến độ hoàn thành hành trình"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="${completionPercent}">
+            <span style="width: ${completionPercent}%"></span>
           </div>
-          <div class="level-progress-overall">
-            <div class="circular-progress" style="--progress: ${(completedLevels/totalLevels)*100}%">
-              <svg viewBox="0 0 48 48">
-                <circle class="circular-progress-bg" cx="24" cy="24" r="18"/>
-                <circle class="circular-progress-fill" cx="24" cy="24" r="18" style="stroke-dashoffset: ${180 - (completedLevels/totalLevels)*180}"/>
-              </svg>
-              <span class="circular-progress-text">${Math.round((completedLevels/totalLevels)*100)}%</span>
-            </div>
-          </div>
-        </div>
-        <div class="level-progress-bars">
-      `;
-
-      LEVELS.forEach(level => {
-        const levelProgress = progress?.[level.id] || { completed: false, score: 0, attempts: 0, bestScore: 0 };
-        const isUnlocked = level.id === 1 || (progress?.[level.id - 1]?.completed);
-        const stars = getLevelStars(levelProgress.bestScore || levelProgress.score || 0, level.passScore);
-
-        html += `
-          <div class="level-progress-item ${levelProgress.completed ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''}" data-level="${level.id}">
-            <div class="level-progress-icon" style="background: var(--${level.color});">
-              ${levelProgress.completed ? getIcon('check') : getIcon('lock')}
-            </div>
-            <div class="level-progress-info">
-              <div class="level-progress-name">${level.shortName}</div>
-              <div class="level-progress-desc">${level.description}</div>
-              <div class="level-progress-stats">
-                ${levelProgress.attempts > 0 ? `
-                  <span class="stat">Điểm cao nhất: ${levelProgress.bestScore || 0}%</span>
-                  <span class="stat">${levelProgress.attempts} lần thử</span>
-                  <span class="stat stars">${getIcon('star').repeat(stars)}${'☆'.repeat(3-stars)}</span>
-                ` : `
-                  <span class="stat muted">Chưa làm bài</span>
-                  <span class="stat muted">${level.questions} câu • ${formatTime(level.time)}</span>
-                `}
-              </div>
-            </div>
-            <div class="progress-bar level-progress-bar">
-              <div class="progress-fill ${level.color}" style="width: ${levelProgress.completed ? 100 : (levelProgress.bestScore || 0)}%"></div>
-            </div>
-          </div>
-        `;
-      });
-
-      html += '</div>';
-    }
-
-    elements.levelProgressContainer.innerHTML = html;
-
-    // Bind click events
-    elements.levelProgressContainer.querySelectorAll('.level-progress-item').forEach(item => {
-      item.addEventListener('click', () => {
-        const levelId = parseInt(item.dataset.level);
-        selectLevel(levelId);
-      });
-    });
+          <span class="journey-overview-percent">${completionPercent}%</span>
+        ` : '<span class="journey-overview-hint">Chọn chương</span>'}
+      </div>
+    `;
   }
 
   function renderLevelsGrid() {
     if (!elements.levelsGrid) return;
 
     const progress = currentChapterId ? userLevelProgress[currentChapterId] : null;
-
-    elements.levelsGrid.innerHTML = '';
-
-    LEVELS.forEach((level, index) => {
+    const completedLevels = progress ? Object.values(progress).filter(item => item.completed).length : 0;
+    const route = 'M 250 80 C 250 140 750 180 750 240 C 750 300 250 340 250 400 C 250 460 750 500 750 560 C 750 620 250 660 250 720';
+    const stations = LEVELS.map((level, index) => {
       const levelProgress = progress?.[level.id] || { completed: false, score: 0, attempts: 0, bestScore: 0 };
       const isUnlocked = level.id === 1 || (progress?.[level.id - 1]?.completed);
-      const stars = getLevelStars(levelProgress.bestScore || levelProgress.score || 0, level.passScore);
       const isSelected = level.id === selectedLevel;
+      const state = levelProgress.completed ? 'completed' : isUnlocked ? 'open' : 'locked';
+      const stateLabel = state === 'completed' ? 'Đã hoàn thành' : state === 'open' ? 'Đang mở' : 'Đang khóa';
+      const stateIcon = state === 'completed' ? 'check' : state === 'open' ? 'play' : 'lock';
+      const presentation = LEVEL_PRESENTATION[index];
+      const bestScore = levelProgress.attempts > 0 ? `${levelProgress.bestScore || 0}%` : 'Chưa có điểm';
 
-      const card = document.createElement('article');
-      card.className = `level-card ${levelProgress.completed ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''} ${isSelected ? 'selected' : ''}`;
-      card.style.animationDelay = `${index * 80}ms`;
-      card.dataset.level = level.id;
-
-      card.innerHTML = `
-        <div class="level-card-header" style="background: var(--${level.color});">
-          <div class="level-icon">${getIcon(level.icon)}</div>
-          <div class="level-number">Cấp độ ${level.id}</div>
-          ${!isUnlocked ? `<div class="level-lock">${getIcon('lock')}</div>` : ''}
-          ${levelProgress.completed ? `<div class="level-complete-badge">${getIcon('check')}</div>` : ''}
-        </div>
-        <div class="level-card-body">
-          <h3 class="level-title">${level.name}</h3>
-          <p class="level-desc">${level.description}</p>
-          <div class="level-meta">
-            <span class="meta-item">
-              ${getIcon('clock')}
-              <span>${formatTime(level.time)}</span>
-            </span>
-            <span class="meta-item">
-              ${getIcon('book-open')}
-              <span>${level.questions} câu</span>
-            </span>
-            <span class="meta-item">
-              ${getIcon('star')}
-              <span>${level.passScore}% để vượt</span>
-            </span>
+      return `
+        <div class="journey-station ${state} ${isSelected ? 'selected' : ''}"
+            data-level="${level.id}" aria-current="${isSelected ? 'step' : 'false'}"
+            aria-label="Cấp ${level.id}: ${presentation.name}, ${stateLabel}">
+          <div class="journey-node" aria-hidden="true">
+            <span>${level.id}</span>
           </div>
-          ${levelProgress.attempts > 0 ? `
-            <div class="level-progress-mini">
-              <div class="progress-bar">
-                <div class="progress-fill ${level.color}" style="width: ${levelProgress.bestScore || 0}%"></div>
-              </div>
-              <div class="level-mini-stats">
-                <span>Điểm cao nhất: ${levelProgress.bestScore}%</span>
-                <span>${levelProgress.attempts} lần thử</span>
-                <span class="stars">${getIcon('star').repeat(stars)}${'☆'.repeat(3-stars)}</span>
-              </div>
+          <article class="journey-card">
+            <div class="journey-card-top">
+              <span class="journey-level-number">TRẠM ${String(level.id).padStart(2, '0')}</span>
+              <span class="journey-status ${state}">
+                <span class="journey-status-icon" aria-hidden="true">${getIcon(stateIcon)}</span>
+                <span>${stateLabel}</span>
+              </span>
             </div>
-          ` : ''}
-        </div>
-        <div class="level-card-footer">
-          <button class="btn btn-${level.color} btn-block ${!isUnlocked ? 'disabled' : ''} ${levelProgress.completed ? 'btn-outline' : ''}"
-                  data-action="start" data-level="${level.id}"
-                  ${!isUnlocked ? 'aria-disabled="true"' : ''}>
-            ${getIcon(levelProgress.completed ? 'check' : 'play')}
-            ${levelProgress.completed ? 'Làm lại' : isUnlocked ? 'Bắt đầu' : 'Đã khóa'}
-          </button>
+            <h3>${presentation.name}</h3>
+            <p class="journey-description">${presentation.description}</p>
+            <div class="journey-score">
+              <span>Điểm cao nhất</span>
+              <strong>${bestScore}</strong>
+            </div>
+            <button class="btn btn-primary journey-start" data-action="start"
+                    data-level="${level.id}" ${!isUnlocked ? 'disabled aria-disabled="true"' : ''}
+                    aria-label="${isUnlocked ? (levelProgress.completed ? 'Làm lại' : 'Bắt đầu') : 'Đang khóa'} cấp ${level.id}: ${presentation.name}">
+              <span class="journey-button-icon" aria-hidden="true">${getIcon(levelProgress.completed ? 'check' : 'play')}</span>
+              <span>${levelProgress.completed ? 'Làm lại cấp này' : 'Bắt đầu cấp này'}</span>
+            </button>
+          </article>
         </div>
       `;
-
-      elements.levelsGrid.appendChild(card);
     });
 
-    // Bind events
+    elements.levelsGrid.innerHTML = `
+      <svg class="journey-route" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
+        <path class="journey-route-base" d="${route}"></path>
+        <path class="journey-route-progress" d="${route}" pathLength="100"
+              style="stroke-dasharray: ${Math.min(completedLevels * 20, 100)} 100; opacity: ${completedLevels > 0 ? 1 : 0}"></path>
+      </svg>
+      ${stations.join('')}
+    `;
+
     elements.levelsGrid.querySelectorAll('[data-action="start"]').forEach(btn => {
       btn.addEventListener('click', (e) => {
+        e.stopPropagation();
         if (!btn.disabled) {
-          const levelId = parseInt(btn.dataset.level);
+          const levelId = Number(btn.dataset.level);
           startLevelQuiz(levelId);
         }
       });
     });
 
-    // Click on card to select
-    elements.levelsGrid.querySelectorAll('.level-card').forEach(card => {
+    elements.levelsGrid.querySelectorAll('.journey-station').forEach(card => {
       card.addEventListener('click', (e) => {
         if (e.target.tagName !== 'BUTTON') {
-          const levelId = parseInt(card.dataset.level);
+          const levelId = Number(card.dataset.level);
           selectLevel(levelId);
         }
       });
@@ -365,7 +301,7 @@
 
     elements.currentLevelSection.classList.remove('hidden');
     elements.currentLevelNumber.textContent = selectedLevel;
-    elements.currentLevelDesc.textContent = level.description;
+    elements.currentLevelDesc.textContent = LEVEL_PRESENTATION[selectedLevel - 1].description;
     elements.quizQuestions.textContent = level.questions;
     elements.quizTime.textContent = level.time;
     elements.quizPassScore.textContent = level.passScore;

@@ -4,7 +4,7 @@
  */
 
 (function() {
-  const ROOT_PREFIX = (window.location.pathname.split('/').pop() === 'index.html') ? 'pages/' : '';
+  const ROOT_PREFIX = (window.location.pathname === '/' || window.location.pathname === '/index.html') ? 'pages/' : '';
   function adjustHref(href) { if (!href || href.startsWith('http') || href.startsWith('#') || href.startsWith('../') || href.startsWith('pages/')) return href; if (href === 'index.html') return ROOT_PREFIX ? 'index.html' : '../index.html'; return ROOT_PREFIX + href; }
   'use strict';
 
@@ -167,7 +167,7 @@
 
     let html = `
       <div class="sidebar-header">
-        <a href="index.html" class="sidebar-logo" aria-label="Math Smart - Trang chủ">
+        <a href="${adjustHref('index.html')}" class="sidebar-logo" aria-label="Math Smart - Trang chủ">
           <div class="sidebar-logo-icon">${ICONS.dashboard}</div>
           <span class="sidebar-logo-text">Math Smart</span>
         </a>
@@ -420,8 +420,14 @@
   function toggleSidebar() {
     if (!state.isMobile) return;
 
-    state.sidebarOpen = !state.sidebarOpen;
+    if (state.sidebarOpen) {
+      closeSidebar();
+      return;
+    }
+
+    state.sidebarOpen = true;
     applySidebarMobileState();
+    elements.sidebar?.querySelector('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')?.focus();
   }
 
   function closeSidebar() {
@@ -429,6 +435,7 @@
 
     state.sidebarOpen = false;
     applySidebarMobileState();
+    elements.headerMenuBtn?.focus();
   }
 
   function applySidebarState() {

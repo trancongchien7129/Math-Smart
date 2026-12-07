@@ -101,7 +101,7 @@
 
 .strength-fill.weak { width: 25%; background: var(--danger); }
 .strength-fill.fair { width: 50%; background: var(--accent); }
-.strength-fill.good { width: 75%; background: #3B82F6; }
+.strength-fill.good { width: 75%; background: var(--primary); }
 .strength-fill.strong { width: 100%; background: var(--success); }
 
 .strength-text {
@@ -111,7 +111,7 @@
 
 .strength-text.weak { color: var(--danger); }
 .strength-text.fair { color: var(--accent); }
-.strength-text.good { color: #3B82F6; }
+.strength-text.good { color: var(--primary); }
 .strength-text.strong { color: var(--success); }
 
 .form-options {
@@ -145,8 +145,8 @@
 }
 
 .checkbox-wrapper input[type="checkbox"]:checked {
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  border-color: transparent;
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .checkbox-wrapper input[type="checkbox"]:checked::after {
@@ -234,6 +234,11 @@
   height: 20px;
   flex-shrink: 0;
 }
+
+.google-icon .google-blue { fill: var(--brand-google-blue); }
+.google-icon .google-green { fill: var(--brand-google-green); }
+.google-icon .google-yellow { fill: var(--brand-google-yellow); }
+.google-icon .google-red { fill: var(--brand-google-red); }
 
 /* --- Auth Note --- */
 .auth-note {

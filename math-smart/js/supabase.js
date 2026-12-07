@@ -14,19 +14,23 @@ const SUPABASE_CONFIG = {
   anonKey: 'YOUR_ANON_KEY_HERE'  // ← DÁN ANON KEY TỪ SUPABASE DASHBOARD VÀO ĐÂY
 };
 
-// Kiểm tra config
-if (SUPABASE_CONFIG.url.includes('YOUR_PROJECT_ID') || SUPABASE_CONFIG.anonKey.includes('YOUR_ANON_KEY')) {
+const isSupabaseConfigured = !SUPABASE_CONFIG.url.includes('YOUR_PROJECT_ID')
+  && !SUPABASE_CONFIG.anonKey.includes('YOUR_ANON_KEY');
+
+if (!isSupabaseConfigured) {
   console.warn('[Supabase] Chưa cấu hình Supabase URL và Anon Key. Vui lòng cập nhật file js/supabase.js');
 }
 
 // =========================================
 // Initialize Supabase Client
 // =========================================
-let supabase = null;
+let supabaseClient = null;
 
 function initSupabase() {
+  if (!isSupabaseConfigured) return null;
+
   if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
-    supabase = window.supabase.createClient(
+    supabaseClient = window.supabase.createClient(
       SUPABASE_CONFIG.url,
       SUPABASE_CONFIG.anonKey,
       {
@@ -48,16 +52,18 @@ function initSupabase() {
     );
 
     // Gán vào global namespace
-    window.MS_APP.config.supabaseUrl = SUPABASE_CONFIG.url;
-    window.MS_APP.config.supabaseAnonKey = SUPABASE_CONFIG.anonKey;
-    window.MS_APP.supabase = supabase;
+    if (window.MS_APP) {
+      window.MS_APP.config.supabaseUrl = SUPABASE_CONFIG.url;
+      window.MS_APP.config.supabaseAnonKey = SUPABASE_CONFIG.anonKey;
+      window.MS_APP.supabase = supabaseClient;
+    }
 
     console.log('[Supabase] Client initialized');
-    return supabase;
-  } else {
-    console.error('[Supabase] @supabase/supabase-js not loaded. Check CDN script.');
-    return null;
+    return supabaseClient;
   }
+
+  console.error('[Supabase] @supabase/supabase-js not loaded. Check CDN script.');
+  return null;
 }
 
 // =========================================
@@ -69,13 +75,13 @@ function subscribeAuthState(callback) {
   authStateListeners.push(callback);
 
   // Get initial session
-  if (supabase) {
-    supabase.auth.getSession().then(({ data: { session } }) => {
+  if (supabaseClient) {
+    supabaseClient.auth.getSession().then(({ data: { session } }) => {
       callback(session);
     });
 
     // Listen for changes
-    supabase.auth.onAuthStateChange((event, session) => {
+    supabaseClient.auth.onAuthStateChange((event, session) => {
       console.log('[Supabase] Auth state changed:', event, session?.user?.id);
       callback(session);
     });
@@ -99,9 +105,9 @@ function notifyAuthState(session) {
  * Get current user profile
  */
 async function getProfile(userId) {
-  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: null, error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from('profiles')
     .select('*')
     .eq('id', userId)
@@ -114,9 +120,9 @@ async function getProfile(userId) {
  * Create or update profile
  */
 async function upsertProfile(profileData) {
-  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: null, error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from('profiles')
     .upsert({
       ...profileData,
@@ -133,9 +139,9 @@ async function upsertProfile(profileData) {
  * Returns: profile, gamification, chapters, recentQuizzes, mistakesSummary
  */
 async function getUserDashboard(userId) {
-  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: null, error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .rpc('get_user_dashboard', { p_user_id: userId });
 
   return { data, error };
@@ -146,9 +152,9 @@ async function getUserDashboard(userId) {
  * Handles: quiz_results insert + XP + level progress + streak + badges
  */
 async function completePractice(practiceData) {
-  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: null, error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .rpc('complete_practice', {
       p_user_id: practiceData.userId,
       p_chapter_id: practiceData.chapterId,
@@ -167,9 +173,9 @@ async function completePractice(practiceData) {
  * Get user gamification profile (XP, Level, Streak, Badges)
  */
 async function getUserGamification(userId) {
-  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: null, error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from('user_gamification')
     .select('*')
     .eq('user_id', userId)
@@ -182,9 +188,9 @@ async function getUserGamification(userId) {
  * Get user level progress for a chapter
  */
 async function getUserLevelProgress(userId, chapterId) {
-  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: [], error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from('user_level_progress')
     .select('*')
     .eq('user_id', userId)
@@ -198,9 +204,9 @@ async function getUserLevelProgress(userId, chapterId) {
  * Get mistakes (sổ tay lỗi sai)
  */
 async function getMistakes(userId, options = {}) {
-  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: [], error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .rpc('get_user_mistakes', {
       p_user_id: userId,
       p_chapter_id: options.chapterId || null,
@@ -216,9 +222,9 @@ async function getMistakes(userId, options = {}) {
  * Record mistake
  */
 async function recordMistake(mistakeData) {
-  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: null, error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from('mistakes')
     .insert({
       user_id: mistakeData.userId,
@@ -241,9 +247,9 @@ async function recordMistake(mistakeData) {
  * Mark mistake as fixed
  */
 async function fixMistake(mistakeId) {
-  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: null, error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from('mistakes')
     .update({
       resolved: true,
@@ -260,9 +266,9 @@ async function fixMistake(mistakeId) {
  * Get all badges (public)
  */
 async function getBadges() {
-  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: [], error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from('badges')
     .select('*')
     .eq('is_active', true)
@@ -275,9 +281,9 @@ async function getBadges() {
  * Get user badges
  */
 async function getUserBadges(userId) {
-  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: [], error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from('user_badges')
     .select('*, badges(*)')
     .eq('user_id', userId)
@@ -290,9 +296,9 @@ async function getUserBadges(userId) {
  * Get leaderboard
  */
 async function getLeaderboard(limit = 10) {
-  if (!supabase) return { data: [], error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: [], error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .rpc('get_leaderboard', { p_limit: limit });
 
   return { data: data || [], error };
@@ -302,9 +308,9 @@ async function getLeaderboard(limit = 10) {
  * Update streak
  */
 async function updateStreak(userId) {
-  if (!supabase) return { data: null, error: { message: 'Supabase not initialized' } };
+  if (!supabaseClient) return { data: null, error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .rpc('update_user_streak', { p_user_id: userId });
 
   return { data, error };
@@ -316,14 +322,14 @@ async function updateStreak(userId) {
 const realtimeChannels = new Map();
 
 function subscribeToTable(table, filter, callback) {
-  if (!supabase) return () => {};
+  if (!supabaseClient) return () => {};
 
   const channelName = `${table}_${JSON.stringify(filter)}`;
   if (realtimeChannels.has(channelName)) {
     return () => unsubscribeFromTable(channelName);
   }
 
-  const channel = supabase
+  const channel = supabaseClient
     .channel(channelName)
     .on(
       'postgres_changes',
@@ -345,14 +351,14 @@ function subscribeToTable(table, filter, callback) {
 function unsubscribeFromTable(channelName) {
   const channel = realtimeChannels.get(channelName);
   if (channel) {
-    supabase.removeChannel(channel);
+    supabaseClient.removeChannel(channel);
     realtimeChannels.delete(channelName);
   }
 }
 
 function unsubscribeAllRealtime() {
   realtimeChannels.forEach((channel, name) => {
-    supabase.removeChannel(channel);
+    supabaseClient.removeChannel(channel);
   });
   realtimeChannels.clear();
 }
@@ -397,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // =========================================
 window.MS_Supabase = {
   init: initSupabase,
-  getClient: () => supabase,
+  getClient: () => supabaseClient,
   config: SUPABASE_CONFIG,
   subscribeAuthState,
   notifyAuthState,

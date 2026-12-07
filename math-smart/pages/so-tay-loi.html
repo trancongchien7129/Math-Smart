@@ -4,9 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sổ tay lỗi sai - Math Smart</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/design-system.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
@@ -51,7 +48,7 @@
     <main class="page-content" id="mainContent" role="main">
       <header class="page-header">
         <div class="page-title-group">
-          <h1 class="page-title">Sổ tay lỗi sai</h1>
+          <h1 class="page-title page-title-with-icon"><svg class="icon-sprite page-title-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-notebook"/></svg>Sổ tay lỗi sai</h1>
           <p class="page-subtitle">Ghi nhớ câu sai, xem lời giải, theo dõi quá trình khắc phục lỗi theo chuyên đề</p>
         </div>
         <div class="page-actions">
@@ -63,7 +60,7 @@
       </header>
 
       <!-- Filter Bar -->
-      <div class="filter-bar">
+      <div class="filter-bar card" aria-label="Bộ lọc sổ tay lỗi sai">
         <select id="filterChapter" class="select select-sm" aria-label="Lọc theo chương">
           <option value="">Tất cả chương</option>
         </select>
@@ -71,7 +68,6 @@
           <option value="">Tất cả trạng thái</option>
           <option value="unresolved">Chưa khắc phục</option>
           <option value="resolved">Đã khắc phục</option>
-          <option value="reviewing">Đang ôn tập</option>
         </select>
         <select id="filterDifficulty" class="select select-sm" aria-label="Lọc theo độ khó">
           <option value="">Tất cả độ khó</option>
@@ -126,7 +122,11 @@
         <div class="mistakes-list" id="mistakesList">
           <!-- Rendered by JS -->
         </div>
-        <div class="empty-state hidden" id="emptyMistakes">
+        <div class="error-state hidden" id="mistakesError" role="alert">
+          <svg class="icon-sprite" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-close"/></svg>
+          <div><p class="error-state-title">Không tải được sổ tay lỗi sai</p><p>Hãy thử tải lại trang. Nếu đang ngoại tuyến, kiểm tra lại kết nối rồi thử lại.</p></div>
+        </div>
+        <div class="empty-state hidden" id="emptyMistakes" role="status" aria-live="polite">
           <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <h3 class="empty-state-title">Chưa có lỗi sai nào</h3>
           <p class="empty-state-message">Tuyệt vời! Hãy tiếp tục luyện tập để duy trì thành tích này.</p>

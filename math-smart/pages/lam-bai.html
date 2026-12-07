@@ -4,14 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Làm bài kiểm tra - Math Smart</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/design-system.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
 </head>
-<body>
+<body class="quiz-page">
   <aside class="sidebar" id="sidebar" role="navigation" aria-label="Điều hướng chính"></aside>
   <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
@@ -69,7 +66,9 @@
         <div class="quiz-header-right">
           <div class="quiz-progress-mini">
             <span id="quizProgressText">1/20</span>
-            <div class="progress-bar progress-bar-sm" style="width: 120px;">
+            <div class="progress-bar progress-bar-sm quiz-progress-track" id="quizProgressTrack"
+                 role="progressbar" aria-label="Tiến độ câu hỏi" aria-valuemin="0"
+                 aria-valuemax="100" aria-valuenow="5" aria-valuetext="Câu 1 trên 20">
               <div class="progress-fill" id="quizProgressFill" style="width: 5%"></div>
             </div>
           </div>
@@ -182,30 +181,39 @@
           </div>
         </header>
 
-        <div class="grid grid-cols-1 grid-cols-3 stagger-in" id="resultStats">
-          <article class="stat-card">
-            <div class="stat-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="stat-content">
-              <p class="stat-value" id="resultScore">0%</p>
-              <p class="stat-label">Điểm số</p>
+        <div class="quiz-result-stats" id="resultStats">
+          <article class="quiz-result-stat">
+            <span class="quiz-result-stat-icon success" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div>
+              <p class="quiz-result-stat-value" id="resultCorrect">0/0</p>
+              <p class="quiz-result-stat-label">Câu đúng</p>
+            </div>
+          </article>
+          <article class="quiz-result-stat">
+            <span class="quiz-result-stat-icon primary" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div>
+              <p class="quiz-result-stat-value" id="resultScore">0%</p>
+              <p class="quiz-result-stat-label">Độ chính xác</p>
               <p class="stat-trend neutral" id="resultStatus">Chưa đạt</p>
             </div>
           </article>
-          <article class="stat-card">
-            <div class="stat-icon primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="stat-content">
-              <p class="stat-value" id="resultCorrect">0/0</p>
-              <p class="stat-label">Đúng / Tổng</p>
+          <article class="quiz-result-stat">
+            <span class="quiz-result-stat-icon reward" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8.5 10h7"/></svg></span>
+            <div>
+              <p class="quiz-result-stat-value" id="resultXP">+0</p>
+              <p class="quiz-result-stat-label">XP nhận được</p>
             </div>
           </article>
-          <article class="stat-card">
-            <div class="stat-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-            <div class="stat-content">
-              <p class="stat-value" id="resultTime">0:00</p>
-              <p class="stat-label">Thời gian</p>
+          <article class="quiz-result-stat">
+            <span class="quiz-result-stat-icon accent" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+            <div>
+              <p class="quiz-result-stat-value" id="resultTime">0:00</p>
+              <p class="quiz-result-stat-label">Thời gian</p>
             </div>
           </article>
         </div>
+
+        <div class="result-unlock hidden" id="resultUnlock" role="status" aria-live="polite"></div>
 
         <div class="card" id="resultBreakdown">
           <div class="card-header">
@@ -219,10 +227,11 @@
         <div class="result-actions">
           <button class="btn btn-primary" id="reviewMistakesBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            Xem lại câu sai
+            Xem câu sai
           </button>
           <button class="btn btn-outline-primary" id="retakeQuizBtn">Làm lại</button>
           <a href="hanh-trinh.html" class="btn btn-outline-primary">Về hành trình</a>
+          <a href="so-tay-loi.html" class="btn btn-outline-primary">Xem sổ tay lỗi sai</a>
         </div>
       </section>
     </main>

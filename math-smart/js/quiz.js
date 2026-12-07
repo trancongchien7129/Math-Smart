@@ -46,6 +46,7 @@
     quizTimer: document.getElementById('quizTimer'),
     timerDisplay: document.getElementById('timerDisplay'),
     quizProgressText: document.getElementById('quizProgressText'),
+    quizProgressTrack: document.getElementById('quizProgressTrack'),
     quizProgressFill: document.getElementById('quizProgressFill'),
     exitQuizBtn: document.getElementById('exitQuizBtn'),
 
@@ -63,8 +64,10 @@
     resultScore: document.getElementById('resultScore'),
     resultSubtitle: document.getElementById('resultSubtitle'),
     resultCorrect: document.getElementById('resultCorrect'),
+    resultXP: document.getElementById('resultXP'),
     resultTime: document.getElementById('resultTime'),
     resultStatus: document.getElementById('resultStatus'),
+    resultUnlock: document.getElementById('resultUnlock'),
     resultDetail: document.getElementById('resultDetail'),
     reviewMistakesBtn: document.getElementById('reviewMistakesBtn'),
     retakeQuizBtn: document.getElementById('retakeQuizBtn')
@@ -79,7 +82,8 @@
     x: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
     clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
     flag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7v7l10-14z"/><path d="M13 2l10 14"/></svg>`,
-    lightbulb: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M12 11a4 4 0 000-8 3.5 3.5 0 00-7 0 4 4 0 010 8h0"/></svg>`
+    lightbulb: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M12 11a4 4 0 000-8 3.5 3.5 0 00-7 0 4 4 0 010 8h0"/></svg>`,
+    warning: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg>`
   };
 
   // =========================================
@@ -209,6 +213,7 @@
         correct_answer: q.answer,
         answer: q.answer,
         explanation: q.explanation,
+        commonMistake: q.commonMistake,
         type: q.type || 'multiple-choice'
       }));
   }
@@ -228,19 +233,26 @@
           ? userAnswer.toLowerCase().trim() === (q.correctAnswer || '').toLowerCase().trim()
           : userAnswer === q.answer
       );
+      const resultLabel = userAnswer === null ? 'Chưa trả lời' : isCorrect ? 'Đúng' : 'Sai';
+      const resultIcon = isCorrect ? ICONS.check : ICONS.x;
 
       html += `
         <article class="question-card ${isReview ? 'review' : ''}" data-index="${i}" ${i !== currentQuestionIndex && !quizSubmitted ? 'style="display:none"' : ''}>
           <header class="question-header">
             <span class="question-number">Câu ${i + 1}/${quizQuestions.length}</span>
             <span class="question-type">${getQuestionTypeLabel(q.type)}</span>
-            ${isReview ? `<span class="question-result ${isCorrect ? 'correct' : 'incorrect'}">${isCorrect ? '✓ Đúng' : '✗ Sai'}</span>` : ''}
+            ${isReview ? `
+              <span class="question-result ${isCorrect ? 'correct' : userAnswer === null ? 'unanswered' : 'incorrect'}">
+                <span class="question-result-icon" aria-hidden="true">${resultIcon}</span>
+                <span>${resultLabel}</span>
+              </span>
+            ` : ''}
           </header>
           <div class="question-content">${q.question}</div>
           <div class="question-options">
             ${renderQuestionOptions(q, userAnswer, isReview)}
           </div>
-          ${isReview && q.explanation ? `<div class="explanation"><strong>Giải thích:</strong> ${q.explanation}</div>` : ''}
+          ${isReview ? renderQuestionLearningNotes(q) : ''}
         </article>
       `;
     });
@@ -251,9 +263,12 @@
     // Bind option clicks
     elements.quizQuestions.querySelectorAll('.option-item').forEach(item => {
       item.addEventListener('click', () => {
-        const qIndex = parseInt(item.closest('.question-card').dataset.index);
-        const optIndex = parseInt(item.dataset.option);
+        const qIndex = Number(item.closest('.question-card').dataset.index);
+        const optIndex = Number(item.dataset.option);
         selectAnswer(qIndex, optIndex);
+        elements.quizQuestions
+          .querySelector(`.question-card[data-index="${qIndex}"] .option-item[data-option="${optIndex}"]`)
+          ?.focus();
       });
     });
 
@@ -276,9 +291,9 @@
                ${isReview ? 'readonly' : ''}
                aria-label="Đáp án">
         ${isReview ? `
-          <div class="review-feedback ${isCorrect ? 'correct' : 'incorrect'}">
-            ${isCorrect ? '✓ Đúng' : `✗ Sai. Đáp án: ${question.correctAnswer}`}
-            ${question.explanation ? `<div class="explanation">${question.explanation}</div>` : ''}
+          <div class="review-feedback ${isCorrect ? 'correct' : answer === null ? 'unanswered' : 'incorrect'}">
+            <span class="question-result-icon" aria-hidden="true">${isCorrect ? ICONS.check : ICONS.x}</span>
+            <span>${isCorrect ? 'Đúng' : answer === null ? `Chưa trả lời. Đáp án: ${question.correctAnswer}` : `Sai. Đáp án: ${question.correctAnswer}`}</span>
           </div>
         ` : ''}
       `;
@@ -289,28 +304,51 @@
     let html = '<div class="options-list">';
     options.forEach((option, optIndex) => {
       const isSelected = answer === optIndex;
-      let cls = 'option-item';
-      if (isReview) {
-        if (optIndex === question.answer) cls += ' correct';
-        else if (isSelected) cls += ' incorrect';
-      } else if (isSelected) {
-        cls += ' selected';
-      }
+      const isCorrectOption = optIndex === question.answer;
+      const state = isReview
+        ? isCorrectOption ? 'correct' : isSelected ? 'incorrect' : ''
+        : isSelected ? 'selected' : '';
+      const feedback = isReview
+        ? isCorrectOption
+          ? `<span class="option-state correct"><span aria-hidden="true">${ICONS.check}</span><span>${isSelected ? 'Đúng · Bạn đã chọn' : 'Đáp án đúng'}</span></span>`
+          : isSelected
+            ? `<span class="option-state incorrect"><span aria-hidden="true">${ICONS.x}</span><span>Bạn đã chọn</span></span>`
+            : ''
+        : isSelected
+          ? `<span class="option-state selected"><span aria-hidden="true">${ICONS.check}</span><span>Đã chọn</span></span>`
+          : '';
       html += `
-        <div class="${cls}" data-option="${optIndex}" role="button" tabindex="0" aria-pressed="${isSelected}">
-          <span class="option-marker"></span>
+        <button type="button" class="option-item ${state}" data-option="${optIndex}"
+                aria-pressed="${isSelected}" ${isReview ? 'disabled' : ''}>
+          <span class="option-marker" aria-hidden="true">${String.fromCharCode(65 + optIndex)}</span>
           <span class="option-text">${option}</span>
-          ${isReview && optIndex === question.answer ? '<span class="option-feedback correct">Đáp án đúng</span>' : ''}
-          ${isReview && isSelected && optIndex !== question.answer ? '<span class="option-feedback incorrect">Đáp án sai</span>' : ''}
-        </div>
+          ${feedback}
+        </button>
       `;
     });
     html += '</div>';
 
-    if (isReview && question.explanation) {
-      html += `<div class="explanation"><strong>Giải thích:</strong> ${question.explanation}</div>`;
-    }
+    return html;
+  }
 
+  function renderQuestionLearningNotes(question) {
+    let html = '';
+    if (question.explanation) {
+      html += `
+        <section class="question-explanation" aria-label="Lời giải chi tiết">
+          <h3>${ICONS.lightbulb}<span>Lời giải chi tiết</span></h3>
+          <div>${question.explanation}</div>
+        </section>
+      `;
+    }
+    if (question.commonMistake) {
+      html += `
+        <aside class="question-common-mistake" aria-label="Lỗi thường gặp">
+          <h3>${ICONS.warning}<span>Lỗi thường gặp</span></h3>
+          <div>${question.commonMistake}</div>
+        </aside>
+      `;
+    }
     return html;
   }
 
@@ -347,12 +385,18 @@
       card.style.display = (idx === currentQuestionIndex || quizSubmitted) ? 'block' : 'none';
     });
 
-    const answeredCount = userAnswers.filter(a => a !== null).length;
     if (elements.quizProgressText) {
-      elements.quizProgressText.textContent = `${currentQuestionIndex + 1}/${quizQuestions.length}`;
+      elements.quizProgressText.textContent = `Câu ${currentQuestionIndex + 1} / ${quizQuestions.length}`;
+    }
+    const progressPercent = quizQuestions.length
+      ? Math.round(((currentQuestionIndex + 1) / quizQuestions.length) * 100)
+      : 0;
+    if (elements.quizProgressTrack) {
+      elements.quizProgressTrack.setAttribute('aria-valuenow', progressPercent);
+      elements.quizProgressTrack.setAttribute('aria-valuetext', `Câu ${currentQuestionIndex + 1} trên ${quizQuestions.length}`);
     }
     if (elements.quizProgressFill) {
-      elements.quizProgressFill.style.width = `${((currentQuestionIndex + 1) / quizQuestions.length) * 100}%`;
+      elements.quizProgressFill.style.width = `${progressPercent}%`;
     }
 
     if (elements.prevQuestionBtn) elements.prevQuestionBtn.disabled = currentQuestionIndex === 0;
@@ -562,8 +606,21 @@
     elements.resultScore.textContent = `${percentage}%`;
     elements.resultCorrect.textContent = `${correct}/${quizQuestions.length}`;
     elements.resultTime.textContent = formatTime(timeSpent);
-    elements.resultStatus.textContent = passed ? 'Vượt cấp!' : 'Chưa đạt';
+    const xpEarned = rpcResult?.success ? Number(rpcResult.xpEarned) || 0 : 0;
+    if (elements.resultXP) elements.resultXP.textContent = `+${xpEarned}`;
+    elements.resultStatus.innerHTML = `${passed ? ICONS.check : ICONS.x}<span>${passed ? 'Vượt cấp!' : 'Chưa đạt'}</span>`;
     elements.resultStatus.className = `stat-trend ${passed ? 'up' : 'down'}`;
+    if (elements.resultUnlock) {
+      const hasNextLevel = passed && quizConfig.levelId < 5;
+      elements.resultUnlock.classList.toggle('hidden', !hasNextLevel);
+      if (hasNextLevel) {
+        elements.resultUnlock.innerHTML = `
+          <span class="result-unlock-icon" aria-hidden="true">${ICONS.check}</span>
+          <span><strong>Cấp độ ${quizConfig.levelId + 1} đã mở!</strong><br>
+          Bạn đạt ${percentage}% và đủ mốc 70% để tiếp tục hành trình.</span>
+        `;
+      }
+    }
 
     let subtitle = passed
       ? `Chúc mừng! Bạn đã vượt qua cấp độ ${quizConfig.levelId}.`
@@ -584,6 +641,13 @@
     let html = '<div class="result-questions">';
     quizQuestions.forEach((q, i) => {
       const userAnswer = userAnswers[i];
+      const options = q.shuffledOptions || q.options || [];
+      const userAnswerText = userAnswer === null
+        ? null
+        : typeof userAnswer === 'number'
+          ? options[userAnswer]
+          : userAnswer;
+      const correctAnswerText = options[q.answer] ?? q.correctAnswer;
       let isCorrect = false;
 
       if (userAnswer !== null) {
@@ -595,17 +659,20 @@
       }
 
       html += `
-        <div class="result-item ${isCorrect ? 'correct' : 'incorrect'}" data-index="${i}">
+        <div class="result-item ${isCorrect ? 'correct' : userAnswer === null ? 'unanswered' : 'incorrect'}" data-index="${i}">
           <div class="result-question">
             <span class="result-q-num">Câu ${i + 1}</span>
-            <span class="result-status-badge ${isCorrect ? 'success' : 'danger'}">${isCorrect ? '✓ Đúng' : '✗ Sai'}</span>
+            <span class="result-status-badge ${isCorrect ? 'success' : userAnswer === null ? 'neutral' : 'danger'}">
+              <span aria-hidden="true">${isCorrect ? ICONS.check : ICONS.x}</span>
+              <span>${userAnswer === null ? 'Chưa trả lời' : isCorrect ? 'Đúng' : 'Sai'}</span>
+            </span>
           </div>
           <div class="result-content">${q.question}</div>
           <div class="result-answer">
-            ${userAnswer !== null ? `<span class="your-answer">Đáp án của bạn: ${q.shuffledOptions?.[userAnswer] || userAnswer}</span>` : '<span class="no-answer">Không trả lời</span>'}
-            ${!isCorrect ? `<span class="correct-answer">Đáp án đúng: ${q.shuffledOptions?.[q.answer] || q.correctAnswer}</span>` : ''}
+            ${userAnswer !== null ? `<span class="your-answer">Đáp án của bạn: ${userAnswerText}</span>` : '<span class="no-answer">Không trả lời</span>'}
+            ${!isCorrect ? `<span class="correct-answer">Đáp án đúng: ${correctAnswerText}</span>` : ''}
           </div>
-          ${q.explanation ? `<div class="result-explanation">${q.explanation}</div>` : ''}
+          ${renderQuestionLearningNotes(q)}
         </div>
       `;
     });
@@ -648,6 +715,7 @@
         quizSubmitted = false;
 
         showScreen(elements.quizScreen);
+        elements.quizHeader?.classList.remove('hidden');
         renderQuestionNav();
         renderQuestions();
         updateQuestionDisplay();
@@ -700,16 +768,18 @@
     // Keyboard navigation
     document.addEventListener('keydown', (e) => {
       if (elements.quizScreen && !elements.quizScreen.classList.contains('hidden') && !quizSubmitted) {
-        if (e.key === 'ArrowRight' || e.key === ' ') nextQuestion();
+        const isAnswerOption = e.target instanceof Element && e.target.closest('.option-item');
+        if (e.key === 'ArrowRight' || (e.key === ' ' && !isAnswerOption)) nextQuestion();
         if (e.key === 'ArrowLeft') prevQuestion();
         if (e.key >= '1' && e.key <= '4') {
           const idx = parseInt(e.key) - 1;
           const question = quizQuestions[currentQuestionIndex];
-          if (question && question.shuffledOptions && question.shuffledOptions[idx]) {
+          const options = question?.shuffledOptions || question?.options;
+          if (options && options[idx] !== undefined) {
             selectAnswer(currentQuestionIndex, idx);
           }
         }
-        if (e.key === 'Enter' && currentQuestionIndex === quizQuestions.length - 1) {
+        if (e.key === 'Enter' && !isAnswerOption && currentQuestionIndex === quizQuestions.length - 1) {
           if (confirm('Nộp bài?')) submitQuiz();
         }
       }

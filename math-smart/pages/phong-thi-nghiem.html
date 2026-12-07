@@ -4,9 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Phòng thí nghiệm Toán - Math Smart</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/design-system.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
@@ -51,8 +48,8 @@
     <main class="page-content" id="mainContent" role="main">
       <header class="page-header">
         <div class="page-title-group">
-          <h1 class="page-title">Phòng thí nghiệm Toán</h1>
-          <p class="page-subtitle">Mô phỏng tương tác: đồ thị hàm số, hình học, xác suất thống kê</p>
+          <h1 class="page-title page-title-with-icon"><svg class="icon-sprite page-title-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-flask"/></svg>Phòng thí nghiệm Toán</h1>
+          <p class="page-subtitle">Khám phá miền nghiệm bất phương trình, đồ thị hàm số, hình học và xác suất thống kê</p>
         </div>
       </header>
 
@@ -74,6 +71,10 @@
         </div>
         <div class="viewport-container" id="viewportContainer">
           <!-- Rendered by JS -->
+        </div>
+        <div class="error-state hidden" id="labError" role="alert">
+          <svg class="icon-sprite" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-close"/></svg>
+          <div><p class="error-state-title">Không thể mở công cụ này</p><p>Hãy thử lại hoặc tải lại trang.</p></div>
         </div>
       </section>
 

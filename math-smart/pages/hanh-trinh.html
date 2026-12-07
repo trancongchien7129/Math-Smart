@@ -4,14 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hành trình 5 cấp độ - Math Smart</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/design-system.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
 </head>
-<body>
+<body class="learning-path-page">
   <aside class="sidebar" id="sidebar" role="navigation" aria-label="Điều hướng chính"></aside>
   <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
@@ -59,7 +56,7 @@
 
       <!-- Chapter Selector -->
       <div class="chapter-selector-bar">
-        <label for="chapterSelect" class="sr-only">Chọn chương</label>
+        <label for="chapterSelect" class="chapter-selector-label">Chọn chương</label>
         <select id="chapterSelect" class="select" aria-label="Chọn chương">
           <option value="">Tất cả chương</option>
         </select>
@@ -73,10 +70,10 @@
         </div>
       </section>
 
-      <!-- Level Cards -->
+      <!-- Learning Path Map -->
       <section class="levels-section" aria-labelledby="levelsTitle">
         <h2 id="levelsTitle" class="section-title visually-hidden">Các cấp độ</h2>
-        <div class="levels-grid" id="levelsGrid">
+        <div class="levels-grid journey-map" id="levelsGrid">
           <!-- Rendered by JS -->
         </div>
       </section>

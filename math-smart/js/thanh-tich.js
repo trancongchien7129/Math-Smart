@@ -64,6 +64,7 @@
   // =========================================
   let userAchievements = {};
   let currentCategory = 'all';
+  let loadErrorMessage = '';
 
   // =========================================
   // ELEMENTS
@@ -77,6 +78,7 @@
     categoryTabs: document.getElementById('categoryTabs'),
     achievementsGrid: document.getElementById('achievementsGrid'),
     emptyAchievements: document.getElementById('emptyAchievements'),
+    achievementsError: document.getElementById('achievementsError'),
     leaderboardList: document.getElementById('leaderboardList'),
     dailyChallengesGrid: document.getElementById('dailyChallengesGrid')
   };
@@ -122,19 +124,17 @@
   // DATA LOADING
   // =========================================
   async function loadAchievements() {
+    loadErrorMessage = '';
     // Load from localStorage
     try {
       const stored = localStorage.getItem('ms_achievements');
       if (stored) {
         userAchievements = JSON.parse(stored);
       }
-    } catch (e) {
+    } catch (error) {
       userAchievements = {};
-    }
-
-    // Generate demo unlocks
-    if (Object.keys(userAchievements).length === 0) {
-      generateDemoAchievements();
+      loadErrorMessage = 'Không thể đọc dữ liệu thành tích đã lưu trên thiết bị.';
+      console.error('[Achievements] Local data could not be read:', error);
     }
 
     // Try Supabase
@@ -156,24 +156,16 @@
               };
             });
             localStorage.setItem('ms_achievements', JSON.stringify(userAchievements));
+          } else if (error) {
+            loadErrorMessage = 'Không thể đồng bộ thành tích mới. Đang hiển thị dữ liệu đã lưu trên thiết bị.';
+            console.error('[Achievements] Supabase query failed:', error);
           }
         }
-      } catch (e) {
-        console.log('[Achievements] Supabase load failed');
+      } catch (error) {
+        loadErrorMessage = 'Không thể đồng bộ thành tích mới. Đang hiển thị dữ liệu đã lưu trên thiết bị.';
+        console.error('[Achievements] Supabase load failed:', error);
       }
     }
-  }
-
-  function generateDemoAchievements() {
-    // Unlock some achievements for demo
-    const demoUnlocks = ['first_lesson', 'five_lessons', 'streak_3', 'quiz_first', 'mistake_fixer'];
-    demoUnlocks.forEach(id => {
-      userAchievements[id] = {
-        unlocked: true,
-        unlockedAt: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString()
-      };
-    });
-    localStorage.setItem('ms_achievements', JSON.stringify(userAchievements));
   }
 
   function isUnlocked(achievementId) {
@@ -346,6 +338,9 @@
             <span>${progress}%</span>
           </div>
           <div class="achievement-xp">${achievement.xp} XP</div>
+          <div class="achievement-status">
+            ${unlocked ? `${getIcon('check')}<span>Đã nhận</span>` : `${getIcon('lock')}<span>Chưa mở khóa</span>`}
+          </div>
           ${unlocked && getUnlockedAt(achievement.id) ? `
             <div class="achievement-unlocked-at">Mở khóa: ${new Date(getUnlockedAt(achievement.id)).toLocaleDateString('vi-VN')}</div>
           ` : ''}
@@ -375,7 +370,7 @@
       <div class="leaderboard-item ${index < 3 ? 'top-3' : ''}">
         <div class="leaderboard-rank ${index < 3 ? `rank-${index + 1}` : ''}">${user.rank}</div>
         <div class="leaderboard-avatar">
-          <div class="avatar ${index < 3 ? 'avatar-lg' : 'avatar-md'}" style="background: ${index === 0 ? 'linear-gradient(135deg, #F59E0B, #FBBF24)' : index === 1 ? 'linear-gradient(135deg, #94A3B8, #CBD5E1)' : index === 2 ? 'linear-gradient(135deg, #CD7F32, #D4A017)' : 'var(--primary)'};">
+          <div class="avatar ${index < 3 ? 'avatar-lg' : 'avatar-md'}" style="background: ${index === 0 ? `linear-gradient(135deg, ${getToken('--reward')}, ${getToken('--accent-bg')})` : index === 1 ? `linear-gradient(135deg, ${getToken('--border')}, ${getToken('--bg-secondary')})` : index === 2 ? `linear-gradient(135deg, ${getToken('--rank-bronze')}, ${getToken('--accent')})` : getToken('--primary')};">
             ${user.name.charAt(0)}
           </div>
         </div>
@@ -455,14 +450,24 @@
   async function init() {
     console.log('[Achievements] Initializing...');
 
-    await loadAchievements();
+    try {
+      await loadAchievements();
+      if (loadErrorMessage && elements.achievementsError) {
+        const message = elements.achievementsError.querySelector('div p:last-child');
+        if (message) message.textContent = loadErrorMessage;
+        elements.achievementsError.classList.remove('hidden');
+      }
 
-    renderStats();
-    renderNextBadge();
-    renderCategoryTabs();
-    renderAchievements();
-    renderLeaderboard();
-    renderDailyChallenges();
+      renderStats();
+      renderNextBadge();
+      renderCategoryTabs();
+      renderAchievements();
+      renderLeaderboard();
+      renderDailyChallenges();
+    } catch (error) {
+      console.error('[Achievements] Failed to render achievements:', error);
+      elements.achievementsError?.classList.remove('hidden');
+    }
 
     // Update navigation
     if (window.Navigation) {

@@ -23,14 +23,18 @@
     levelLabel: document.getElementById('levelLabel'),
     xpText: document.getElementById('xpText'),
     xpFill: document.getElementById('xpFill'),
+    xpTrack: document.getElementById('xpTrack'),
+    xpRemaining: document.getElementById('xpRemaining'),
     todayXP: document.getElementById('todayXP'),
     streakDays: document.getElementById('streakDays'),
+    longestStreak: document.getElementById('longestStreak'),
 
     // Stats
     statXP: document.getElementById('statXP'),
     statLevel: document.getElementById('statLevel'),
     statStreak: document.getElementById('statStreak'),
     statLessons: document.getElementById('statLessons'),
+    statBadges: document.getElementById('statBadges'),
     xpTrend: document.getElementById('xpTrend'),
     levelTrend: document.getElementById('levelTrend'),
     streakTrend: document.getElementById('streakTrend'),
@@ -38,6 +42,7 @@
 
     // Grids
     chaptersGrid: document.getElementById('chaptersGrid'),
+    achievementsGrid: document.getElementById('dashboardAchievements'),
     subsystemsGrid: document.getElementById('subsystemsGrid'),
     activityList: document.getElementById('activityList'),
     emptyActivity: document.getElementById('emptyActivity')
@@ -52,7 +57,7 @@
       title: 'Học Toán 10',
       desc: 'Lý thuyết, công thức, ví dụ minh họa theo chương trình sách giáo khoa',
       icon: 'book-open',
-      href: 'hoc-toan.html',
+      href: 'pages/hoc-toan.html',
       color: 'primary',
       enabled: true
     },
@@ -61,7 +66,7 @@
       title: 'Hành trình 5 cấp độ',
       desc: 'Luyện tập từ cơ bản đến nâng cao, mở khóa cấp độ mới khi đạt 70%',
       icon: 'map',
-      href: 'hanh-trinh.html',
+      href: 'pages/hanh-trinh.html',
       color: 'success',
       enabled: true
     },
@@ -70,7 +75,7 @@
       title: 'Bản đồ năng lực',
       desc: 'Theo dõi điểm mạnh, điểm yếu theo chuyên đề, nhận gợi ý ôn tập thông minh',
       icon: 'target',
-      href: 'ban-do-nang-luc.html',
+      href: 'pages/ban-do-nang-luc.html',
       color: 'accent',
       enabled: true
     },
@@ -79,7 +84,7 @@
       title: 'Sổ tay lỗi sai',
       desc: 'Ghi nhớ câu sai, xem lời giải, theo dõi quá trình khắc phục lỗi theo chuyên đề',
       icon: 'alert-triangle',
-      href: 'so-tay-loi.html',
+      href: 'pages/so-tay-loi.html',
       color: 'danger',
       enabled: true
     },
@@ -88,7 +93,7 @@
       title: 'Phòng thí nghiệm Toán',
       desc: 'Mô phỏng tương tác: đồ thị hàm số, hình học, xác suất thống kê',
       icon: 'flask-conical',
-      href: 'phong-thi-nghiem.html',
+      href: 'pages/phong-thi-nghiem.html',
       color: 'secondary',
       enabled: true
     },
@@ -97,7 +102,7 @@
       title: 'Thành tích & Huy hiệu',
       desc: 'Bộ sưu tập huy hiệu, bảng xếp hạng, thử thách hàng ngày',
       icon: 'trophy',
-      href: 'thanh-tich.html',
+      href: 'pages/thanh-tich.html',
       color: 'accent',
       enabled: true
     },
@@ -129,8 +134,21 @@
     exponential: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18"/><path d="M3 12h18"/><path d="M3 6h18"/><path d="M12 3v15"/></svg>`,
     trigonometry: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/><path d="M12 12l5-5"/></svg>`,
     probability: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/><path d="M21 13.5V21m-6-7.5H21m-6 0V12"/></svg>`,
-    geometry: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><path d="M12 22V12M22 8.5L12 15.5M2 8.5l10 7"/></svg>`
+    geometry: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><path d="M12 22V12M22 8.5L12 15.5M2 8.5l10 7"/></svg>`,
+    flame: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 22c4.2 0 7.5-3 7.5-7.2 0-3.1-1.8-5.8-4.9-8.3.2 2.3-.6 3.8-1.7 4.6C13.7 6.3 10.1 3.2 6 2c1.1 4.4-.1 6.6-1.7 9.1C3.2 12.8 3 14.1 3 15.3 3 19.2 6.1 22 10 22"/></svg>`,
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>`,
+    lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`,
+    zap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-3 8h7l-6 12 1-9H5l8-11z"/></svg>`
   };
+
+  const DASHBOARD_BADGES = [
+    { id: 'first_quiz', title: 'Bước đầu', description: 'Hoàn thành bài luyện tập đầu tiên', icon: 'book-open' },
+    { id: 'streak_3', title: 'Khởi động', description: 'Học liên tục 3 ngày', icon: 'flame' },
+    { id: 'streak_7', title: 'Kiên trì', description: 'Học liên tục 7 ngày', icon: 'flame' },
+    { id: 'questions_10', title: 'Làm quen', description: 'Trả lời 10 câu hỏi', icon: 'target' },
+    { id: 'level_5_master', title: 'Thần tốc', description: 'Vượt qua cấp độ 5', icon: 'zap' },
+    { id: 'all_levels_chapter', title: 'Hoàn hảo', description: 'Chinh phục đủ 5 cấp độ của một chương', icon: 'trophy' }
+  ];
 
   // =========================================
   // UTILITIES
@@ -143,6 +161,16 @@
 
   function getIcon(name) {
     return ICONS[name] || '';
+  }
+
+  function getDashboardChapters() {
+    if (dashboardData?.chapters?.length) return dashboardData.chapters;
+    return typeof DEFAULT_MS_CHAPTERS !== 'undefined' ? DEFAULT_MS_CHAPTERS : [];
+  }
+
+  function getEarnedBadgeIds(gamification) {
+    if (!Array.isArray(gamification?.badges)) return [];
+    return [...new Set(gamification.badges.map(badge => typeof badge === 'string' ? badge : badge?.id).filter(Boolean))];
   }
 
   function createElement(html) {
@@ -166,43 +194,54 @@
   // RENDER FUNCTIONS
   // =========================================
   function renderXPBar() {
-    if (!dashboardData?.gamification) return;
-
-    const g = dashboardData.gamification;
+    const g = dashboardData?.gamification || {};
     const level = g.level || 1;
     const currentXP = g.currentXP || 0;
     const xpToNextLevel = g.xpToNextLevel || 115;
     const percent = Math.min(100, Math.max(0, (currentXP / xpToNextLevel) * 100));
 
-    if (elements.levelBadge) elements.levelBadge.textContent = level;
+    if (elements.levelBadge) {
+      elements.levelBadge.textContent = level;
+      elements.levelBadge.setAttribute('aria-label', `Level ${level}`);
+    }
     if (elements.levelLabel) elements.levelLabel.textContent = `Cấp ${level}`;
     if (elements.xpText) elements.xpText.textContent = `${formatNumber(currentXP)} / ${formatNumber(xpToNextLevel)} XP`;
     if (elements.xpFill) {
       elements.xpFill.style.width = `${percent}%`;
-      elements.xpFill.setAttribute('aria-valuenow', Math.round(percent));
     }
+    if (elements.xpTrack) elements.xpTrack.setAttribute('aria-valuenow', Math.round(percent));
+    if (elements.xpRemaining) elements.xpRemaining.textContent = `${formatNumber(Math.max(0, xpToNextLevel - currentXP))} XP`;
+    document.querySelectorAll('.xp-milestone[data-milestone]').forEach(milestone => {
+      const target = Number(milestone.dataset.milestone);
+      milestone.classList.toggle('reached', percent >= target);
+      milestone.classList.toggle('current', percent < target && percent >= target - 25);
+    });
     if (elements.todayXP) elements.todayXP.textContent = formatNumber(g.stats?.todayXP || 0);
     if (elements.streakDays) elements.streakDays.textContent = g.streak || 0;
+    if (elements.longestStreak) elements.longestStreak.textContent = `${g.longestStreak || 0} ngày`;
   }
 
   function renderStats() {
-    if (!dashboardData?.gamification || !dashboardData?.chapters) return;
-
-    const g = dashboardData.gamification;
+    const g = dashboardData?.gamification || {};
+    const chapters = getDashboardChapters();
     const xp = g.totalXP || 0;
     const level = g.level || 1;
     const streak = g.streak || 0;
+    const earnedBadgeIds = getEarnedBadgeIds(g);
 
     if (elements.statXP) elements.statXP.textContent = formatNumber(xp);
     if (elements.statLevel) elements.statLevel.textContent = level;
     if (elements.statStreak) elements.statStreak.textContent = streak;
+    if (elements.statBadges) elements.statBadges.textContent = formatNumber(earnedBadgeIds.length);
 
     // Calculate completed lessons from chapters
     let totalLessons = 0;
     let completedLessons = 0;
-    dashboardData.chapters.forEach(c => {
-      totalLessons += c.totalLessons || 4;
-      completedLessons += Math.round((c.masteryPercent || 0) / 100 * (c.totalLessons || 4));
+    chapters.forEach(c => {
+      const chapterId = c.chapterId || c.id;
+      const chapterLessons = c.totalLessons || (typeof DEFAULT_MS_LESSONS !== 'undefined' ? DEFAULT_MS_LESSONS[chapterId]?.length : 0) || 0;
+      totalLessons += chapterLessons;
+      completedLessons += Math.round((c.masteryPercent || 0) / 100 * chapterLessons);
     });
 
     if (elements.statLessons) elements.statLessons.textContent = completedLessons;
@@ -210,7 +249,7 @@
     // Trends
     if (elements.xpTrend) elements.xpTrend.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="stat-trend-icon"><polyline points="23 6 13.5 15.5 8.5 10.5"/></svg>+${formatNumber(g.stats?.todayXP || 0)} hôm nay`;
     if (elements.levelTrend) {
-      const needed = g.xpToNextLevel - g.currentXP;
+      const needed = Math.max(0, (g.xpToNextLevel || 115) - (g.currentXP || 0));
       elements.levelTrend.textContent = `Cần ${formatNumber(needed)} XP để lên cấp ${level + 1}`;
     }
     if (elements.streakTrend) elements.streakTrend.textContent = `${streak} ngày liên tục`;
@@ -218,30 +257,33 @@
   }
 
   function renderChapters() {
-    if (!elements.chaptersGrid || !dashboardData?.chapters) return;
+    if (!elements.chaptersGrid) return;
 
     elements.chaptersGrid.innerHTML = '';
+    const chapters = getDashboardChapters();
 
-    dashboardData.chapters.forEach((chapter, index) => {
-      const mastery = chapter.masteryPercent || 0;
+    chapters.forEach((chapter, index) => {
+      const chapterId = chapter.chapterId || chapter.id;
+      const chapterTitle = chapter.chapterTitle || chapter.title || `Chương ${index + 1}`;
+      const chapterDesc = chapter.shortDesc || chapter.description || '';
+      const mastery = Math.min(100, Math.max(0, chapter.masteryPercent || 0));
       const levelsCompleted = chapter.levelsCompleted || 0;
-      const isLocked = index > 0 && (dashboardData.chapters[index - 1]?.masteryPercent || 0) < 70;
+      const isLocked = index > 0 && (chapters[index - 1]?.masteryPercent || 0) < 70;
+      const totalLevels = 5;
+      const hasProgress = levelsCompleted > 0 || mastery > 0;
+      const chapterHref = `pages/hanh-trinh.html?chapter=${encodeURIComponent(chapterId)}`;
 
       const card = createElement(`
-        <article class="chapter-card ${isLocked ? 'locked' : ''}" data-chapter="${chapter.chapterId}" style="animation-delay: ${index * 60}ms">
-          <div class="chapter-icon" style="background: var(--${['primary','success','accent','danger','secondary','warning'][index % 6]}); color: white;">
+        <article class="chapter-card dashboard-chapter-card ${isLocked ? 'locked' : ''}" data-chapter="${chapterId}" style="animation-delay: ${index * 60}ms">
+          <div class="chapter-icon">
             ${getIcon(chapter.chapterIcon || 'parabola')}
           </div>
-          <h3 class="chapter-title">${chapter.chapterTitle}</h3>
-          <p class="chapter-desc">${chapter.shortDesc || ''}</p>
+          <h3 class="chapter-title">${chapterTitle}</h3>
+          <p class="chapter-desc">${chapterDesc}</p>
           <div class="chapter-stats">
             <span class="chapter-stat">
               ${getIcon('book-open')}
-              <span>${chapter.totalLessons || 4} bài</span>
-            </span>
-            <span class="chapter-stat">
-              ${getIcon('trophy')}
-              <span>${chapter.totalLevels || 5} cấp độ</span>
+              <span>${chapter.totalLessons || (typeof DEFAULT_MS_LESSONS !== 'undefined' ? DEFAULT_MS_LESSONS[chapterId]?.length : 0) || 0} bài học</span>
             </span>
           </div>
           <div class="chapter-progress">
@@ -249,16 +291,13 @@
               <div class="progress-fill" style="width: ${mastery}%"></div>
             </div>
             <div class="chapter-progress-text">
+              <span>${levelsCompleted}/${totalLevels} cấp độ</span>
               <span>${mastery}% hoàn thành</span>
-              <span>${levelsCompleted}/${chapter.totalLevels || 5} cấp độ</span>
             </div>
           </div>
           <div class="chapter-actions">
-            <a href="${isLocked ? '#' : `hoc-toan.html?chapter=${chapter.chapterId}`}" class="btn btn-primary btn-sm ${isLocked ? 'disabled' : ''}" ${isLocked ? 'aria-disabled="true"' : ''}>
-              ${isLocked ? 'Đã khóa' : 'Vào học'}
-            </a>
-            <a href="${isLocked ? '#' : `hanh-trinh.html?chapter=${chapter.chapterId}`}" class="btn btn-outline-primary btn-sm ${isLocked ? 'disabled' : ''}" ${isLocked ? 'aria-disabled="true"' : ''}>
-              Luyện tập
+            <a href="${isLocked ? '#' : chapterHref}" class="btn btn-primary btn-sm ${isLocked ? 'disabled' : ''}" ${isLocked ? 'aria-disabled="true" tabindex="-1"' : ''}>
+              ${isLocked ? 'Đã khóa' : hasProgress ? 'Tiếp tục học' : 'Bắt đầu học'}
             </a>
           </div>
         </article>
@@ -266,6 +305,27 @@
 
       elements.chaptersGrid.appendChild(card);
     });
+  }
+
+  function renderAchievements() {
+    if (!elements.achievementsGrid) return;
+
+    const earnedBadgeIds = getEarnedBadgeIds(dashboardData?.gamification || {});
+    elements.achievementsGrid.innerHTML = DASHBOARD_BADGES.map(badge => {
+      const isEarned = earnedBadgeIds.includes(badge.id);
+      return `
+        <article class="dashboard-achievement-card ${isEarned ? 'is-earned' : 'is-locked'}">
+          <div class="dashboard-achievement-icon" aria-hidden="true">${getIcon(badge.icon)}</div>
+          <div class="dashboard-achievement-copy">
+            <h3>${badge.title}</h3>
+            <p>${badge.description}</p>
+          </div>
+          <span class="dashboard-achievement-status">
+            ${isEarned ? `${getIcon('check')}<span>Đã đạt</span>` : `${getIcon('lock')}<span>Chưa mở khóa</span>`}
+          </span>
+        </article>
+      `;
+    }).join('');
   }
 
   function renderSubsystems() {
@@ -283,7 +343,7 @@
           <p class="subsystem-desc">${sys.desc}</p>
           ${sys.enabled
             ? `<a href="${sys.href}" class="btn btn-${sys.color} btn-block">${sys.badge || 'Vào ngay'}</a>`
-            : `<span class="badge badge-neutral">${sys.badge || 'Sắp ra mắt'}</span>`
+            : `<span class="badge badge-neutral math-community-status"><svg class="icon-sprite" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-lock"/></svg>${sys.badge || 'Sắp ra mắt'}</span>`
           }
         </article>
       `);
@@ -301,7 +361,7 @@
           <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           <h3 class="empty-state-title">Chưa có hoạt động</h3>
           <p class="empty-state-message">Hãy bắt đầu học Toán 10 để xem tiến độ của bạn tại đây!</p>
-          <a href="hanh-trinh.html" class="btn btn-primary">Bắt đầu ngay</a>
+          <a href="pages/hanh-trinh.html" class="btn btn-primary">Bắt đầu ngay</a>
         </div>
       `;
       return;
@@ -419,6 +479,7 @@
     renderXPBar();
     renderStats();
     renderChapters();
+    renderAchievements();
     renderSubsystems();
     renderActivities();
     renderUserAvatar();
@@ -459,6 +520,7 @@
       renderXPBar();
       renderStats();
       renderChapters();
+      renderAchievements();
       renderActivities();
       renderUserAvatar();
     },

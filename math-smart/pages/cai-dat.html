@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Math Smart - Cài đặt cá nhân hóa trải nghiệm học tập">
   <title>Cài đặt - Math Smart</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/design-system.css">
   <link rel="stylesheet" href="../css/components.css">
 </head>
@@ -82,7 +79,7 @@
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
-        <button id="sidebarAuthBtn" class="btn btn-primary btn-sm" style="width:100%">Đăng nhập</button>
+        <button id="sidebarAuthBtn" class="btn btn-primary btn-sm btn-block">Đăng nhập</button>
       </div>
     </div>
   </aside>
@@ -92,11 +89,11 @@
       <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-label="Mở menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
-      <h1 class="page-title">Cài đặt</h1>
+      <h1 class="page-title page-title-with-icon"><svg class="icon-sprite page-title-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-level"/></svg>Cài đặt</h1>
       <div class="top-bar-actions">
-        <div class="xp-bar-container" id="topXPBar" style="width:200px;display:none">
+        <div class="xp-bar-container top-xp-bar" id="topXPBar">
           <div class="xp-bar">
-            <div class="xp-bar-fill" id="topXPFill" style="width:0%"></div>
+            <div class="xp-bar-fill" id="topXPFill"></div>
           </div>
           <div class="xp-bar-labels">
             <span class="xp-current" id="topXPCurrent">0</span>
@@ -286,12 +283,12 @@
             <div class="settings-card">
               <h3 class="settings-subtitle">Màu chủ đạo</h3>
               <div class="color-options" role="radiogroup" aria-label="Chọn màu chủ đạo">
-                <label class="color-option" data-color="blue"><input type="radio" name="accentColor" value="blue" class="color-radio"><span class="color-swatch" style="background:#3B82F6"></span><span>Xanh dương</span></label>
-                <label class="color-option" data-color="indigo"><input type="radio" name="accentColor" value="indigo" class="color-radio"><span class="color-swatch" style="background:#6366F1"></span><span>Chàm</span></label>
-                <label class="color-option" data-color="purple"><input type="radio" name="accentColor" value="purple" class="color-radio"><span class="color-swatch" style="background:#A855F7"></span><span>Tím</span></label>
-                <label class="color-option" data-color="teal"><input type="radio" name="accentColor" value="teal" class="color-radio"><span class="color-swatch" style="background:#14B8A6"></span><span>Xanh ngọc</span></label>
-                <label class="color-option" data-color="orange"><input type="radio" name="accentColor" value="orange" class="color-radio"><span class="color-swatch" style="background:#F97316"></span><span>Cam</span></label>
-                <label class="color-option" data-color="rose"><input type="radio" name="accentColor" value="rose" class="color-radio"><span class="color-swatch" style="background:#F43F5E"></span><span>Hồng</span></label>
+                <label class="color-option" data-color="blue"><input type="radio" name="accentColor" value="blue" class="color-radio"><span class="color-swatch" data-color="blue" aria-hidden="true"></span><span>Xanh dương</span></label>
+                <label class="color-option" data-color="indigo"><input type="radio" name="accentColor" value="indigo" class="color-radio"><span class="color-swatch" data-color="indigo" aria-hidden="true"></span><span>Chàm</span></label>
+                <label class="color-option" data-color="purple"><input type="radio" name="accentColor" value="purple" class="color-radio"><span class="color-swatch" data-color="purple" aria-hidden="true"></span><span>Tím</span></label>
+                <label class="color-option" data-color="teal"><input type="radio" name="accentColor" value="teal" class="color-radio"><span class="color-swatch" data-color="teal" aria-hidden="true"></span><span>Xanh ngọc</span></label>
+                <label class="color-option" data-color="orange"><input type="radio" name="accentColor" value="orange" class="color-radio"><span class="color-swatch" data-color="orange" aria-hidden="true"></span><span>Cam</span></label>
+                <label class="color-option" data-color="rose"><input type="radio" name="accentColor" value="rose" class="color-radio"><span class="color-swatch" data-color="rose" aria-hidden="true"></span><span>Hồng</span></label>
               </div>
             </div>
 
