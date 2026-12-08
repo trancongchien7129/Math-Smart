@@ -6,7 +6,7 @@
   <title>Phòng thí nghiệm Toán - Math Smart</title>
   <link rel="stylesheet" href="../css/design-system.css">
   <link rel="stylesheet" href="../css/components.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="../css/math-lab.css">
 </head>
 <body>
   <aside class="sidebar" id="sidebar" role="navigation" aria-label="Điều hướng chính"></aside>
@@ -49,14 +49,14 @@
       <header class="page-header">
         <div class="page-title-group">
           <h1 class="page-title page-title-with-icon"><svg class="icon-sprite page-title-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-flask"/></svg>Phòng thí nghiệm Toán</h1>
-          <p class="page-subtitle">Khám phá miền nghiệm bất phương trình, đồ thị hàm số, hình học và xác suất thống kê</p>
+          <p class="page-subtitle">Thử thay đổi hệ số để khám phá miền nghiệm bất phương trình bậc nhất hai ẩn.</p>
         </div>
       </header>
 
       <!-- Lab Tools Grid -->
       <section class="lab-tools-section" aria-labelledby="toolsTitle">
         <h2 id="toolsTitle" class="visually-hidden">Công cụ thí nghiệm</h2>
-        <div class="grid grid-cols-1 grid-cols-2 grid-cols-3 stagger-in" id="labToolsGrid">
+        <div class="lab-tool-list" id="labToolsGrid">
           <!-- Rendered by JS -->
         </div>
       </section>
@@ -82,7 +82,7 @@
       <section class="lab-guides-section" aria-labelledby="guidesTitle">
         <div class="section-header">
           <h2 id="guidesTitle" class="section-title">Hướng dẫn sử dụng</h2>
-          <p class="section-subtitle">Tìm hiểu cách sử dụng các công cụ thí nghiệm hiệu quả</p>
+          <p class="section-subtitle">Một vài thao tác để bắt đầu khám phá.</p>
         </div>
         <div class="accordion" id="guidesAccordion">
           <!-- Rendered by JS -->
@@ -96,8 +96,6 @@
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 
   <script src="../js/supabase.js"></script>
   <script src="../js/auth.js"></script>

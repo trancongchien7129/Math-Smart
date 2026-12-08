@@ -57,14 +57,6 @@ const MS_Gamification = (function() {
     weekend_warrior: { id: 'weekend_warrior', name: 'Cuối tuần hăng say', icon: '🏰', desc: 'Học cả thứ 7 và CN', xp: 200, rarity: 'rare' }
   };
 
-  // Rarity colors
-  const RARITY_COLORS = {
-    common: '#94A3B8',
-    rare: '#3B82F6',
-    epic: '#8B5CF6',
-    legendary: '#F59E0B'
-  };
-
   // State
   let state = {
     userId: null,
@@ -447,7 +439,9 @@ const MS_Gamification = (function() {
 
   // ============ UTILITIES ============
   function getRarityColor(rarity) {
-    return RARITY_COLORS[rarity] || RARITY_COLORS.common;
+    const rootStyle = getComputedStyle(document.documentElement);
+    return rootStyle.getPropertyValue(`--rarity-${rarity}`).trim()
+      || rootStyle.getPropertyValue('--rarity-common').trim();
   }
 
   function getBadgeInfo(badgeId) {

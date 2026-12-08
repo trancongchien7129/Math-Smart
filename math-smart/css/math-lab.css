@@ -1,0 +1,320 @@
+.lab-tools-section {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+}
+
+.lab-tool-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: var(--auth-shell-max-width);
+}
+
+.lab-tool-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: var(--space-5);
+  color: var(--text-primary);
+  text-align: left;
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: var(--motion-card-hover), border-color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.lab-tool-card:hover:not(:disabled) {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(calc(-1 * var(--motion-card-hover-offset)));
+}
+
+.lab-tool-card:focus-visible {
+  outline: var(--border-width-strong) solid var(--border-focus);
+  outline-offset: var(--space-1);
+}
+
+.lab-tool-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.lab-tool-icon {
+  display: grid;
+  place-items: center;
+  grid-row: span 3;
+  width: var(--space-10);
+  height: var(--space-10);
+  margin: 0;
+  color: var(--primary-deep);
+  background: var(--primary-bg);
+  border-radius: var(--radius-lg);
+}
+
+.lab-tool-icon svg {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+
+.lab-tool-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+}
+
+.lab-tool-desc {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.lab-tool-card:hover .lab-tool-icon {
+  color: var(--primary-deep);
+  background: var(--primary-bg);
+}
+
+.lab-tool-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lab-tool-tag {
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.lab-viewport-section {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.viewport-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.viewport-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-xl);
+  overflow-wrap: anywhere;
+}
+
+.viewport-container {
+  min-width: 0;
+}
+
+.lab-intro {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.inequality-simulator {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.inequality-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-4);
+}
+
+.inequality-control,
+.inequality-sign-control {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.inequality-control label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.inequality-control output {
+  color: var(--primary-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.inequality-control input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+}
+
+.inequality-control input[type="range"]:focus-visible,
+.inequality-sign-control .select:focus-visible {
+  outline: var(--border-width-strong) solid var(--border-focus);
+  outline-offset: var(--space-1);
+}
+
+.inequality-reset {
+  white-space: nowrap;
+}
+
+.inequality-formula {
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-primary);
+  text-align: center;
+  background: var(--bg-secondary);
+  border: var(--border-width) solid var(--border);
+  border-left: var(--border-width-strong) solid var(--primary);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.inequality-canvas-wrap {
+  overflow: hidden;
+  min-width: 0;
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.inequality-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.inequality-results {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.inequality-results-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+}
+
+.inequality-result-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.inequality-result-table th,
+.inequality-result-table td {
+  padding: var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.inequality-result-table th {
+  width: 34%;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.inequality-result-table td {
+  color: var(--text-primary);
+}
+
+.inequality-notice {
+  min-height: var(--space-6);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.lab-guides-section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.lab-guides-section .section-header {
+  margin: 0;
+}
+
+.lab-guides-section .accordion {
+  min-width: 0;
+}
+
+.lab-guides-section .guide-steps {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-5);
+  color: var(--text-secondary);
+  line-height: var(--line-height-normal);
+}
+
+.lab-guides-section .guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lab-guides-section .guide-actions .btn {
+  white-space: normal;
+}
+
+@media (max-width: 47.99rem) {
+  .inequality-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inequality-reset {
+    min-height: var(--space-10);
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .lab-viewport-section {
+    padding: var(--space-4);
+  }
+
+  .inequality-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inequality-result-table th {
+    width: 42%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-tool-card {
+    transition: none;
+  }
+}

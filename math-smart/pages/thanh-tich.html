@@ -1,256 +1,169 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Math Smart - Thành tích & Huy hiệu">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Theo dõi huy hiệu, thử thách và hành trình học Toán của bạn.">
   <title>Thành tích - Math Smart</title>
   <link rel="stylesheet" href="../css/design-system.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/achievements.css">
 </head>
 <body>
-  <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Điều hướng chính"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
-  <aside id="sidebar" class="sidebar" role="navigation" aria-label="Menu chính">
-    <div class="sidebar-header">
-      <a href="../index.html" class="sidebar-brand" aria-label="Math Smart - Trang chủ">
-        <span class="brand-icon">π</span>
-        <span class="brand-text">Math Smart</span>
-      </a>
-      <button id="sidebarCollapseBtn" class="icon-btn sidebar-collapse-btn" aria-label="Thu gọn sidebar" aria-expanded="false">
-        <svg class="icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-        <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  <header class="site-header" role="banner">
+    <div class="header-left">
+      <button class="header-menu-btn" id="headerMenuBtn" aria-label="Mở menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="hamburger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span>
+        <span class="close-icon hidden" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
       </button>
+      <a href="../index.html" class="header-logo" aria-label="Math Smart - Trang chủ">
+        <span class="header-logo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 2 5 5 5 9s3 7 7 7 7-3 7-7-3-7-7-7z"/><path d="M12 6v6l4 4"/></svg></span>
+        <span class="header-logo-text">Math Smart</span>
+      </a>
     </div>
-
-    <nav class="sidebar-nav" role="list" aria-label="Điều hướng chính">
-      <a href="../index.html" class="sidebar-link" role="listitem" data-page="dashboard">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        <span class="label">Tổng quan</span>
-        <span class="badge badge-primary sidebar-xp" id="sidebarXP">0 XP</span>
-      </a>
-      <a href="hoc-toan.html" class="sidebar-link" role="listitem" data-page="learning">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span class="label">Học Toán</span>
-      </a>
-      <a href="hanh-trinh.html" class="sidebar-link" role="listitem" data-page="learning-path">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        <span class="label">Hành trình</span>
-        <span class="badge badge-accent sidebar-next-level" id="sidebarNextLevel" style="display:none">Cấp 2</span>
-      </a>
-      <a href="lam-bai.html" class="sidebar-link" role="listitem" data-page="quiz">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-        <span class="label">Làm bài</span>
-      </a>
-      <a href="ban-do-nang-luc.html" class="sidebar-link" role="listitem" data-page="competency">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg>
-        <span class="label">Bản đồ năng lực</span>
-      </a>
-      <a href="so-tay-loi.html" class="sidebar-link" role="listitem" data-page="mistakes">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01"/><circle cx="12" cy="12" r="10"/></svg>
-        <span class="label">Sổ tay lỗi sai</span>
-        <span class="badge badge-warning sidebar-mistakes" id="sidebarMistakes" style="display:none">0</span>
-      </a>
-      <a href="phong-thi-nghiem.html" class="sidebar-link" role="listitem" data-page="lab">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a5 5 0 0 1 10 0v18a5 5 0 0 1-10 0V3z"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
-        <span class="label">Phòng thí nghiệm</span>
-      </a>
-      <a href="thanh-tich.html" class="sidebar-link active" role="listitem" data-page="achievements" aria-current="page">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
-        <span class="label">Thành tích</span>
-        <span class="badge badge-success sidebar-badges" id="sidebarBadges" style="display:none">0</span>
-      </a>
-      <a href="cai-dat.html" class="sidebar-link" role="listitem" data-page="settings">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span class="label">Cài đặt</span>
-      </a>
-    </nav>
-
-    <div class="sidebar-footer">
-      <div class="user-profile" id="userProfile">
-        <div class="user-avatar avatar-sm" id="userAvatar">?</div>
-        <div class="user-info">
-          <p class="user-name" id="userName">Khách</p>
-          <p class="user-level" id="userLevel">Cấp 1 · 0 XP</p>
-        </div>
-      </div>
-      <div class="sidebar-actions">
-        <button id="themeToggle" class="icon-btn" aria-label="Chuyển đổi chủ đề" title="Chủ đề">
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
-        <button id="sidebarAuthBtn" class="btn btn-primary btn-sm btn-block">Đăng nhập</button>
+    <div class="header-center">
+      <div class="header-search" role="search">
+        <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" class="header-search-input" placeholder="Tìm kiếm bài học, công thức..." aria-label="Tìm kiếm">
       </div>
     </div>
-  </aside>
+    <div class="header-right"></div>
+  </header>
 
-  <main id="mainContent" class="main-content" role="main">
-    <header class="top-bar">
-      <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-label="Mở menu" aria-expanded="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
-      <h1 class="page-title page-title-with-icon"><svg class="icon-sprite page-title-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-trophy"/></svg>Thành tích</h1>
-      <div class="top-bar-actions">
-        <div class="xp-bar-container top-xp-bar" id="topXPBar">
-          <div class="xp-bar">
-            <div class="xp-bar-fill" id="topXPFill"></div>
-          </div>
-          <div class="xp-bar-labels">
-            <span class="xp-current" id="topXPCurrent">0</span>
-            <span class="xp-separator">/</span>
-            <span class="xp-next" id="topXPNext">100</span>
-            <span class="xp-level" id="topXPLevel">Cấp 1</span>
+  <div class="page-layout" id="pageLayout">
+    <main class="page-content achievement-page" id="mainContent" role="main">
+      <header class="achievement-hero" aria-labelledby="achievementsTitle">
+        <div class="achievement-hero-copy">
+          <p class="achievement-eyebrow">HÀNH TRÌNH CỦA BẠN</p>
+          <h1 id="achievementsTitle">Mỗi nỗ lực đều đáng tự hào.</h1>
+          <p class="achievement-hero-description">Ghi nhận từng bài học, thử thách và bước tiến trên hành trình chinh phục Toán 10.</p>
+          <a class="achievement-hero-link" href="hoc-toan.html">
+            Tiếp tục học
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+        <div class="achievement-hero-art" aria-hidden="true">
+          <span class="achievement-orbit achievement-orbit-one"></span>
+          <span class="achievement-orbit achievement-orbit-two"></span>
+          <span class="achievement-medal">
+            <svg viewBox="0 0 64 64" fill="none">
+              <path d="m20 36-4 22 16-9 16 9-4-22" fill="currentColor" opacity=".3"/>
+              <circle cx="32" cy="27" r="21" fill="currentColor"/>
+              <circle cx="32" cy="27" r="15" stroke="var(--bg-card)" stroke-width="2" opacity=".75"/>
+              <path d="m32 16 3.4 6.9 7.6 1.1-5.5 5.4 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.4 7.6-1.1L32 16Z" fill="var(--bg-card)"/>
+            </svg>
+          </span>
+          <span class="achievement-spark achievement-spark-one">+</span>
+          <span class="achievement-spark achievement-spark-two">✦</span>
+        </div>
+      </header>
+
+      <section class="achievement-summary" aria-labelledby="achievementSummaryTitle">
+        <div class="achievement-section-heading">
+          <div>
+            <p class="achievement-eyebrow">NHỮNG DẤU MỐC</p>
+            <h2 id="achievementSummaryTitle">Bộ sưu tập của bạn</h2>
           </div>
         </div>
-        <div class="user-menu" id="userMenu">
-          <button class="user-menu-trigger icon-btn" aria-label="Menu người dùng" aria-expanded="false" aria-haspopup="true">
-            <div class="user-avatar avatar-sm" id="topUserAvatar">?</div>
-          </button>
-          <div class="user-dropdown" role="menu" aria-label="Tùy chọn người dùng">
-            <div class="dropdown-header">
-              <p class="dropdown-name" id="dropdownName">Khách</p>
-              <p class="dropdown-email" id="dropdownEmail">Chưa đăng nhập</p>
+        <div class="achievement-stats">
+          <article class="achievement-stat">
+            <span class="achievement-stat-icon total" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+            <span class="achievement-stat-copy"><strong id="statTotalBadges">0</strong><span>Huy hiệu đã nhận</span></span>
+          </article>
+          <article class="achievement-stat">
+            <span class="achievement-stat-icon rare" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><path d="m8.2 13.9-1.2 8.1 5-3 5 3-1.2-8.1"/></svg></span>
+            <span class="achievement-stat-copy"><strong id="statRareBadges">0</strong><span>Huy hiệu hiếm</span></span>
+          </article>
+          <article class="achievement-stat">
+            <span class="achievement-stat-icon epic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg></span>
+            <span class="achievement-stat-copy"><strong id="statEpicBadges">0</strong><span>Huy hiệu sử thi</span></span>
+          </article>
+          <article class="achievement-stat">
+            <span class="achievement-stat-icon legendary" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 7H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg></span>
+            <span class="achievement-stat-copy"><strong id="statLegendaryBadges">0</strong><span>Huy hiệu huyền thoại</span></span>
+          </article>
+        </div>
+      </section>
+
+      <div class="achievement-layout">
+        <section class="achievement-collection" aria-labelledby="collectionTitle">
+          <div class="achievement-section-heading collection-heading">
+            <div>
+              <p class="achievement-eyebrow">KHÁM PHÁ VÀ THU THẬP</p>
+              <h2 id="collectionTitle">Tất cả huy hiệu</h2>
             </div>
-            <div class="dropdown-divider"></div>
-            <a href="cai-dat.html" class="dropdown-item" role="menuitem" data-page="settings">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              Cài đặt
-            </a>
-            <div class="dropdown-divider"></div>
-            <button class="dropdown-item dropdown-signout" id="dropdownSignout" role="menuitem">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-              Đăng xuất
-            </button>
+            <span class="collection-note">Mở khóa bằng cách học và luyện tập</span>
           </div>
-        </div>
+          <div class="achievement-categories" id="categoryTabs" role="tablist" aria-label="Lọc huy hiệu theo danh mục"></div>
+          <div id="achievementPanel" role="tabpanel" aria-labelledby="achievement-tab-all" tabindex="0">
+            <div class="achievement-grid" id="achievementsGrid" role="list" aria-label="Danh sách huy hiệu"></div>
+            <div class="error-state hidden" id="achievementsError" role="alert">
+              <svg class="icon-sprite" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-close"/></svg>
+              <div><p class="error-state-title">Không thể tải thành tích</p><p>Hãy thử tải lại trang. Tiến độ đã lưu trên thiết bị vẫn được giữ nguyên.</p></div>
+            </div>
+            <div class="empty-state hidden" id="emptyAchievements" role="status" aria-live="polite">
+              <svg class="icon-sprite empty-state-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-trophy"/></svg>
+              <h3 class="empty-state-title">Chưa có huy hiệu nào trong danh mục này</h3>
+              <p class="empty-state-message">Hãy học tập để mở khóa huy hiệu đầu tiên!</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="achievement-sidebar" aria-label="Tiến độ và xếp hạng">
+          <section class="achievement-panel next-badge-section" aria-labelledby="nextBadgeTitle">
+            <div class="achievement-panel-heading">
+              <div>
+                <p class="achievement-eyebrow">MỤC TIÊU KẾ TIẾP</p>
+                <h2 id="nextBadgeTitle">Huy hiệu sắp tới</h2>
+              </div>
+              <span class="panel-heading-mark" aria-hidden="true">↗</span>
+            </div>
+            <div class="next-badge-content" id="nextBadgeCard"></div>
+          </section>
+
+          <section class="achievement-panel leaderboard-section" aria-labelledby="leaderboardTitle">
+            <div class="achievement-panel-heading">
+              <div>
+                <p class="achievement-eyebrow">CỘNG ĐỒNG</p>
+                <h2 id="leaderboardTitle">Bảng xếp hạng</h2>
+              </div>
+              <span class="leaderboard-demo-label">MINH HỌA</span>
+            </div>
+            <p class="leaderboard-note">Thành viên nổi bật theo điểm kinh nghiệm.</p>
+            <div class="leaderboard-list" id="leaderboardList" role="list" aria-label="Bảng xếp hạng minh họa"></div>
+          </section>
+        </aside>
       </div>
-    </header>
 
-    <div class="page-content">
-      <!-- Achievement Summary -->
-      <section class="achievement-summary" aria-labelledby="summaryTitle">
-        <h2 id="summaryTitle" class="visually-hidden">Tóm tắt thành tích</h2>
-        <div class="grid grid-cols-1 grid-cols-4 stagger-in" id="achievementStats">
-          <article class="stat-card">
-            <div class="stat-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-            <div class="stat-content">
-              <p class="stat-value" id="statTotalBadges">0</p>
-              <p class="stat-label">Tổng huy hiệu</p>
-            </div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-icon warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8 2 5 5 5 9s3 7 7 7 7-3 7-7-3-7-7-7z"/><path d="M12 6v6l4 4"/></svg></div>
-            <div class="stat-content">
-              <p class="stat-value" id="statRareBadges">0</p>
-              <p class="stat-label">Huy hiệu hiếm</p>
-            </div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
-            <div class="stat-content">
-              <p class="stat-value" id="statEpicBadges">0</p>
-              <p class="stat-label">Huy hiệu sử thi</p>
-            </div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-icon danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 2.5-2 2.5-2 5h.01"/><path d="M18 14.66V17c0 2.5-2 2.5-2 5h.01"/></svg></div>
-            <div class="stat-content">
-              <p class="stat-value" id="statLegendaryBadges">0</p>
-              <p class="stat-label">Huy hiệu huyền thoại</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- Progress to Next Badge -->
-      <section class="next-badge-section" aria-labelledby="nextBadgeTitle">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Huy hiệu sắp tới</h3>
+      <section class="achievement-panel daily-challenges-section" aria-labelledby="dailyTitle">
+        <div class="achievement-panel-heading daily-heading">
+          <div>
+            <p class="achievement-eyebrow">MỖI NGÀY MỘT BƯỚC TIẾN</p>
+            <h2 id="dailyTitle">Thử thách hàng ngày</h2>
           </div>
-          <div class="card-body" id="nextBadgeCard">
-            <div class="next-badge-placeholder">
-              <div class="placeholder-shimmer"></div>
-            </div>
-          </div>
+          <p class="daily-intro">Hoàn thành thử thách để tích lũy thêm XP.</p>
         </div>
+        <div class="challenge-grid" id="dailyChallengesGrid" role="list" aria-label="Các thử thách hàng ngày"></div>
       </section>
+    </main>
+  </div>
 
-      <!-- Category Tabs -->
-      <section class="achievement-categories" aria-labelledby="categoriesTitle">
-        <h2 id="categoriesTitle" class="visually-hidden">Danh mục huy hiệu</h2>
-        <div class="tab-list" id="categoryTabs" role="tablist" aria-label="Danh mục huy hiệu"></div>
-      </section>
-
-      <!-- Achievements Grid -->
-      <section class="achievements-grid-section" aria-labelledby="gridTitle">
-        <h2 id="gridTitle" class="visually-hidden">Danh sách huy hiệu</h2>
-        <div class="grid grid-cols-1 grid-cols-2 grid-cols-4 stagger-in" id="achievementsGrid" role="list"></div>
-        <div class="error-state hidden" id="achievementsError" role="alert">
-          <svg class="icon-sprite" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-close"/></svg>
-          <div><p class="error-state-title">Không thể tải thành tích</p><p>Hãy thử tải lại trang. Tiến độ đã lưu trên thiết bị vẫn được giữ nguyên.</p></div>
-        </div>
-        <div class="empty-state hidden" id="emptyAchievements" role="status" aria-live="polite">
-          <svg class="icon-sprite empty-state-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-trophy"/></svg>
-          <h3 class="empty-state-title">Chưa có huy hiệu nào trong danh mục này</h3>
-          <p class="empty-state-message">Hãy học tập để mở khóa huy hiệu đầu tiên!</p>
-        </div>
-      </section>
-
-      <!-- Leaderboard -->
-      <section class="leaderboard-section" aria-labelledby="leaderboardTitle">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Bảng xếp hạng</h3>
-            <span class="badge badge-neutral">MẪU</span>
-          </div>
-          <div class="card-body">
-            <div class="leaderboard-list" id="leaderboardList" role="list"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Daily Challenges -->
-      <section class="daily-challenges-section" aria-labelledby="dailyTitle">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Thử thách hàng ngày</h3>
-          </div>
-          <div class="card-body">
-            <div class="grid grid-cols-1 grid-cols-2 grid-cols-3 stagger-in" id="dailyChallengesGrid" role="list"></div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <nav id="bottomNav" class="bottom-nav" role="navigation" aria-label="Điều hướng di động">
-    <a href="../index.html" class="bottom-nav-item" data-page="dashboard">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      <span>Tổng quan</span>
-    </a>
-    <a href="hoc-toan.html" class="bottom-nav-item" data-page="learning">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-      <span>Học Toán</span>
-    </a>
-    <a href="hanh-trinh.html" class="bottom-nav-item" data-page="learning-path">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-      <span>Hành trình</span>
-    </a>
-    <a href="lam-bai.html" class="bottom-nav-item" data-page="quiz">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-      <span>Làm bài</span>
-    </a>
-    <a href="cai-dat.html" class="bottom-nav-item" data-page="settings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>Cài đặt</span>
-    </a>
-  </nav>
-
-  <div id="toastContainer" class="toast-container" role="region" aria-live="polite" aria-label="Thông báo"></div>
+  <nav class="bottom-nav" id="bottomNav" role="navigation" aria-label="Điều hướng nhanh"></nav>
+  <div class="toast-container" id="toastContainer" role="region" aria-live="polite" aria-label="Thông báo"></div>
 
   <script src="../js/supabase.js"></script>
+  <script src="../js/auth.js"></script>
   <script src="../js/navigation.js"></script>
   <script src="../js/thanh-tich.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.MS_Achievements) {
+        window.MS_Achievements.init();
+      }
+    });
+  </script>
 </body>
 </html>

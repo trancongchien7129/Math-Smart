@@ -1,0 +1,790 @@
+.learning-page {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+  width: 100%;
+}
+
+.learning-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  min-width: 0;
+  padding: var(--space-6);
+  background: linear-gradient(120deg, var(--bg-card), var(--bg-secondary));
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.learning-hero-copy {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.learning-eyebrow {
+  margin: 0;
+  color: var(--primary);
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+  line-height: var(--line-height-tight);
+}
+
+.learning-title,
+.learning-section-title,
+.learning-reader-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 800;
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.learning-title {
+  font-size: var(--font-size-4xl);
+}
+
+.learning-intro,
+.learning-chapter-description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+}
+
+.learning-summary {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.learning-summary-item {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.learning-summary-value {
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: var(--line-height-tight);
+}
+
+.learning-summary-label {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.learning-summary-divider {
+  align-self: stretch;
+  width: var(--border-width);
+  background: var(--border);
+}
+
+.learning-view {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.learning-section-heading,
+.learning-chapter-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.learning-section-heading > div,
+.learning-chapter-heading > div {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.learning-section-title {
+  font-size: var(--font-size-2xl);
+}
+
+.learning-section-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.learning-chapter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.learning-chapter-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  transition: var(--motion-card-hover);
+}
+
+.learning-chapter-card:hover,
+.learning-chapter-card:focus-within {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(calc(-1 * var(--motion-card-hover-offset)));
+}
+
+.learning-chapter-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.learning-chapter-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: var(--space-10);
+  height: var(--space-10);
+  color: var(--primary-deep);
+  background: var(--primary-bg);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+}
+
+.learning-lesson-index svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.learning-chapter-state,
+.learning-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.learning-status[data-state="completed"] {
+  color: var(--success);
+}
+
+.learning-status[data-state="completed"] .learning-state-dot {
+  background: var(--success);
+}
+
+.learning-status[data-state="in-progress"] {
+  color: var(--primary-deep);
+}
+
+.learning-state-dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  background: var(--primary);
+  border-radius: var(--radius-full);
+}
+
+.learning-chapter-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.learning-chapter-copy {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.learning-chapter-copy p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.learning-progress-meta,
+.learning-reading-progress-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.learning-progress-track {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: var(--space-2);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-full);
+}
+
+.learning-progress-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--primary);
+  border-radius: inherit;
+  transition: width var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.learning-progress-fill[data-complete="true"] {
+  background: var(--success);
+}
+
+.learning-chapter-cta {
+  justify-self: start;
+}
+
+.learning-back-button {
+  justify-self: start;
+  padding-inline: var(--space-2);
+}
+
+.learning-back-button svg,
+.learning-reader-navigation svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.learning-chapter-heading {
+  align-items: center;
+  padding: var(--space-5);
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+.learning-chapter-progress {
+  display: grid;
+  flex: 0 0 min(100%, var(--auth-card-max-width));
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.learning-lesson-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learning-lesson-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-4);
+  color: inherit;
+  text-align: left;
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: var(--motion-card-hover);
+}
+
+.learning-lesson-card:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(calc(-1 * var(--motion-card-hover-offset)));
+}
+
+.learning-lesson-card:focus-visible,
+.learning-example summary:focus-visible {
+  outline: var(--border-width-strong) solid var(--border-focus);
+  outline-offset: var(--space-1);
+}
+
+.learning-lesson-index {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: var(--space-8);
+  height: var(--space-8);
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: 800;
+}
+
+.learning-lesson-card[data-state="completed"] .learning-lesson-index {
+  color: var(--text-inverse);
+  background: var(--success);
+}
+
+.learning-lesson-copy {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.learning-lesson-title {
+  color: var(--text-primary);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.learning-lesson-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.learning-lesson-progress {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-2);
+  min-width: var(--space-10);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.learning-lesson-progress .learning-progress-track {
+  width: var(--space-10);
+}
+
+.learning-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+  background: var(--bg-card);
+  border: var(--border-width) dashed var(--border);
+  border-radius: var(--radius-xl);
+}
+
+.learning-empty-mark {
+  display: grid;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  color: var(--primary);
+  background: var(--primary-bg);
+  border-radius: var(--radius-lg);
+}
+
+.learning-empty-mark svg {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+
+.learning-empty-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+}
+
+.learning-empty-message {
+  max-width: var(--auth-card-max-width);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.learning-reader-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.learning-reader {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: var(--auth-shell-max-width);
+  padding: var(--space-5);
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.learning-reader-header {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+  border-bottom: var(--border-width) solid var(--border);
+}
+
+.learning-reader-title {
+  font-size: var(--font-size-3xl);
+}
+
+.learning-reader-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.learning-reader-xp {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.learning-reading-progress {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.learning-reader-content {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+}
+
+.learning-content-section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.learning-content-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  line-height: var(--line-height-tight);
+}
+
+.learning-content-title::before {
+  width: var(--space-1);
+  height: var(--space-5);
+  background: var(--primary);
+  border-radius: var(--radius-full);
+  content: "";
+}
+
+.learning-content-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--text-secondary);
+}
+
+.learning-content-list li {
+  padding-left: var(--space-1);
+}
+
+.learning-content-section p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.learning-formula-list {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.learning-formula-card {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  color: var(--text-primary);
+  background: var(--accent-bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.learning-formula-label {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.learning-math-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+
+.learning-math-scroll:focus-visible {
+  outline: var(--border-width-strong) solid var(--border-focus);
+  outline-offset: var(--space-1);
+}
+
+.learning-math-scroll .katex-display {
+  margin: 0;
+  padding-block: var(--space-1);
+  text-align: left;
+}
+
+.learning-example-list {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.learning-example {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bg-secondary);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.learning-example summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--space-10);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.learning-example summary::marker {
+  color: var(--primary);
+}
+
+.learning-example-action {
+  color: var(--primary-deep);
+  font-size: var(--font-size-xs);
+}
+
+.learning-example-prompt,
+.learning-example-solution {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  color: var(--text-secondary);
+}
+
+.learning-example-prompt {
+  border-bottom: var(--border-width) solid var(--border);
+}
+
+.learning-example-prompt p,
+.learning-example-solution p {
+  margin: 0;
+}
+
+.learning-example-label {
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 800;
+}
+
+.learning-reader-aside {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--bg-secondary);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+.learning-aside-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 800;
+}
+
+.learning-practice-link {
+  justify-self: stretch;
+  white-space: normal;
+}
+
+.learning-practice-link svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.learning-reader-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.learning-reader-navigation .btn {
+  min-width: 0;
+  padding-inline: var(--space-2);
+  white-space: normal;
+}
+
+.learning-completion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--border);
+}
+
+.learning-completion-copy {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.learning-toast-xp {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+@media (min-width: 48rem) {
+  .learning-chapter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .learning-reader {
+    padding: var(--space-8);
+  }
+
+  .learning-reader-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.55fr);
+  }
+
+  .learning-reader-aside {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-4));
+  }
+}
+
+@media (min-width: 75rem) {
+  .learning-chapter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .learning-page {
+    gap: var(--space-6);
+  }
+
+  .learning-hero {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: var(--space-5);
+  }
+
+  .learning-title {
+    font-size: var(--font-size-3xl);
+  }
+
+  .learning-summary {
+    width: 100%;
+  }
+
+  .learning-section-heading,
+  .learning-chapter-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .learning-chapter-progress {
+    width: 100%;
+    flex-basis: auto;
+  }
+
+  .learning-lesson-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .learning-lesson-progress {
+    grid-column: 2;
+    grid-row: 2;
+    justify-items: start;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+  }
+
+  .learning-lesson-progress .learning-progress-track {
+    width: 100%;
+  }
+
+  .learning-reader {
+    gap: var(--space-5);
+    padding: var(--space-4);
+  }
+
+  .learning-reader-title {
+    font-size: var(--font-size-2xl);
+  }
+
+  .learning-reader-layout {
+    gap: var(--space-4);
+  }
+
+  .learning-completion {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learning-chapter-card,
+  .learning-lesson-card,
+  .learning-progress-fill {
+    transition: none;
+  }
+}

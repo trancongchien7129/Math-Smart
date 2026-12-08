@@ -6,7 +6,7 @@
   <title>Bản đồ năng lực - Math Smart</title>
   <link rel="stylesheet" href="../css/design-system.css">
   <link rel="stylesheet" href="../css/components.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="../css/competency-map.css">
 </head>
 <body>
   <aside class="sidebar" id="sidebar" role="navigation" aria-label="Điều hướng chính"></aside>
@@ -59,8 +59,8 @@
         </div>
       </header>
 
-      <div class="map-mode-controls card" role="group" aria-label="Chế độ xem bản đồ năng lực">
-        <span class="map-mode-label">Chế độ:</span>
+      <div class="mastery-toolbar" role="group" aria-label="Phạm vi bản đồ năng lực">
+        <span class="mastery-toolbar-label">Xem:</span>
         <div class="btn-group" role="group" aria-label="Chọn phạm vi">
           <button type="button" class="btn btn-secondary active" id="overallModeBtn" aria-pressed="true">Tổng thể</button>
           <button type="button" class="btn btn-secondary" id="chapterModeBtn" aria-pressed="false">Theo chương</button>
@@ -70,71 +70,64 @@
           <option value="">Chọn chương</option>
         </select>
       </div>
-      <div class="error-state hidden" id="competencyError" role="alert">
-        <svg class="icon-sprite" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-close"/></svg>
-        <div><p class="error-state-title">Đã xảy ra sự cố khi tải dữ liệu</p><p>Hãy tải lại trang. Dữ liệu hiện có trên thiết bị không bị thay đổi.</p></div>
-      </div>
 
-      <!-- Overall Competency Radar -->
-      <section class="radar-section" aria-labelledby="radarTitle">
+      <div class="mastery-error hidden" id="competencyError" role="alert"></div>
+
+      <section class="mastery-summary" aria-labelledby="masterySummaryTitle">
         <div class="section-header">
-          <h2 id="radarTitle" class="section-title">Tổng quan năng lực</h2>
-          <p class="section-subtitle">5 trục năng lực chính của Toán 10</p>
-        </div>
-        <div class="card">
-          <div class="card-body">
-            <div class="radar-chart-container" id="radarChart">
-              <canvas id="radarCanvas" width="400" height="400" aria-label="Biểu đồ radar năng lực"></canvas>
-            </div>
-            <div class="radar-legend" id="radarLegend"></div>
-            <div class="empty-state hidden" id="radarEmpty" role="status">
-              <svg class="icon-sprite empty-state-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-chart"/></svg>
-              <h3 class="empty-state-title">Chưa có dữ liệu tiến độ</h3>
-              <p class="empty-state-message">Hoàn thành bài luyện tập để xem biểu đồ năng lực của bạn.</p>
-            </div>
+          <div>
+            <h2 id="masterySummaryTitle" class="section-title">Tổng quan năng lực</h2>
+            <p class="section-subtitle" id="masteryScopeLabel">Tất cả chương</p>
           </div>
         </div>
+        <div class="mastery-stat-grid">
+          <article class="mastery-stat-card">
+            <span class="mastery-stat-label">Mức thành thạo</span>
+            <strong class="mastery-stat-value" id="overallMastery">Chưa có dữ liệu</strong>
+            <span class="mastery-stat-note" id="overallMasteryNote">Hãy luyện tập để bắt đầu theo dõi.</span>
+          </article>
+          <article class="mastery-stat-card">
+            <span class="mastery-stat-label">Bài đã học</span>
+            <strong class="mastery-stat-value" id="lessonsStudied">0</strong>
+            <span class="mastery-stat-note" id="lessonsStudiedNote">trên 0 bài trong phạm vi này</span>
+          </article>
+          <article class="mastery-stat-card">
+            <span class="mastery-stat-label">Độ chính xác khi luyện</span>
+            <strong class="mastery-stat-value" id="practiceAccuracy">—</strong>
+            <span class="mastery-stat-note" id="practiceAnswers">Chưa có câu trả lời</span>
+          </article>
+        </div>
       </section>
 
-      <!-- Competency Map (Interactive) -->
-      <section class="competency-map-section" aria-labelledby="mapTitle">
+      <section class="mastery-map-section" aria-labelledby="mapTitle">
         <div class="section-header">
-          <h2 id="mapTitle" class="section-title">Bản đồ chuyên đề</h2>
-          <p class="section-subtitle">Click vào nút để xem chi tiết và ôn tập</p>
-        </div>
-        <div class="card">
-          <div class="card-body">
-            <div class="competency-map" id="competencyMap" role="application" aria-label="Bản đồ năng lực tương tác">
-              <!-- Rendered by JS -->
-            </div>
-            <div class="empty-state hidden" id="competencyMapEmpty" role="status">
-              <svg class="icon-sprite empty-state-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-chart"/></svg>
-              <h3 class="empty-state-title">Chưa có dữ liệu năng lực</h3>
-              <p class="empty-state-message">Bản đồ sẽ cập nhật sau khi bạn hoàn thành bài luyện tập.</p>
-            </div>
+          <div>
+            <h2 id="mapTitle" class="section-title">Bản đồ chuyên đề</h2>
+            <p class="section-subtitle">Chọn một chủ đề để xem kết quả và bài nên ôn.</p>
           </div>
         </div>
+        <div class="mastery-legend" aria-label="Chú giải mức độ">
+          <span class="mastery-legend-item" data-status="not-started"><span class="mastery-legend-mark" aria-hidden="true"></span>Chưa học</span>
+          <span class="mastery-legend-item" data-status="learning"><span class="mastery-legend-mark" aria-hidden="true"></span>Đang học</span>
+          <span class="mastery-legend-item" data-status="solid"><span class="mastery-legend-mark" aria-hidden="true"></span>Vững</span>
+          <span class="mastery-legend-item" data-status="mastered"><span class="mastery-legend-mark" aria-hidden="true"></span>Thành thạo</span>
+        </div>
+        <div class="mastery-topic-list" id="competencyMap" aria-live="polite"></div>
+        <div class="mastery-empty hidden" id="competencyMapEmpty" role="status">
+          <svg class="icon-sprite" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-book"/></svg>
+          <h3>Chương này chưa có bài học</h3>
+          <p>Nội dung sẽ xuất hiện khi có tài liệu học tập.</p>
+        </div>
       </section>
 
-      <!-- Weak Areas & Recommendations -->
-      <section class="recommendations-section" aria-labelledby="recTitle">
+      <section class="mastery-recommendations hidden" id="recommendationsSection" aria-labelledby="recTitle">
         <div class="section-header">
-          <h2 id="recTitle" class="section-title">Gợi ý ôn tập</h2>
-          <p class="section-subtitle">Dựa trên lịch sử làm bài của bạn</p>
+          <div>
+            <h2 id="recTitle" class="section-title">Gợi ý ôn tập</h2>
+            <p class="section-subtitle">Ưu tiên chủ đề có kết quả cần cải thiện.</p>
+          </div>
         </div>
-        <div class="grid grid-cols-1 grid-cols-2 grid-cols-3" id="recommendationsGrid">
-          <!-- Rendered by JS -->
-        </div>
-      </section>
-
-      <!-- Detailed Breakdown -->
-      <section class="breakdown-section" aria-labelledby="breakdownTitle">
-        <div class="section-header">
-          <h2 id="breakdownTitle" class="section-title">Chi tiết theo chương</h2>
-        </div>
-        <div class="card" id="breakdownList">
-          <!-- Rendered by JS -->
-        </div>
+        <div class="mastery-recommendation-list" id="recommendationsGrid"></div>
       </section>
     </main>
   </div>
@@ -144,15 +137,11 @@
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 
   <script src="../js/supabase.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/navigation.js"></script>
   <script src="../data/lessons.js"></script>
-  <script src="../data/questions.js"></script>
   <script src="../js/ban-do-nang-luc.js"></script>
 
   <script>

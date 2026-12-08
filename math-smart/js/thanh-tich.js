@@ -17,11 +17,11 @@
     { id: 'all_lessons', category: 'learning', name: 'Chinh phục Toán 10', description: 'Hoàn thành tất cả 14 bài học', icon: 'trophy', rarity: 'legendary', xp: 500, condition: { type: 'lessons_completed', value: 14 } },
 
     // Chapter Mastery
-    { id: 'chapter_1_master', category: 'mastery', name: 'Bậc thầy Hàm số', description: 'Hoàn thành Chương 1: Hàm số bậc 1 & 2', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 1 } },
-    { id: 'chapter_2_master', category: 'mastery', name: 'Bậc thầy Mũ & Logarit', description: 'Hoàn thành Chương 2: Hàm số mũ và logarit', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 2 } },
-    { id: 'chapter_3_master', category: 'mastery', name: 'Bậc thầy Lượng giác', description: 'Hoàn thành Chương 3: Lượng giác', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 3 } },
-    { id: 'chapter_4_master', category: 'mastery', name: 'Bậc thầy Xác suất', description: 'Hoàn thành Chương 4: Tổ hợp và Xác suất', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 4 } },
-    { id: 'chapter_5_master', category: 'mastery', name: 'Bậc thầy Hình học', description: 'Hoàn thành Chương 5: Hình học phẳng', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 5 } },
+    { id: 'chapter_1_master', category: 'mastery', name: 'Bậc thầy Mệnh đề và tập hợp', description: 'Hoàn thành Chương I: Mệnh đề và tập hợp', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 1 } },
+    { id: 'chapter_2_master', category: 'mastery', name: 'Bậc thầy Bất phương trình', description: 'Hoàn thành Chương II: Bất phương trình và hệ bất phương trình bậc nhất hai ẩn', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 2 } },
+    { id: 'chapter_3_master', category: 'mastery', name: 'Bậc thầy Hệ thức lượng', description: 'Hoàn thành Chương III: Hệ thức lượng trong tam giác', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 3 } },
+    { id: 'chapter_4_master', category: 'mastery', name: 'Bậc thầy Vectơ', description: 'Hoàn thành Chương IV: Vectơ', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 4 } },
+    { id: 'chapter_5_master', category: 'mastery', name: 'Bậc thầy Thống kê', description: 'Hoàn thành Chương V: Các số đặc trưng của mẫu số liệu không ghép nhóm', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 5 } },
 
     // Streaks
     { id: 'streak_3', category: 'streak', name: 'Khởi động', description: 'Học liên tục 3 ngày', icon: 'calendar', rarity: 'common', xp: 50, condition: { type: 'streak', value: 3 } },
@@ -266,7 +266,7 @@
     elements.nextBadgeCard.innerHTML = `
       <div class="next-badge-progress">
         <div class="next-badge-header">
-          <div class="achievement-icon ${next.rarity}" style="background: var(--${next.rarity === 'legendary' ? 'accent' : next.rarity})-bg; color: var(--${next.rarity === 'legendary' ? 'accent' : next.rarity});">
+          <div class="achievement-icon ${next.rarity}" aria-hidden="true">
             ${getIcon(next.icon)}
           </div>
           <div class="next-badge-info">
@@ -275,7 +275,7 @@
             <span class="badge badge-${next.rarity}">${RARITY_LABELS[next.rarity]}</span>
           </div>
         </div>
-        <div class="progress-bar next-badge-bar">
+        <div class="progress-bar next-badge-bar" role="progressbar" aria-label="Tiến độ mở khóa ${next.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
           <div class="progress-fill" style="width: ${progress}%"></div>
         </div>
         <div class="next-badge-meta">
@@ -290,18 +290,39 @@
     if (!elements.categoryTabs) return;
 
     elements.categoryTabs.innerHTML = CATEGORIES.map((cat, index) => `
-      <button class="tab ${cat.id === currentCategory ? 'active' : ''}" data-category="${cat.id}" role="tab" aria-selected="${cat.id === currentCategory}" style="animation-delay: ${index * 40}ms">
-        ${getIcon(cat.icon)} ${cat.name}
+      <button type="button" class="tab ${cat.id === currentCategory ? 'active' : ''}" id="achievement-tab-${cat.id}" data-category="${cat.id}" role="tab" aria-controls="achievementPanel" aria-selected="${cat.id === currentCategory}" tabindex="${cat.id === currentCategory ? '0' : '-1'}" style="animation-delay: ${index * 40}ms">
+        <span aria-hidden="true">${getIcon(cat.icon)}</span> ${cat.name}
       </button>
     `).join('');
+    const panel = document.getElementById('achievementPanel');
+    if (panel) panel.setAttribute('aria-labelledby', `achievement-tab-${currentCategory}`);
 
     elements.categoryTabs.querySelectorAll('.tab').forEach(btn => {
       btn.addEventListener('click', () => {
-        currentCategory = btn.dataset.category;
-        renderCategoryTabs();
-        renderAchievements();
+        selectCategory(btn.dataset.category);
+      });
+      btn.addEventListener('keydown', (event) => {
+        const tabs = Array.from(elements.categoryTabs.querySelectorAll('[role="tab"]'));
+        const currentIndex = tabs.indexOf(btn);
+        let nextIndex = currentIndex;
+
+        if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        else return;
+
+        event.preventDefault();
+        tabs[nextIndex].click();
       });
     });
+  }
+
+  function selectCategory(categoryId) {
+    currentCategory = categoryId;
+    renderCategoryTabs();
+    renderAchievements();
+    elements.categoryTabs?.querySelector(`[data-category="${currentCategory}"]`)?.focus();
   }
 
   function renderAchievements() {
@@ -324,22 +345,22 @@
       const progress = unlocked ? 100 : getProgress(achievement);
 
       return `
-        <article class="achievement-card ${unlocked ? '' : 'locked'}" style="animation-delay: ${index * 60}ms">
-          <div class="achievement-rarity ${achievement.rarity}">${RARITY_LABELS[achievement.rarity].charAt(0)}</div>
-          <div class="achievement-icon ${achievement.rarity}" style="background: var(--${achievement.rarity === 'legendary' ? 'accent' : achievement.rarity})-bg; color: var(--${achievement.rarity === 'legendary' ? 'accent' : achievement.rarity});">
+        <article class="achievement-card ${unlocked ? '' : 'locked'}" role="listitem" style="animation-delay: ${index * 60}ms">
+          <div class="achievement-rarity ${achievement.rarity}" role="img" aria-label="Độ hiếm: ${RARITY_LABELS[achievement.rarity]}">${RARITY_LABELS[achievement.rarity].charAt(0)}</div>
+          <div class="achievement-icon ${achievement.rarity}" aria-hidden="true">
             ${unlocked ? getIcon('check') : getIcon(achievement.icon)}
           </div>
           <h3 class="achievement-title">${achievement.name}</h3>
           <p class="achievement-desc">${achievement.description}</p>
           <div class="achievement-progress">
-            <div class="progress-bar">
+            <div class="progress-bar" role="progressbar" aria-label="Tiến độ ${achievement.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
               <div class="progress-fill ${achievement.rarity}" style="width: ${progress}%"></div>
             </div>
             <span>${progress}%</span>
           </div>
           <div class="achievement-xp">${achievement.xp} XP</div>
           <div class="achievement-status">
-            ${unlocked ? `${getIcon('check')}<span>Đã nhận</span>` : `${getIcon('lock')}<span>Chưa mở khóa</span>`}
+            ${unlocked ? `<span aria-hidden="true">${getIcon('check')}</span><span>Đã nhận</span>` : `<span aria-hidden="true">${getIcon('lock')}</span><span>Chưa mở khóa</span>`}
           </div>
           ${unlocked && getUnlockedAt(achievement.id) ? `
             <div class="achievement-unlocked-at">Mở khóa: ${new Date(getUnlockedAt(achievement.id)).toLocaleDateString('vi-VN')}</div>
@@ -367,10 +388,10 @@
     ];
 
     elements.leaderboardList.innerHTML = leaderboard.map((user, index) => `
-      <div class="leaderboard-item ${index < 3 ? 'top-3' : ''}">
+      <div class="leaderboard-item ${index < 3 ? 'top-3' : ''}" role="listitem">
         <div class="leaderboard-rank ${index < 3 ? `rank-${index + 1}` : ''}">${user.rank}</div>
-        <div class="leaderboard-avatar">
-          <div class="avatar ${index < 3 ? 'avatar-lg' : 'avatar-md'}" style="background: ${index === 0 ? `linear-gradient(135deg, ${getToken('--reward')}, ${getToken('--accent-bg')})` : index === 1 ? `linear-gradient(135deg, ${getToken('--border')}, ${getToken('--bg-secondary')})` : index === 2 ? `linear-gradient(135deg, ${getToken('--rank-bronze')}, ${getToken('--accent')})` : getToken('--primary')};">
+        <div class="leaderboard-avatar" aria-hidden="true">
+          <div class="avatar ${index < 3 ? `avatar-rank-${index + 1}` : ''}">
             ${user.name.charAt(0)}
           </div>
         </div>
@@ -389,7 +410,6 @@
   function renderDailyChallenges() {
     if (!elements.dailyChallengesGrid) return;
 
-    const today = new Date().getDay();
     const challenges = [
       { id: 'daily_lesson', name: 'Học 1 bài', description: 'Hoàn thành 1 bài học bất kỳ', xp: 50, icon: 'book-open', progress: 0, target: 1 },
       { id: 'daily_quiz', name: 'Làm 1 bài kiểm tra', description: 'Hoàn thành 1 bài kiểm tra cấp độ bất kỳ', xp: 100, icon: 'clipboard-check', progress: 0, target: 1 },
@@ -404,30 +424,34 @@
       const stored = localStorage.getItem('ms_daily_challenges');
       if (stored) {
         const saved = JSON.parse(stored);
-        const savedDate = new Date(saved.date).getDate();
-        const todayDate = new Date().getDate();
-        if (savedDate === todayDate) {
+        if (new Date(saved.date).toDateString() === new Date().toDateString() && saved.progress) {
           challenges.forEach(c => {
             if (saved.progress[c.id] !== undefined) {
-              c.progress = saved.progress[c.id];
+              const progress = Number(saved.progress[c.id]);
+              if (Number.isFinite(progress) && progress >= 0) {
+                c.progress = Math.min(progress, c.target);
+              }
             }
           });
         }
       }
-    } catch (e) {}
+    } catch (error) {
+      console.error('[Achievements] Daily challenge progress could not be read:', error);
+      showToast('Không thể tải tiến độ thử thách. Hiển thị tiến độ mặc định.', 'error');
+    }
 
     elements.dailyChallengesGrid.innerHTML = challenges.map((challenge, index) => {
       const completed = challenge.progress >= challenge.target;
       const percent = Math.min(100, Math.round((challenge.progress / challenge.target) * 100));
 
       return `
-        <article class="challenge-card ${completed ? 'completed' : ''}" style="animation-delay: ${index * 80}ms">
-          <div class="challenge-icon" style="background: var(--${completed ? 'success' : 'primary'})-bg; color: var(--${completed ? 'success' : 'primary'});">
+        <article class="challenge-card ${completed ? 'completed' : ''}" role="listitem" style="animation-delay: ${index * 80}ms">
+          <div class="challenge-icon" aria-hidden="true">
             ${getIcon(challenge.icon)}
           </div>
           <h4 class="challenge-name">${challenge.name}</h4>
           <p class="challenge-desc">${challenge.description}</p>
-          <div class="progress-bar challenge-progress">
+          <div class="progress-bar challenge-progress" role="progressbar" aria-label="Tiến độ ${challenge.name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}">
             <div class="progress-fill ${completed ? 'success' : ''}" style="width: ${percent}%"></div>
           </div>
           <div class="challenge-reward">
@@ -436,7 +460,7 @@
           </div>
           ${completed ? `
             <div class="challenge-completed">
-              ${getIcon('check')} Đã hoàn thành hôm nay
+              <span aria-hidden="true">${getIcon('check')}</span> Đã hoàn thành hôm nay
             </div>
           ` : ''}
         </article>

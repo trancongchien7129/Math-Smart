@@ -4,7 +4,7 @@
  */
 
 (function() {
-  const ROOT_PREFIX = (window.location.pathname === '/' || window.location.pathname === '/index.html') ? 'pages/' : '';
+  const ROOT_PREFIX = /(?:^|\/)pages\/[^/]+$/i.test(window.location.pathname) ? '' : 'pages/';
   function adjustHref(href) { if (!href || href.startsWith('http') || href.startsWith('#') || href.startsWith('../') || href.startsWith('pages/')) return href; if (href === 'index.html') return ROOT_PREFIX ? 'index.html' : '../index.html'; return ROOT_PREFIX + href; }
   'use strict';
 
@@ -274,6 +274,7 @@
       `;
     });
     bottomNav.innerHTML = html;
+    elements.moreMenuBtn = bottomNav.querySelector('.bottom-nav-item[data-id="more"]');
   }
 
   function renderHeaderActions() {

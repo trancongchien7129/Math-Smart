@@ -6,6 +6,7 @@
   <title>Làm bài kiểm tra - Math Smart</title>
   <link rel="stylesheet" href="../css/design-system.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/quiz.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
 </head>
 <body class="quiz-page">
@@ -65,11 +66,11 @@
         </div>
         <div class="quiz-header-right">
           <div class="quiz-progress-mini">
-            <span id="quizProgressText">1/20</span>
+            <span id="quizProgressText">Câu 0 / 0</span>
             <div class="progress-bar progress-bar-sm quiz-progress-track" id="quizProgressTrack"
                  role="progressbar" aria-label="Tiến độ câu hỏi" aria-valuemin="0"
-                 aria-valuemax="100" aria-valuenow="5" aria-valuetext="Câu 1 trên 20">
-              <div class="progress-fill" id="quizProgressFill" style="width: 5%"></div>
+                 aria-valuemax="100" aria-valuenow="0" aria-valuetext="Chưa bắt đầu">
+              <div class="progress-fill" id="quizProgressFill"></div>
             </div>
           </div>
         </div>
@@ -79,95 +80,84 @@
       <section class="quiz-setup" id="quizSetup" aria-labelledby="setupTitle">
         <header class="page-header">
           <div class="page-title-group">
-            <h1 class="page-title" id="setupTitle">Làm bài kiểm tra</h1>
-            <p class="page-subtitle">Chọn chế độ và bắt đầu luyện tập</p>
+            <p class="quiz-eyebrow">LUYỆN TẬP TOÁN 10</p>
+            <h1 class="quiz-page-title" id="setupTitle">Chọn chặng luyện tập</h1>
+            <p class="page-subtitle">Chọn chương, bài học và cấp độ phù hợp với bạn.</p>
           </div>
         </header>
 
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Cài đặt bài kiểm tra</h3>
-          </div>
-          <div class="card-body">
+        <section class="quiz-filter-card" aria-label="Lọc bài luyện tập">
+          <div class="quiz-filter-grid">
             <div class="form-group">
               <label class="form-label" for="quizChapter">Chương</label>
               <select id="quizChapter" class="select">
-                <option value="">Tất cả chương</option>
+                <option value="">Chọn chương</option>
               </select>
             </div>
-
             <div class="form-group">
-              <label class="form-label" for="quizLevel">Cấp độ</label>
-              <select id="quizLevel" class="select">
-                <option value="1">Cấp độ 1 - Cơ bản</option>
-                <option value="2">Cấp độ 2 - Vận dụng</option>
-                <option value="3">Cấp độ 3 - Vận dụng cao</option>
-                <option value="4">Cấp độ 4 - Nâng cao</option>
-                <option value="5">Cấp độ 5 - Thử thách</option>
+              <label class="form-label" for="quizTopic">Bài học</label>
+              <select id="quizTopic" class="select" disabled>
+                <option value="">Tất cả bài trong chương</option>
               </select>
             </div>
+          </div>
+        </section>
 
+        <section class="quiz-level-section" aria-labelledby="quizLevelsTitle">
+          <div class="quiz-level-heading">
+            <div>
+              <h2 class="quiz-section-title" id="quizLevelsTitle">Chọn cấp độ</h2>
+              <p class="quiz-section-copy">Mỗi chặng có câu hỏi và tiến độ riêng.</p>
+            </div>
+          </div>
+          <div class="quiz-level-grid" id="quizLevelCards" aria-live="polite"></div>
+          <div class="quiz-setup-status hidden" id="quizSetupStatus" role="status" aria-live="polite"></div>
+        </section>
+
+        <details class="quiz-options">
+          <summary>Tùy chọn phiên luyện</summary>
+          <div class="quiz-options-grid">
             <div class="form-group">
               <label class="form-label" for="quizMode">Chế độ</label>
               <select id="quizMode" class="select">
-                <option value="practice">Luyện tập (có gợi ý, không giới hạn thời gian)</option>
-                <option value="exam">Thi thử (giới hạn thời gian, chấm điểm)</option>
-                <option value="review">Ôn tập sai (chỉ câu đã làm sai)</option>
+                <option value="practice">Luyện tập</option>
+                <option value="exam">Thi thử có giới hạn thời gian</option>
+                <option value="review">Ôn tập sai</option>
               </select>
             </div>
-
             <div class="form-group">
-              <label class="form-label" for="quizQuestionCount">Số câu hỏi</label>
+              <label class="form-label" for="quizQuestionCount">Số câu tối đa</label>
               <select id="quizQuestionCount" class="select">
                 <option value="10">10 câu</option>
                 <option value="20" selected>20 câu</option>
                 <option value="30">30 câu</option>
               </select>
             </div>
-
             <div class="form-group">
-              <label class="form-label" for="quizTimeLimit">Giới hạn thời gian (phút)</label>
+              <label class="form-label" for="quizTimeLimit">Thời gian thi thử (phút)</label>
               <input type="number" id="quizTimeLimit" class="input" value="30" min="5" max="120" step="5">
             </div>
           </div>
-          <div class="card-footer">
-            <button class="btn btn-primary btn-lg" id="startQuizBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              Bắt đầu làm bài
-            </button>
-          </div>
-        </div>
+        </details>
       </section>
 
       <!-- Quiz Screen -->
       <section class="quiz-screen hidden" id="quizScreen" aria-labelledby="quizScreenTitle">
         <h2 id="quizScreenTitle" class="visually-hidden">Nội dung bài kiểm tra</h2>
 
-        <!-- Question Navigation -->
-        <nav class="question-nav" id="questionNav" aria-label="Điều hướng câu hỏi">
-          <div class="question-nav-container" id="questionNavContainer">
-            <!-- Rendered by JS -->
-          </div>
-        </nav>
-
         <!-- Question Content -->
-        <div class="quiz-questions" id="quizQuestions" role="form" aria-label="Danh sách câu hỏi">
+        <div class="quiz-questions" id="quizQuestions" aria-label="Câu hỏi hiện tại">
           <!-- Rendered by JS -->
         </div>
 
         <!-- Quiz Actions -->
         <div class="quiz-actions">
-          <button class="btn btn-secondary" id="prevQuestionBtn" aria-label="Câu trước">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-            Câu trước
+          <button class="btn btn-ghost" id="skipQuestionBtn" type="button">
+            Bỏ qua
           </button>
-          <button class="btn btn-primary" id="nextQuestionBtn" aria-label="Câu sau">
-            Câu sau
+          <button class="btn btn-primary" id="nextQuestionBtn" type="button" aria-label="Câu tiếp">
+            Câu tiếp
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
-          <button class="btn btn-success btn-lg" id="submitQuizBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-            Nộp bài
           </button>
         </div>
       </section>
@@ -176,7 +166,7 @@
       <section class="quiz-result hidden" id="quizResult" aria-labelledby="resultTitle">
         <header class="page-header">
           <div class="page-title-group">
-            <h1 class="page-title" id="resultTitle">Kết quả bài kiểm tra</h1>
+            <h1 class="quiz-page-title" id="resultTitle">Kết quả bài kiểm tra</h1>
             <p class="page-subtitle" id="resultSubtitle"></p>
           </div>
         </header>
@@ -201,7 +191,7 @@
             <span class="quiz-result-stat-icon reward" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8.5 10h7"/></svg></span>
             <div>
               <p class="quiz-result-stat-value" id="resultXP">+0</p>
-              <p class="quiz-result-stat-label">XP nhận được</p>
+              <p class="quiz-result-stat-label" id="resultXPLabel">XP nhận được</p>
             </div>
           </article>
           <article class="quiz-result-stat">
@@ -214,6 +204,7 @@
         </div>
 
         <div class="result-unlock hidden" id="resultUnlock" role="status" aria-live="polite"></div>
+        <div class="result-badges hidden" id="resultBadges" role="status" aria-live="polite"></div>
 
         <div class="card" id="resultBreakdown">
           <div class="card-header">
@@ -230,8 +221,9 @@
             Xem câu sai
           </button>
           <button class="btn btn-outline-primary" id="retakeQuizBtn">Làm lại</button>
-          <a href="hanh-trinh.html" class="btn btn-outline-primary">Về hành trình</a>
-          <a href="so-tay-loi.html" class="btn btn-outline-primary">Xem sổ tay lỗi sai</a>
+          <a href="hoc-toan.html" class="btn btn-outline-primary">Về bài học</a>
+          <a href="hanh-trinh.html" class="btn btn-ghost">Về hành trình</a>
+          <a href="so-tay-loi.html" class="btn btn-ghost">Xem sổ tay lỗi sai</a>
         </div>
       </section>
     </main>

@@ -1,6 +1,6 @@
 /**
  * Math Smart - learning.js
- * Learning page logic - Chapter selection, Lesson cards, Lesson detail modal
+ * Learning page logic - Chapter selection, lesson list, and reading view
  */
 
 (function() {
@@ -18,20 +18,35 @@
   // ELEMENTS
   // =========================================
   const elements = {
-    chapterSelect: document.getElementById('chapterSelect'),
-    chapterTabs: document.getElementById('chapterTabs'),
-    lessonsGrid: document.getElementById('lessonsGrid'),
+    chapterBrowser: document.getElementById('chapterBrowser'),
+    chapterGrid: document.getElementById('chapterGrid'),
+    lessonBrowser: document.getElementById('lessonBrowser'),
+    lessonList: document.getElementById('lessonList'),
+    lessonReader: document.getElementById('lessonReader'),
+    learningSummary: document.getElementById('learningSummary'),
+    chapterKicker: document.getElementById('chapterKicker'),
+    chapterLessonsTitle: document.getElementById('chapterLessonsTitle'),
+    chapterDescription: document.getElementById('chapterDescription'),
+    chapterProgressLabel: document.getElementById('chapterProgressLabel'),
+    chapterProgressTrack: document.getElementById('chapterProgressTrack'),
+    chapterProgressFill: document.getElementById('chapterProgressFill'),
     emptyLessons: document.getElementById('emptyLessons'),
     learningError: document.getElementById('learningError'),
-    lessonsSubtitle: document.getElementById('lessonsSubtitle'),
-
-    // Modal
-    lessonModal: document.getElementById('lessonModal'),
-    modalLessonTitle: document.getElementById('modalLessonTitle'),
-    modalLessonBody: document.getElementById('modalLessonBody'),
-    closeLessonModal: document.getElementById('closeLessonModal'),
-    closeModalBtn: document.getElementById('closeModalBtn'),
-    startLessonBtn: document.getElementById('startLessonBtn')
+    lessonTitle: document.getElementById('lessonTitle'),
+    lessonKicker: document.getElementById('lessonKicker'),
+    lessonStatus: document.getElementById('lessonStatus'),
+    lessonXP: document.getElementById('lessonXP'),
+    lessonProgressValue: document.getElementById('lessonProgressValue'),
+    lessonProgressTrack: document.getElementById('lessonProgressTrack'),
+    lessonProgressFill: document.getElementById('lessonProgressFill'),
+    lessonContent: document.getElementById('lessonContent'),
+    completionMessage: document.getElementById('completionMessage'),
+    completeLessonBtn: document.getElementById('completeLessonBtn'),
+    practiceLessonLink: document.getElementById('practiceLessonLink'),
+    previousLessonBtn: document.getElementById('previousLessonBtn'),
+    nextLessonBtn: document.getElementById('nextLessonBtn'),
+    backToChapters: document.getElementById('backToChapters'),
+    backToLessons: document.getElementById('backToLessons')
   };
 
   // =========================================
@@ -56,7 +71,7 @@
     if (minutes < 60) return `${minutes} phút`;
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;
-    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+    return mins > 0 ? `${hours} giờ ${mins} phút` : `${hours} giờ`;
   }
 
   function renderMath(element) {
@@ -251,16 +266,26 @@
 
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
-    toast.innerHTML = `
-      <span class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span>
-      <div class="toast-content">
-        <p class="toast-message">${message}</p>
-      </div>
-      <button class="toast-close" aria-label="Đóng">&times;</button>
-    `;
+    const icon = document.createElement('span');
+    icon.className = 'toast-icon';
+    icon.textContent = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+
+    const content = document.createElement('div');
+    content.className = 'toast-content';
+    const messageElement = document.createElement('p');
+    messageElement.className = 'toast-message';
+    messageElement.textContent = message;
+    content.appendChild(messageElement);
+
+    const closeButton = document.createElement('button');
+    closeButton.className = 'toast-close';
+    closeButton.type = 'button';
+    closeButton.setAttribute('aria-label', 'Đóng');
+    closeButton.textContent = '×';
+    toast.append(icon, content, closeButton);
     container.appendChild(toast);
 
-    toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
+    closeButton.addEventListener('click', () => toast.remove());
     setTimeout(() => toast.remove(), 5000);
   }
 
@@ -603,7 +628,8 @@
       if (stored) {
         userProgress = JSON.parse(stored);
       }
-    } catch (e) {
+    } catch (error) {
+      console.error('[Learning] Không thể đọc tiến độ đã lưu trên thiết bị:', error);
       userProgress = {};
     }
 
@@ -619,17 +645,19 @@
 
           if (data && !error) {
             data.forEach(p => {
+              const previous = userProgress[p.lesson_id] || {};
               userProgress[p.lesson_id] = {
+                ...previous,
                 completed: p.completed,
                 progress: p.progress,
                 completedAt: p.completed_at
               };
             });
-            localStorage.setItem('ms_lesson_progress', JSON.stringify(userProgress));
+            saveUserProgress();
           }
         }
-      } catch (e) {
-        console.log('[Learning] Supabase progress load failed');
+      } catch (error) {
+        console.warn('[Learning] Không thể tải tiến độ từ Supabase; dùng tiến độ trên thiết bị.', error);
       }
     }
   }
@@ -703,15 +731,496 @@
     console.log('[Learning] Initialized');
   }
 
+  function escapeHTML(value) {
+    const node = document.createElement('span');
+    node.textContent = value == null ? '' : String(value);
+    return node.innerHTML;
+  }
+
+  function saveUserProgress() {
+    try {
+      localStorage.setItem('ms_lesson_progress', JSON.stringify(userProgress));
+      return true;
+    } catch (error) {
+      console.error('[Learning] Không thể lưu tiến độ bài học:', error);
+      return false;
+    }
+  }
+
+  function getLessonProgress(lessonId) {
+    return userProgress[lessonId] || {};
+  }
+
+  function getLessonStatus(progress) {
+    if (progress.completed) return { label: 'Hoàn thành', state: 'completed' };
+    if (progress.startedAt || progress.progress > 0) return { label: 'Đang học', state: 'in-progress' };
+    return { label: 'Chưa học', state: 'not-started' };
+  }
+
+  function setProgressDisplay(track, fill, value) {
+    const percent = Math.max(0, Math.min(100, Math.round(value || 0)));
+    if (fill) {
+      fill.style.width = `${percent}%`;
+      fill.dataset.complete = percent === 100 ? 'true' : 'false';
+    }
+    if (track) {
+      track.setAttribute('aria-valuenow', String(percent));
+      track.setAttribute('aria-valuetext', `${percent}%`);
+    }
+  }
+
+  function getChapterLessons(chapterId) {
+    return allLessons.filter(lesson => lesson.chapterId === chapterId);
+  }
+
+  function getChapterProgress(chapterId) {
+    const lessons = getChapterLessons(chapterId);
+    const completed = lessons.filter(lesson => getLessonProgress(lesson.id).completed).length;
+    return {
+      completed,
+      total: lessons.length,
+      percent: lessons.length ? Math.round((completed / lessons.length) * 100) : 0
+    };
+  }
+
+  function renderLearningSummary() {
+    if (!elements.learningSummary) return;
+
+    const completed = allLessons.filter(lesson => getLessonProgress(lesson.id).completed).length;
+    const earnedXP = allLessons.reduce((total, lesson) => {
+      return total + (Number(getLessonProgress(lesson.id).xpAwarded) || 0);
+    }, 0);
+
+    elements.learningSummary.innerHTML = `
+      <div class="learning-summary-item">
+        <strong class="learning-summary-value">${completed}/${allLessons.length}</strong>
+        <span class="learning-summary-label">bài hoàn thành</span>
+      </div>
+      <span class="learning-summary-divider" aria-hidden="true"></span>
+      <div class="learning-summary-item">
+        <strong class="learning-summary-value">${earnedXP}</strong>
+        <span class="learning-summary-label">XP bài học</span>
+      </div>
+    `;
+  }
+
+  function renderChapterCards() {
+    if (!elements.chapterGrid) return;
+
+    const chapters = window.MS_ChaptersUtils?.getPublished() || [];
+    elements.chapterGrid.innerHTML = chapters.map(chapter => {
+      const progress = getChapterProgress(chapter.id);
+      const hasLessons = progress.total > 0;
+      const lessonText = hasLessons
+        ? `${progress.completed} / ${progress.total} bài hoàn thành`
+        : 'Chưa có nội dung bài học';
+      const ctaText = hasLessons ? 'Vào chương' : 'Xem chương';
+
+      return `
+        <article class="learning-chapter-card">
+          <div class="learning-chapter-card-header">
+            <span class="learning-chapter-number" aria-hidden="true">${escapeHTML(chapter.numeral || chapter.order)}</span>
+            <span class="learning-chapter-state"><span class="learning-state-dot" aria-hidden="true"></span>Đang mở</span>
+          </div>
+          <div class="learning-chapter-copy">
+            <h3 class="learning-chapter-title">Chương ${escapeHTML(chapter.numeral || chapter.order)} · ${escapeHTML(chapter.title)}</h3>
+            <p>${escapeHTML(chapter.description || '')}</p>
+          </div>
+          <div class="learning-progress-meta">
+            <span>${lessonText}</span>
+            <strong>${progress.percent}%</strong>
+          </div>
+          <div class="learning-progress-track" role="progressbar" aria-label="Tiến độ Chương ${escapeHTML(chapter.numeral || chapter.order)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.percent}" aria-valuetext="${progress.percent}%">
+            <span class="learning-progress-fill" data-complete="${progress.percent === 100}"></span>
+          </div>
+          <button class="btn btn-primary learning-chapter-cta" type="button" data-open-chapter="${escapeHTML(chapter.id)}">${ctaText}</button>
+        </article>
+      `;
+    }).join('');
+
+    elements.chapterGrid.querySelectorAll('.learning-progress-fill').forEach((fill, index) => {
+      const chapter = chapters[index];
+      fill.style.width = `${getChapterProgress(chapter.id).percent}%`;
+    });
+  }
+
+  function renderChapterLessons(chapterId) {
+    const chapter = window.MS_ChaptersUtils?.getById(chapterId);
+    if (!chapter || !elements.lessonList) return;
+
+    const lessons = getChapterLessons(chapterId);
+    const progress = getChapterProgress(chapterId);
+    elements.chapterKicker.textContent = `CHƯƠNG ${chapter.numeral || chapter.order} · TẬP 1`;
+    elements.chapterLessonsTitle.textContent = chapter.title;
+    elements.chapterDescription.textContent = chapter.description || '';
+    elements.chapterProgressLabel.textContent = lessons.length
+      ? `${progress.completed} / ${progress.total} bài · ${progress.percent}% hoàn thành`
+      : 'Chưa có bài học';
+    setProgressDisplay(elements.chapterProgressTrack, elements.chapterProgressFill, progress.percent);
+
+    const hasLessons = lessons.length > 0;
+    elements.lessonList.classList.toggle('hidden', !hasLessons);
+    elements.emptyLessons?.classList.toggle('hidden', hasLessons);
+
+    if (!hasLessons) {
+      elements.lessonList.innerHTML = '';
+      return;
+    }
+
+    elements.lessonList.innerHTML = lessons.map(lesson => {
+      const state = getLessonStatus(getLessonProgress(lesson.id));
+      const progressValue = state.state === 'completed' ? 100 : getLessonProgress(lesson.id).progress || 0;
+      const marker = state.state === 'completed'
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
+        : escapeHTML(lesson.order);
+
+      return `
+        <li>
+          <button class="learning-lesson-card" type="button" data-open-lesson="${escapeHTML(lesson.id)}" data-state="${state.state}">
+            <span class="learning-lesson-index">${marker}</span>
+            <span class="learning-lesson-copy">
+              <span class="learning-lesson-title">Bài ${escapeHTML(lesson.order)} · ${escapeHTML(lesson.title)}</span>
+              <span class="learning-lesson-meta">
+                <span class="learning-status" data-state="${state.state}"><span class="learning-state-dot" aria-hidden="true"></span>${state.label}</span>
+                <span>${formatTime(lesson.estimatedTime || 20)}</span>
+              </span>
+            </span>
+            <span class="learning-lesson-progress" aria-label="Tiến độ bài học ${progressValue}%">
+              <span>${progressValue}%</span>
+              <span class="learning-progress-track" aria-hidden="true"><span class="learning-progress-fill" data-complete="${progressValue === 100}"></span></span>
+            </span>
+          </button>
+        </li>
+      `;
+    }).join('');
+
+    elements.lessonList.querySelectorAll('.learning-lesson-progress .learning-progress-fill').forEach((fill, index) => {
+      const lesson = lessons[index];
+      const progressValue = getLessonProgress(lesson.id).completed
+        ? 100
+        : getLessonProgress(lesson.id).progress || 0;
+      fill.style.width = `${progressValue}%`;
+    });
+  }
+
+  function renderListSection(title, items) {
+    if (!Array.isArray(items) || items.length === 0) return '';
+    return `
+      <section class="learning-content-section">
+        <h3 class="learning-content-title">${title}</h3>
+        <ul class="learning-content-list">${items.map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul>
+      </section>
+    `;
+  }
+
+  function renderLessonContent(lesson) {
+    const formulas = Array.isArray(lesson.formulas) ? lesson.formulas : [];
+    const examples = Array.isArray(lesson.examples) ? lesson.examples : [];
+    const formulaMarkup = formulas.length
+      ? `<div class="learning-formula-list">${formulas.map((formula, index) => `
+          <div class="learning-formula-card">
+            <span class="learning-formula-label">Công thức ${index + 1}</span>
+            <div class="learning-math-scroll" role="region" aria-label="Công thức ${index + 1}; có thể cuộn ngang" tabindex="0"><div class="learning-formula" data-formula-index="${index}"></div></div>
+          </div>
+        `).join('')}</div>`
+      : '<p>Chưa có công thức được cung cấp cho bài học này.</p>';
+    const examplesMarkup = examples.length
+      ? `<div class="learning-example-list">${examples.map((example, index) => `
+          <details class="learning-example">
+            <summary>Ví dụ ${index + 1}<span class="learning-example-action">Mở lời giải</span></summary>
+            <div class="learning-example-prompt">
+              <span class="learning-example-label">Đề bài</span>
+              <p>${escapeHTML(example.question)}</p>
+            </div>
+            <div class="learning-example-solution">
+              <span class="learning-example-label">Lời giải</span>
+              <p>${escapeHTML(example.solution)}</p>
+            </div>
+          </details>
+        `).join('')}</div>`
+      : '<p>Chưa có ví dụ và lời giải được cung cấp cho bài học này.</p>';
+
+    elements.lessonContent.innerHTML = `
+      ${renderListSection('Mục tiêu bài học', lesson.objectives)}
+      ${renderListSection('Kiến thức trọng tâm', lesson.keyPoints)}
+      <section class="learning-content-section">
+        <h3 class="learning-content-title">Công thức cần nhớ</h3>
+        ${formulaMarkup}
+      </section>
+      <section class="learning-content-section">
+        <h3 class="learning-content-title">Giải thích</h3>
+        <p>${escapeHTML(lesson.explanation || lesson.summary || '')}</p>
+      </section>
+      <section class="learning-content-section">
+        <h3 class="learning-content-title">Ví dụ minh họa</h3>
+        ${examplesMarkup}
+      </section>
+    `;
+
+    elements.lessonContent.querySelectorAll('.learning-example').forEach(example => {
+      const actionLabel = example.querySelector('.learning-example-action');
+      const updateActionLabel = () => {
+        actionLabel.textContent = example.open ? 'Thu gọn lời giải' : 'Mở lời giải';
+      };
+      example.addEventListener('toggle', updateActionLabel);
+      updateActionLabel();
+    });
+
+    if (window.katex?.render) {
+      elements.lessonContent.querySelectorAll('[data-formula-index]').forEach(element => {
+        const formula = formulas[Number(element.dataset.formulaIndex)];
+        try {
+          window.katex.render(formula, element, { displayMode: true, throwOnError: false, strict: false });
+        } catch (error) {
+          console.error('[Learning] Không thể hiển thị công thức KaTeX:', error);
+          element.textContent = 'Không thể hiển thị công thức này.';
+        }
+      });
+    } else if (formulas.length) {
+      elements.lessonContent.querySelectorAll('[data-formula-index]').forEach(element => {
+        element.textContent = 'Không tải được công cụ hiển thị công thức. Hãy tải lại trang khi có kết nối mạng.';
+      });
+      console.error('[Learning] Không tải được KaTeX.');
+    }
+
+    renderMath(elements.lessonContent);
+  }
+
+  function getSiblingLessons(lesson) {
+    return getChapterLessons(lesson.chapterId);
+  }
+
+  function renderLessonReader(lesson) {
+    if (!lesson || !elements.lessonReader) return;
+
+    const chapter = window.MS_ChaptersUtils?.getById(lesson.chapterId);
+    const progress = getLessonProgress(lesson.id);
+    const status = getLessonStatus(progress);
+    const lessons = getSiblingLessons(lesson);
+    const index = lessons.findIndex(item => item.id === lesson.id);
+    const lessonProgress = progress.completed ? 100 : progress.progress || 0;
+    const reward = lesson.xpReward || 100;
+
+    elements.lessonKicker.textContent = `CHƯƠNG ${chapter?.numeral || chapter?.order || ''} · BÀI ${lesson.order}`;
+    elements.lessonTitle.textContent = lesson.title;
+    elements.lessonStatus.dataset.state = status.state;
+    elements.lessonStatus.innerHTML = `<span class="learning-state-dot" aria-hidden="true"></span>${status.label}`;
+    elements.lessonXP.textContent = `Thưởng ${reward} XP`;
+    elements.completionMessage.textContent = progress.completed
+      ? `Bạn đã nhận ${Number(progress.xpAwarded) || 0} XP từ bài học này.`
+      : 'Hoàn thành bài để lưu tiến độ và nhận XP.';
+    elements.completeLessonBtn.disabled = Boolean(progress.completed);
+    elements.completeLessonBtn.textContent = progress.completed ? 'Đã hoàn thành' : 'Đánh dấu hoàn thành';
+    elements.practiceLessonLink.href = `lam-bai.html?chapterId=${encodeURIComponent(lesson.chapterId)}&topic=${encodeURIComponent(lesson.practiceTopic || '')}`;
+    elements.previousLessonBtn.disabled = index <= 0;
+    elements.nextLessonBtn.disabled = index < 0 || index >= lessons.length - 1;
+    elements.backToLessons.querySelector('#readerBackLabel').textContent = `Chương ${chapter?.numeral || chapter?.order || ''} · Danh sách bài`;
+    setProgressDisplay(elements.lessonProgressTrack, elements.lessonProgressFill, lessonProgress);
+    elements.lessonProgressValue.textContent = `${lessonProgress}%`;
+    renderLessonContent(lesson);
+  }
+
+  function updateURL(chapterId, lessonId, replace = false) {
+    const url = new URL(window.location.href);
+    if (chapterId) url.searchParams.set('chapter', chapterId);
+    else url.searchParams.delete('chapter');
+    if (lessonId) url.searchParams.set('lesson', lessonId);
+    else url.searchParams.delete('lesson');
+    window.history[replace ? 'replaceState' : 'pushState']({}, '', url);
+  }
+
+  function scrollToLearningTop() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.scrollTo(0, 0);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function setVisibleView(view) {
+    elements.chapterBrowser.classList.toggle('hidden', view !== 'chapters');
+    elements.lessonBrowser.classList.toggle('hidden', view !== 'lessons');
+    elements.lessonReader.classList.toggle('hidden', view !== 'reader');
+  }
+
+  function renderRouteFromLocation() {
+    const params = new URLSearchParams(window.location.search);
+    const chapterId = params.get('chapter');
+    const chapter = chapterId && window.MS_ChaptersUtils?.getById(chapterId);
+
+    renderLearningSummary();
+    renderChapterCards();
+
+    if (!chapter) {
+      currentChapterId = null;
+      currentLessonId = null;
+      setVisibleView('chapters');
+      return;
+    }
+
+    currentChapterId = chapter.id;
+    const lessonId = params.get('lesson');
+    const lesson = lessonId && allLessons.find(item => item.id === lessonId && item.chapterId === chapter.id);
+    if (lesson) {
+      currentLessonId = lesson.id;
+      if (!getLessonProgress(lesson.id).startedAt && !getLessonProgress(lesson.id).completed) {
+        userProgress[lesson.id] = { ...getLessonProgress(lesson.id), startedAt: new Date().toISOString() };
+        if (!saveUserProgress()) {
+          showToast('Không lưu được tiến độ đọc trên thiết bị.', 'error');
+        }
+      }
+      renderChapterLessons(chapter.id);
+      renderLessonReader(lesson);
+      setVisibleView('reader');
+      return;
+    }
+
+    currentLessonId = null;
+    renderChapterLessons(chapter.id);
+    setVisibleView('lessons');
+  }
+
+  function openChapter(chapterId) {
+    if (!window.MS_ChaptersUtils?.getById(chapterId)) return;
+    updateURL(chapterId, null);
+    renderRouteFromLocation();
+    scrollToLearningTop();
+  }
+
+  function openLesson(lessonId) {
+    const lesson = allLessons.find(item => item.id === lessonId);
+    if (!lesson) return;
+    updateURL(lesson.chapterId, lesson.id);
+    renderRouteFromLocation();
+    scrollToLearningTop();
+  }
+
+  function completeSelectedLesson(lessonId = currentLessonId) {
+    const lesson = allLessons.find(item => item.id === lessonId);
+    if (!lesson) return false;
+
+    const previous = getLessonProgress(lesson.id);
+    if (previous.completed) return false;
+
+    const reward = lesson.xpReward || 100;
+    userProgress[lesson.id] = {
+      ...previous,
+      completed: true,
+      progress: 100,
+      xpAwarded: reward,
+      completedAt: new Date().toISOString()
+    };
+
+    if (!saveUserProgress()) {
+      userProgress[lesson.id] = previous;
+      showToast('Không lưu được tiến độ. Chưa ghi nhận hoàn thành hoặc XP.', 'error');
+      return false;
+    }
+
+    if (window.MS_Dashboard?.addXP) {
+      window.MS_Dashboard.addXP(reward);
+    } else if (typeof MS_Gamification !== 'undefined' && MS_Gamification.addXP) {
+      MS_Gamification.addXP(reward, `lesson:${lesson.id}`);
+    }
+
+    renderLearningSummary();
+    renderChapterCards();
+    renderChapterLessons(lesson.chapterId);
+    renderLessonReader(lesson);
+    showToast(`Hoàn thành bài học · +${reward} XP`, 'success');
+    return true;
+  }
+
+  function updateReadingProgress() {
+    if (!currentLessonId || elements.lessonReader.classList.contains('hidden')) return;
+
+    const lesson = allLessons.find(item => item.id === currentLessonId);
+    if (!lesson) return;
+
+    const previous = getLessonProgress(lesson.id);
+    if (previous.completed) return;
+
+    const scrollRange = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = scrollRange > 0
+      ? Math.min(99, Math.max(0, Math.floor((window.scrollY / scrollRange) * 100)))
+      : 0;
+    if (progress - (previous.progress || 0) < 5) return;
+
+    userProgress[lesson.id] = { ...previous, progress };
+    if (!saveUserProgress()) {
+      userProgress[lesson.id] = previous;
+      return;
+    }
+
+    setProgressDisplay(elements.lessonProgressTrack, elements.lessonProgressFill, progress);
+    elements.lessonProgressValue.textContent = `${progress}%`;
+    renderChapterLessons(lesson.chapterId);
+    renderChapterCards();
+    renderLearningSummary();
+  }
+
+  async function initializeLearningPage() {
+    if (isInitialized) return;
+    isInitialized = true;
+
+    try {
+      await loadData();
+    } catch (error) {
+      console.error('[Learning] Failed to load lesson content:', error);
+      elements.learningError?.classList.remove('hidden');
+      return;
+    }
+
+    renderRouteFromLocation();
+    elements.chapterGrid?.addEventListener('click', event => {
+      const button = event.target.closest('[data-open-chapter]');
+      if (button) openChapter(button.dataset.openChapter);
+    });
+    elements.lessonList?.addEventListener('click', event => {
+      const button = event.target.closest('[data-open-lesson]');
+      if (button) openLesson(button.dataset.openLesson);
+    });
+    elements.backToChapters?.addEventListener('click', () => {
+      updateURL(null, null);
+      renderRouteFromLocation();
+      scrollToLearningTop();
+    });
+    elements.backToLessons?.addEventListener('click', () => {
+      updateURL(currentChapterId, null);
+      renderRouteFromLocation();
+      scrollToLearningTop();
+    });
+    elements.completeLessonBtn?.addEventListener('click', () => completeSelectedLesson());
+    elements.previousLessonBtn?.addEventListener('click', () => {
+      const lesson = allLessons.find(item => item.id === currentLessonId);
+      const lessons = lesson ? getSiblingLessons(lesson) : [];
+      const index = lessons.findIndex(item => item.id === currentLessonId);
+      if (index > 0) openLesson(lessons[index - 1].id);
+    });
+    elements.nextLessonBtn?.addEventListener('click', () => {
+      const lesson = allLessons.find(item => item.id === currentLessonId);
+      const lessons = lesson ? getSiblingLessons(lesson) : [];
+      const index = lessons.findIndex(item => item.id === currentLessonId);
+      if (index >= 0 && index < lessons.length - 1) openLesson(lessons[index + 1].id);
+    });
+
+    window.addEventListener('popstate', renderRouteFromLocation);
+    window.addEventListener('scroll', updateReadingProgress, { passive: true });
+
+    if (window.Navigation) window.Navigation.updateUserInfo();
+  }
+
+  let isInitialized = false;
+
   // =========================================
   // PUBLIC API
   // =========================================
   window.MS_Learning = {
-    init,
-    selectChapter,
-    startLesson,
-    showLessonDetail,
-    completeLesson,
+    init: initializeLearningPage,
+    selectChapter: openChapter,
+    startLesson: openLesson,
+    showLessonDetail: openLesson,
+    completeLesson: completeSelectedLesson,
     validateData: validateContentData,
     getChapters: () => window.MS_ChaptersUtils?.getPublished() || [],
     getLessons: (chapterId = null) => chapterId
@@ -725,10 +1234,9 @@
         (!filters.topic || question.topic === filters.topic)
       );
     },
-    refresh: () => {
-      loadData().then(() => {
-        renderLessons();
-      });
+    refresh: async () => {
+      await loadData();
+      renderRouteFromLocation();
     }
   };
 

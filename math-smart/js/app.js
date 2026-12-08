@@ -392,7 +392,7 @@ function renderMath(root = document) {
           { left: '\\[', right: '\\]', display: true }
         ],
         throwOnError: false,
-        errorColor: '#EF4444'
+        errorColor: getComputedStyle(document.documentElement).getPropertyValue('--danger').trim()
       });
     } catch (e) {
       console.warn('KaTeX render error:', e);
