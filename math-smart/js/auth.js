@@ -105,6 +105,11 @@ const MS_Auth = {
       confirmInput.addEventListener('input', () => this.validateConfirmPassword());
     }
 
+    const termsInput = document.getElementById('terms');
+    if (termsInput) {
+      termsInput.addEventListener('change', () => this.clearFieldError(termsInput));
+    }
+
     // Social register
     const googleBtn = document.getElementById('googleRegister');
     const githubBtn = document.getElementById('githubRegister');
@@ -455,7 +460,10 @@ const MS_Auth = {
     if (!supabase) return;
 
     try {
-      await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      localStorage.removeItem('ms_user');
+      sessionStorage.removeItem('ms_user');
       MS_APP.ui.toast.info('Đăng xuất', 'Bạn đã đăng xuất thành công');
     } catch (error) {
       console.error('[Auth] Sign out error:', error);

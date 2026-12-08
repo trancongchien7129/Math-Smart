@@ -18,6 +18,7 @@
   // ELEMENTS
   // =========================================
   const elements = {
+    welcomeName: document.getElementById('welcomeName'),
     // XP & Level
     levelBadge: document.getElementById('levelBadge'),
     levelLabel: document.getElementById('levelLabel'),
@@ -44,6 +45,11 @@
     chaptersGrid: document.getElementById('chaptersGrid'),
     achievementsGrid: document.getElementById('dashboardAchievements'),
     subsystemsGrid: document.getElementById('subsystemsGrid'),
+    pathChapterSelect: document.getElementById('pathChapterSelect'),
+    pathChapterCaption: document.getElementById('pathChapterCaption'),
+    dashboardPath: document.getElementById('dashboardPath'),
+    journeyLink: document.getElementById('journeyLink'),
+    continueLearning: document.getElementById('continueLearning'),
     activityList: document.getElementById('activityList'),
     emptyActivity: document.getElementById('emptyActivity')
   };
@@ -54,68 +60,44 @@
   const SUBSYSTEMS = [
     {
       id: 'hoc-toan',
-      title: 'Học Toán 10',
-      desc: 'Lý thuyết, công thức, ví dụ minh họa theo chương trình sách giáo khoa',
+      title: 'Học Toán',
+      desc: 'Bài học và kiến thức theo chương trình Toán 10',
       icon: 'book-open',
       href: 'pages/hoc-toan.html',
-      color: 'primary',
-      enabled: true
+      color: 'primary'
     },
     {
-      id: 'hanh-trinh',
-      title: 'Hành trình 5 cấp độ',
-      desc: 'Luyện tập từ cơ bản đến nâng cao, mở khóa cấp độ mới khi đạt 70%',
-      icon: 'map',
-      href: 'pages/hanh-trinh.html',
-      color: 'success',
-      enabled: true
+      id: 'luyen-tap',
+      title: 'Luyện tập thông minh',
+      desc: 'Rèn kỹ năng qua các bài luyện tập theo cấp độ',
+      icon: 'target',
+      href: 'pages/lam-bai.html',
+      color: 'success'
     },
     {
       id: 'ban-do-nang-luc',
       title: 'Bản đồ năng lực',
-      desc: 'Theo dõi điểm mạnh, điểm yếu theo chuyên đề, nhận gợi ý ôn tập thông minh',
-      icon: 'target',
+      desc: 'Theo dõi tiến độ và điểm mạnh theo chuyên đề',
+      icon: 'chart',
       href: 'pages/ban-do-nang-luc.html',
-      color: 'accent',
-      enabled: true
-    },
-    {
-      id: 'so-tay-loi',
-      title: 'Sổ tay lỗi sai',
-      desc: 'Ghi nhớ câu sai, xem lời giải, theo dõi quá trình khắc phục lỗi theo chuyên đề',
-      icon: 'alert-triangle',
-      href: 'pages/so-tay-loi.html',
-      color: 'danger',
-      enabled: true
+      color: 'accent'
     },
     {
       id: 'phong-thi-nghiem',
       title: 'Phòng thí nghiệm Toán',
-      desc: 'Mô phỏng tương tác: đồ thị hàm số, hình học, xác suất thống kê',
+      desc: 'Khám phá mô phỏng và biểu diễn Toán học',
       icon: 'flask-conical',
       href: 'pages/phong-thi-nghiem.html',
-      color: 'secondary',
-      enabled: true
-    },
-    {
-      id: 'thanh-tich',
-      title: 'Thành tích & Huy hiệu',
-      desc: 'Bộ sưu tập huy hiệu, bảng xếp hạng, thử thách hàng ngày',
-      icon: 'trophy',
-      href: 'pages/thanh-tich.html',
-      color: 'accent',
-      enabled: true
-    },
-    {
-      id: 'community',
-      title: 'Math Community',
-      desc: 'Diễn đàn hỏi đáp, chia sẻ kinh nghiệm, thi đấu cùng bạn bè',
-      icon: 'users',
-      href: '#',
-      color: 'primary',
-      enabled: false,
-      badge: 'Sắp ra mắt'
+      color: 'secondary'
     }
+  ];
+
+  const PATH_LEVELS = [
+    { name: 'Cơ bản', icon: 'book-open' },
+    { name: 'Vận dụng', icon: 'zap' },
+    { name: 'Vận dụng cao', icon: 'target' },
+    { name: 'Nâng cao', icon: 'chart' },
+    { name: 'Thử thách', icon: 'trophy' }
   ];
 
   // =========================================
@@ -128,6 +110,7 @@
     target: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
     'alert-triangle': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
     'flask-conical': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"/><path d="M14 2v7.31"/><path d="M8.5 2h7"/><path d="M7 9.31a5 5 0 0 0 10 0"/><path d="M12 14v6"/><path d="M8 20h8"/></svg>`,
+    chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5"/><path d="M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>`,
     trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 2.5-2 2.5-2 5h.01"/><path d="M18 14.66V17c0 2.5-2 2.5-2 5h.01"/></svg>`,
     users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
     parabola: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8 2 5 5 5 9s3 7 7 7 7-3 7-7-3-7-7-7z"/><path d="M12 6v6l4 4"/></svg>`,
@@ -149,6 +132,8 @@
     { id: 'level_5_master', title: 'Thần tốc', description: 'Vượt qua cấp độ 5', icon: 'zap' },
     { id: 'all_levels_chapter', title: 'Hoàn hảo', description: 'Chinh phục đủ 5 cấp độ của một chương', icon: 'trophy' }
   ];
+
+  let currentChapterId = null;
 
   // =========================================
   // UTILITIES
@@ -202,7 +187,7 @@
 
     if (elements.levelBadge) {
       elements.levelBadge.textContent = level;
-      elements.levelBadge.setAttribute('aria-label', `Level ${level}`);
+      elements.levelBadge.setAttribute('aria-label', `Cấp ${level}`);
     }
     if (elements.levelLabel) elements.levelLabel.textContent = `Cấp ${level}`;
     if (elements.xpText) elements.xpText.textContent = `${formatNumber(currentXP)} / ${formatNumber(xpToNextLevel)} XP`;
@@ -310,22 +295,62 @@
   function renderAchievements() {
     if (!elements.achievementsGrid) return;
 
-    const earnedBadgeIds = getEarnedBadgeIds(dashboardData?.gamification || {});
-    elements.achievementsGrid.innerHTML = DASHBOARD_BADGES.map(badge => {
-      const isEarned = earnedBadgeIds.includes(badge.id);
-      return `
-        <article class="dashboard-achievement-card ${isEarned ? 'is-earned' : 'is-locked'}">
-          <div class="dashboard-achievement-icon" aria-hidden="true">${getIcon(badge.icon)}</div>
-          <div class="dashboard-achievement-copy">
-            <h3>${badge.title}</h3>
-            <p>${badge.description}</p>
-          </div>
-          <span class="dashboard-achievement-status">
-            ${isEarned ? `${getIcon('check')}<span>Đã đạt</span>` : `${getIcon('lock')}<span>Chưa mở khóa</span>`}
-          </span>
-        </article>
+    const earnedBadges = dashboardData?.gamification?.badges;
+    const badgeEntries = Array.isArray(earnedBadges) ? earnedBadges : [];
+    const badgesById = new Map(DASHBOARD_BADGES.map(badge => [badge.id, badge]));
+    const recentBadges = badgeEntries.slice(-3).reverse().map(entry => {
+      const id = typeof entry === 'string' ? entry : entry?.id;
+      const knownBadge = badgesById.get(id);
+      if (knownBadge) return knownBadge;
+      if (entry && typeof entry === 'object' && (entry.name || entry.title)) {
+        return {
+          title: entry.name || entry.title,
+          description: entry.description || entry.desc || 'Huy hiệu đã nhận',
+          icon: 'trophy'
+        };
+      }
+      return {
+        title: 'Huy hiệu đã nhận',
+        description: 'Bạn đã đạt được một cột mốc học tập.',
+        icon: 'trophy'
+      };
+    });
+
+    if (recentBadges.length === 0) {
+      elements.achievementsGrid.innerHTML = `
+        <div class="dashboard-empty">
+          <span class="dashboard-empty-icon" aria-hidden="true">${getIcon('trophy')}</span>
+          <p class="dashboard-empty-title">Chưa có huy hiệu</p>
+          <p class="dashboard-empty-copy">Hoàn thành một cột mốc học tập để nhận huy hiệu đầu tiên.</p>
+        </div>
       `;
-    }).join('');
+      return;
+    }
+
+    const list = document.createElement('div');
+    list.className = 'dashboard-earned-list';
+    recentBadges.forEach(badge => {
+      const card = document.createElement('article');
+      card.className = 'dashboard-earned-badge';
+
+      const icon = document.createElement('span');
+      icon.className = 'dashboard-earned-badge-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = getIcon(badge.icon);
+
+      const copy = document.createElement('span');
+      copy.className = 'dashboard-earned-badge-copy';
+
+      const title = document.createElement('strong');
+      title.textContent = badge.title;
+      const description = document.createElement('span');
+      description.textContent = badge.description;
+
+      copy.append(title, description);
+      card.append(icon, copy);
+      list.appendChild(card);
+    });
+    elements.achievementsGrid.replaceChildren(list);
   }
 
   function renderSubsystems() {
@@ -333,23 +358,127 @@
 
     elements.subsystemsGrid.innerHTML = '';
 
-    SUBSYSTEMS.forEach((sys, index) => {
+    SUBSYSTEMS.forEach(sys => {
       const card = createElement(`
-        <article class="subsystem-card ${!sys.enabled ? 'disabled' : ''}" style="animation-delay: ${index * 60}ms">
-          <div class="subsystem-icon ${sys.color}">
+        <a class="dashboard-quick-card" href="${sys.href}">
+          <span class="dashboard-quick-icon">
             ${getIcon(sys.icon)}
-          </div>
-          <h3 class="subsystem-title">${sys.title}</h3>
-          <p class="subsystem-desc">${sys.desc}</p>
-          ${sys.enabled
-            ? `<a href="${sys.href}" class="btn btn-${sys.color} btn-block">${sys.badge || 'Vào ngay'}</a>`
-            : `<span class="badge badge-neutral math-community-status"><svg class="icon-sprite" aria-hidden="true"><use href="assets/icons/sprite.svg#icon-lock"/></svg>${sys.badge || 'Sắp ra mắt'}</span>`
-          }
-        </article>
+          </span>
+          <span class="dashboard-quick-copy">
+            <strong class="dashboard-quick-title">${sys.title}</strong>
+            <span class="dashboard-quick-description">${sys.desc}</span>
+          </span>
+          <svg class="dashboard-quick-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
       `);
 
       elements.subsystemsGrid.appendChild(card);
     });
+  }
+
+  function renderWelcome() {
+    if (!elements.welcomeName) return;
+    const profile = dashboardData?.profile;
+    const name = profile?.fullName || profile?.username || userData?.name || 'bạn';
+    elements.welcomeName.textContent = name;
+  }
+
+  function renderLevelPath() {
+    const select = elements.pathChapterSelect;
+    const path = elements.dashboardPath;
+    if (!select || !path) return;
+
+    const chapters = getDashboardChapters();
+    select.replaceChildren();
+
+    if (chapters.length === 0) {
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = 'Chưa có chương học';
+      select.appendChild(option);
+      select.disabled = true;
+      path.replaceChildren();
+      elements.pathChapterCaption.textContent = 'Chưa có chương học để hiển thị.';
+      return;
+    }
+
+    select.disabled = false;
+    chapters.forEach(chapter => {
+      const option = document.createElement('option');
+      option.value = chapter.chapterId || chapter.id;
+      option.textContent = chapter.chapterTitle || chapter.title || 'Chương học';
+      select.appendChild(option);
+    });
+
+    const requestedChapter = new URLSearchParams(window.location.search).get('chapter');
+    const selectedChapter = chapters.find(chapter =>
+      (chapter.chapterId || chapter.id) === (currentChapterId || requestedChapter)
+    ) || chapters.find(chapter => Number(chapter.levelsCompleted || 0) < PATH_LEVELS.length) || chapters[0];
+    currentChapterId = selectedChapter.chapterId || selectedChapter.id;
+    select.value = currentChapterId;
+
+    const completedLevels = Math.min(
+      PATH_LEVELS.length,
+      Math.max(0, Number(selectedChapter.levelsCompleted) || 0)
+    );
+    const reportedCurrentLevel = Number(selectedChapter.currentLevel);
+    const currentLevel = Math.min(
+      PATH_LEVELS.length,
+      Math.max(1, reportedCurrentLevel || completedLevels + 1)
+    );
+    const chapterTitle = selectedChapter.chapterTitle || selectedChapter.title || 'Chương học';
+
+    if (elements.pathChapterCaption) {
+      elements.pathChapterCaption.textContent = `${chapterTitle} · ${completedLevels}/${PATH_LEVELS.length} cấp đã hoàn thành`;
+    }
+
+    path.replaceChildren();
+    PATH_LEVELS.forEach((level, index) => {
+      const isCompleted = index < completedLevels;
+      const isOpen = !isCompleted && index === currentLevel - 1;
+      const state = isCompleted ? 'completed' : isOpen ? 'open' : 'locked';
+      const stateLabel = isCompleted ? 'Đã hoàn thành' : isOpen ? 'Đang mở' : 'Chưa mở khóa';
+      const stateIcon = isCompleted ? 'check' : isOpen ? level.icon : 'lock';
+      const item = document.createElement('li');
+      item.className = `dashboard-path-step ${state}`;
+      item.innerHTML = `
+        <span class="dashboard-path-node" aria-hidden="true">${isCompleted ? getIcon('check') : index + 1}</span>
+        <span class="dashboard-path-step-copy">
+          <strong class="dashboard-path-step-title">${level.name}</strong>
+          <span class="dashboard-path-step-status">${getIcon(stateIcon)}<span>${stateLabel}</span></span>
+        </span>
+      `;
+      item.setAttribute('aria-label', `Cấp ${index + 1}: ${level.name}, ${stateLabel}`);
+      if (isOpen) item.setAttribute('aria-current', 'step');
+      path.appendChild(item);
+    });
+
+    if (elements.journeyLink) {
+      elements.journeyLink.href = `pages/hanh-trinh.html?chapter=${encodeURIComponent(currentChapterId)}`;
+    }
+  }
+
+  function renderContinueLearning() {
+    if (!elements.continueLearning) return;
+
+    elements.continueLearning.innerHTML = `
+      <div class="dashboard-empty">
+        <span class="dashboard-empty-icon" aria-hidden="true">${getIcon('book-open')}</span>
+        <p class="dashboard-empty-title">Chưa có bài học đang dở</p>
+        <p class="dashboard-empty-copy">Chọn một bài trong Học Toán để bắt đầu hành trình của bạn.</p>
+        <a href="pages/hoc-toan.html" class="btn btn-primary btn-sm">Mở bài học</a>
+      </div>
+    `;
+  }
+
+  function bindDashboardEvents() {
+    if (elements.pathChapterSelect && !elements.pathChapterSelect.dataset.bound) {
+      elements.pathChapterSelect.addEventListener('change', event => {
+        currentChapterId = event.currentTarget.value;
+        renderLevelPath();
+      });
+      elements.pathChapterSelect.dataset.bound = 'true';
+    }
   }
 
   function renderActivities() {
@@ -421,34 +550,22 @@
       if (!userId) {
         const stored = localStorage.getItem('ms_user') || sessionStorage.getItem('ms_user');
         if (stored) {
-          userData = JSON.parse(stored);
-          userId = userData.id;
+          const storedUser = JSON.parse(stored);
+          if (storedUser?.id !== 'demo-user') {
+            userData = storedUser;
+            userId = userData.id;
+          }
         }
       }
 
-      // Create demo user if needed
-      if (!userId) {
-        userData = {
-          id: 'demo-user',
-          name: 'Học sinh Demo',
-          email: 'demo@mathsmart.vn',
-          avatar: null,
-          xp: 1250,
-          streak: 7,
-          todayXP: 150,
-          level: 4,
-          createdAt: new Date().toISOString()
-        };
-        localStorage.setItem('ms_user', JSON.stringify(userData));
-        return userData;
-      }
+      if (!userId) return null;
 
       // Fetch from Supabase via RPC
       if (window.MS_Supabase?.isConfigured && userId) {
         try {
           const { data, error } = await window.MS_Supabase.getUserDashboard(userId);
 
-          if (data && !error) {
+          if (data?.profile && !error) {
             dashboardData = data;
             userData = data.profile;
             localStorage.setItem('ms_user', JSON.stringify(userData));
@@ -476,21 +593,19 @@
     await loadDashboardData();
 
     // Render all sections
+    renderWelcome();
     renderXPBar();
-    renderStats();
-    renderChapters();
+    renderLevelPath();
+    renderContinueLearning();
     renderAchievements();
     renderSubsystems();
-    renderActivities();
     renderUserAvatar();
+    bindDashboardEvents();
 
     // Update navigation
     if (window.Navigation) {
       window.Navigation.updateUserInfo();
     }
-
-    // Animate stat cards on scroll
-    initScrollAnimations();
 
     console.log('[Dashboard] Initialized');
   }
@@ -517,11 +632,12 @@
     init,
     refresh: async () => {
       await loadDashboardData();
+      renderWelcome();
       renderXPBar();
-      renderStats();
-      renderChapters();
+      renderLevelPath();
+      renderContinueLearning();
       renderAchievements();
-      renderActivities();
+      renderSubsystems();
       renderUserAvatar();
     },
     addXP: (amount) => {
@@ -530,7 +646,7 @@
         userData.todayXP = (userData.todayXP || 0) + amount;
         localStorage.setItem('ms_user', JSON.stringify(userData));
         renderXPBar();
-        renderStats();
+        renderWelcome();
         showToast(`+${amount} XP`, 'success');
       }
     },

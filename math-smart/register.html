@@ -24,7 +24,20 @@
   </header>
 
   <main class="auth-main" role="main">
-    <div class="auth-card">
+    <section class="auth-shell" aria-label="Đăng ký Math Smart">
+      <aside class="auth-visual">
+        <p class="auth-eyebrow">MATH SMART · TOÁN 10</p>
+        <h2 class="auth-visual-title">Bắt đầu hành trình học tập của riêng bạn.</h2>
+        <p class="auth-visual-copy">Tạo tài khoản để lưu tiến độ, mở khóa các chặng và theo dõi thành tích.</p>
+        <div class="auth-visual-badges" aria-hidden="true">
+          <span class="auth-visual-badge auth-visual-badge-level"><svg viewBox="0 0 24 24"><use href="assets/icons/sprite.svg#icon-level"/></svg></span>
+          <span class="auth-visual-badge auth-visual-badge-xp"><svg viewBox="0 0 24 24"><use href="assets/icons/sprite.svg#icon-xp"/></svg></span>
+          <span class="auth-visual-badge auth-visual-badge-streak"><svg viewBox="0 0 24 24"><use href="assets/icons/sprite.svg#icon-streak"/></svg></span>
+        </div>
+        <p class="auth-visual-note">Tiến bộ theo nhịp độ của bạn.</p>
+      </aside>
+
+      <div class="auth-card">
         <div class="auth-header">
           <h1 class="auth-title">Tạo tài khoản mới</h1>
           <p class="auth-subtitle">Bắt đầu hành trình chinh phục Toán 10 ngay hôm nay</p>
@@ -74,17 +87,20 @@
           </div>
 
           <div class="form-options">
-            <label class="checkbox-wrapper">
-              <input type="checkbox" name="terms" id="terms" required>
-              <span class="checkbox-custom"></span>
-              <span>Tôi đồng ý với <a href="#">Điều khoản sử dụng</a> và <a href="#">Chính sách bảo mật</a></span>
-            </label>
+            <div class="terms-field">
+              <label class="checkbox-wrapper">
+                <input type="checkbox" name="terms" id="terms" required>
+                <span class="checkbox-custom"></span>
+                <span>Tôi đồng ý với <a href="#">Điều khoản sử dụng</a> và <a href="#">Chính sách bảo mật</a></span>
+              </label>
+              <p class="error-message hidden" id="termsError" role="alert"></p>
+            </div>
           </div>
 
           <button type="submit" class="btn btn-primary btn-block btn-lg" id="registerBtn">
             <span class="btn-text">Tạo tài khoản</span>
-            <span class="btn-loading hidden">
-              <span class="spinner"></span>
+            <span class="btn-loading" role="status">
+              <span class="spinner" aria-hidden="true"></span>
               Đang tạo tài khoản...
             </span>
           </button>
@@ -112,6 +128,7 @@
           </button>
         </div>
       </div>
+    </section>
 
     <p class="auth-note">Bằng cách đăng ký, bạn đồng ý với <a href="#">Điều khoản sử dụng</a> và <a href="#">Chính sách bảo mật</a> của Math Smart.</p>
   </main>

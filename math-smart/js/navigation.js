@@ -617,7 +617,8 @@
   function getCurrentUser() {
     try {
       const userStr = localStorage.getItem('ms_user') || sessionStorage.getItem('ms_user');
-      return userStr ? JSON.parse(userStr) : null;
+      const user = userStr ? JSON.parse(userStr) : null;
+      return user?.id === 'demo-user' ? null : user;
     } catch {
       return null;
     }

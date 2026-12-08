@@ -6,6 +6,7 @@
   <title>Math Smart - Học Toán 10 Gamified</title>
   <link rel="stylesheet" href="css/design-system.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
 </head>
 <body class="dashboard-page">
@@ -52,29 +53,29 @@
 
   <!-- Page Layout -->
   <div class="page-layout" id="pageLayout">
-    <main class="page-content" id="mainContent" role="main">
-      <!-- Page Header -->
-      <header class="page-header">
-        <div class="page-title-group">
-          <h1 class="page-title">Tổng quan</h1>
-          <p class="page-subtitle">Chào mừng quay lại! Hãy tiếp tục hành trình chinh phục Toán 10.</p>
+    <main class="page-content dashboard-content" id="mainContent" role="main">
+      <section class="dashboard-welcome" aria-labelledby="dashboardWelcomeTitle">
+        <div class="dashboard-welcome-copy">
+          <p class="dashboard-eyebrow">MATH SMART · TOÁN 10</p>
+          <h1 id="dashboardWelcomeTitle">Chào <span id="welcomeName">bạn</span>!</h1>
+          <p>Mỗi bước học hôm nay đưa bạn gần hơn tới mục tiêu.</p>
         </div>
-        <div class="page-actions">
-          <a href="pages/hoc-toan.html" class="btn btn-primary">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            Tiếp tục học
-          </a>
-        </div>
-      </header>
+        <a href="pages/hoc-toan.html" class="btn btn-primary dashboard-welcome-action">
+          Tiếp tục học
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+        <span class="dashboard-welcome-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m12 2 2.6 6.2L21 11l-6.4 2.8L12 20l-2.6-6.2L3 11l6.4-2.8L12 2Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg>
+        </span>
+      </section>
 
-      <!-- XP Bar & Level -->
-      <section class="xp-section dashboard-progress-grid" aria-labelledby="xpTitle">
-        <h2 class="visually-hidden" id="xpTitle">Tiến độ và thành tích học tập</h2>
+      <section class="dashboard-progress-grid" aria-labelledby="progressTitle">
+        <h2 class="visually-hidden" id="progressTitle">Tiến độ học tập</h2>
         <div class="xp-card">
           <div class="xp-bar-container">
             <div class="xp-bar-header">
               <div class="xp-bar-level">
-                <span class="level-shield" id="levelBadge" aria-label="Level 1">1</span>
+                <span class="level-shield" id="levelBadge" aria-label="Cấp 1">1</span>
                 <div>
                   <span class="xp-level-caption">Cấp độ hiện tại</span>
                   <strong id="levelLabel">Cấp 1</strong>
@@ -84,7 +85,7 @@
             </div>
             <div class="xp-progress-visual">
               <div class="xp-bar-track" id="xpTrack" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ XP đến cấp tiếp theo">
-                <div class="xp-bar-fill" id="xpFill" style="width: 0%"></div>
+                <div class="xp-bar-fill" id="xpFill"></div>
                 <div class="xp-bar-milestones" aria-hidden="true">
                   <span class="xp-milestone" data-milestone="25" style="left: 25%"></span>
                   <span class="xp-milestone" data-milestone="50" style="left: 50%"></span>
@@ -96,8 +97,7 @@
               <span>25%</span><span>50%</span><span>75%</span>
             </div>
             <div class="xp-bar-stats">
-              <span>XP hôm nay: <strong id="todayXP">0</strong></span>
-              <span>Còn <strong id="xpRemaining">115 XP</strong> để lên cấp</span>
+              <span>Còn <strong id="xpRemaining">115 XP</strong> để lên cấp tiếp theo</span>
             </div>
           </div>
         </div>
@@ -109,114 +109,68 @@
             <p class="streak-label">Chuỗi ngày học</p>
             <p class="streak-value"><span id="streakDays">0</span> <span class="streak-unit">ngày</span></p>
             <div class="streak-meta">
-              <span class="streak-meta-item">
-                Kỷ lục: <strong id="longestStreak">0 ngày</strong>
-              </span>
+              <span class="streak-meta-item">Kỷ lục: <strong id="longestStreak">0 ngày</strong></span>
             </div>
           </div>
         </article>
       </section>
 
-      <!-- Stats Grid -->
-      <section class="stats-section" aria-labelledby="statsTitle">
-        <div class="section-header">
-          <h2 id="statsTitle" class="section-title">Thống kê học tập</h2>
-        </div>
-        <div class="grid grid-cols-1 grid-cols-2 grid-cols-5 stagger-in dashboard-stats-grid" id="statsGrid">
-          <article class="stat-card">
-            <div class="stat-icon primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-            <div class="stat-content">
-              <p class="stat-value" id="statXP">0</p>
-              <p class="stat-label">Tổng XP</p>
-              <p class="stat-trend up" id="xpTrend">+0 hôm nay</p>
-            </div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-            <div class="stat-content">
-              <p class="stat-value" id="statLevel">1</p>
-              <p class="stat-label">Level</p>
-              <p class="stat-trend neutral" id="levelTrend">Cần 100 XP để lên cấp</p>
-            </div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2z"/><polyline points="12 6 12 12 16 14"/></svg></div>
-            <div class="stat-content">
-              <p class="stat-value" id="statStreak">0</p>
-              <p class="stat-label">Streak</p>
-              <p class="stat-trend neutral" id="streakTrend">ngày liên tục</p>
-            </div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-icon secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
-            <div class="stat-content">
-              <p class="stat-value" id="statLessons">0</p>
-              <p class="stat-label">Bài học</p>
-              <p class="stat-trend neutral" id="lessonsTrend">hoàn thành</p>
-            </div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-icon reward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-            <div class="stat-content">
-              <p class="stat-value" id="statBadges">0</p>
-              <p class="stat-label">Huy hiệu</p>
-              <p class="stat-trend neutral">đã nhận</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- Achievement Badges -->
-      <section class="dashboard-achievements-section" aria-labelledby="achievementsTitle">
-        <div class="section-header">
+      <section class="dashboard-section dashboard-path-section" aria-labelledby="pathTitle">
+        <header class="dashboard-section-header">
           <div>
-            <h2 id="achievementsTitle" class="section-title">Bộ sưu tập huy hiệu</h2>
-            <p class="section-subtitle">Huy hiệu đã nhận và những cột mốc đang chờ bạn</p>
+            <h2 class="section-title" id="pathTitle">Hành trình chinh phục Toán 10</h2>
+            <p class="section-subtitle" id="pathChapterCaption">Chọn chương để xem tiến độ 5 cấp độ.</p>
           </div>
-          <a href="pages/thanh-tich.html" class="btn btn-outline-primary btn-sm">Xem tất cả</a>
-        </div>
-        <div class="dashboard-achievement-grid" id="dashboardAchievements">
+          <label class="dashboard-chapter-picker">
+            <span class="visually-hidden">Chọn chương trong hành trình</span>
+            <select class="select" id="pathChapterSelect" aria-label="Chọn chương trong hành trình"></select>
+          </label>
+        </header>
+        <ol class="dashboard-path-list" id="dashboardPath" aria-label="Tiến độ các cấp độ">
           <!-- Rendered by dashboard.js -->
+        </ol>
+        <div class="dashboard-path-footer">
+          <span class="dashboard-path-legend">
+            <span><i class="path-legend-dot completed"></i>Đã hoàn thành</span>
+            <span><i class="path-legend-dot open"></i>Đang mở</span>
+            <span><i class="path-legend-dot locked"></i>Chưa mở khóa</span>
+          </span>
+          <a href="pages/hanh-trinh.html" class="btn btn-outline-primary btn-sm" id="journeyLink">Xem hành trình</a>
         </div>
       </section>
 
-      <!-- Chapters Grid -->
-      <section class="chapters-section" aria-labelledby="chaptersTitle">
-        <div class="section-header">
-          <h2 id="chaptersTitle" class="section-title">Chương trình Toán 10</h2>
-          <p class="section-subtitle">Lộ trình 5 cấp độ cho từng chương học</p>
-        </div>
-        <div class="grid grid-cols-1 grid-cols-2 grid-cols-3 grid-cols-5 stagger-in" id="chaptersGrid">
-          <!-- Rendered by dashboard.js -->
-        </div>
-      </section>
-
-      <!-- Subsystems Quick Access -->
-      <section class="subsystems-section" aria-labelledby="subsystemsTitle">
-        <div class="section-header">
-          <h2 id="subsystemsTitle" class="section-title">Các phân hệ học tập</h2>
-          <p class="section-subtitle">Khám phá toàn bộ hệ sinh thái học tập Toán 10</p>
-        </div>
-        <div class="grid grid-cols-1 grid-cols-2 grid-cols-3 stagger-in" id="subsystemsGrid">
-          <!-- Rendered by dashboard.js -->
-        </div>
-      </section>
-
-      <!-- Recent Activity -->
-      <section class="activity-section" aria-labelledby="activityTitle">
-        <div class="section-header">
-          <h2 id="activityTitle" class="section-title">Hoạt động gần đây</h2>
-          <p class="section-subtitle">Tiến độ luyện tập mới nhất</p>
-        </div>
-        <div class="card" id="activityList">
-          <div class="empty-state" id="emptyActivity">
-            <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <h3 class="empty-state-title">Chưa có hoạt động</h3>
-            <p class="empty-state-message">Hãy bắt đầu học Toán 10 để xem tiến độ của bạn tại đây!</p>
-            <a href="pages/hoc-toan.html" class="btn btn-primary">Bắt đầu ngay</a>
+      <section class="dashboard-section" aria-labelledby="quickAccessTitle">
+        <header class="dashboard-section-header">
+          <div>
+            <h2 class="section-title" id="quickAccessTitle">Bắt đầu học</h2>
+            <p class="section-subtitle">Chọn một chặng để tiếp tục khám phá Toán 10.</p>
           </div>
-        </div>
+        </header>
+        <div class="dashboard-quick-grid" id="subsystemsGrid"></div>
       </section>
+
+      <div class="dashboard-lower-grid">
+        <section class="dashboard-section dashboard-panel" aria-labelledby="continueTitle">
+          <header class="dashboard-section-header">
+            <div>
+              <h2 class="section-title" id="continueTitle">Tiếp tục học</h2>
+              <p class="section-subtitle">Bài học bạn đang theo dõi sẽ xuất hiện tại đây.</p>
+            </div>
+          </header>
+          <div id="continueLearning"></div>
+        </section>
+
+        <section class="dashboard-section dashboard-panel" aria-labelledby="achievementsTitle">
+          <header class="dashboard-section-header">
+            <div>
+              <h2 class="section-title" id="achievementsTitle">Huy hiệu gần đây</h2>
+              <p class="section-subtitle">Ghi nhận những cột mốc bạn đã đạt được.</p>
+            </div>
+            <a href="pages/thanh-tich.html" class="dashboard-section-link">Xem tất cả</a>
+          </header>
+          <div class="dashboard-achievement-grid" id="dashboardAchievements"></div>
+        </section>
+      </div>
     </main>
   </div>
 
