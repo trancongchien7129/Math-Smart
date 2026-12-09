@@ -33,7 +33,6 @@
     { id: 'quiz_first', category: 'quiz', name: 'Thử thách đầu tiên', description: 'Hoàn thành bài kiểm tra đầu tiên', icon: 'clipboard-check', rarity: 'common', xp: 50, condition: { type: 'quizzes_completed', value: 1 } },
     { id: 'quiz_perfect', category: 'quiz', name: 'Hoàn hảo', description: 'Đạt 100% một bài kiểm tra', icon: 'target', rarity: 'rare', xp: 200, condition: { type: 'perfect_score', value: 1 } },
     { id: 'quiz_master', category: 'quiz', name: 'Thám tử bài kiểm tra', description: 'Hoàn thành 20 bài kiểm tra', icon: 'clipboard-check', rarity: 'epic', xp: 300, condition: { type: 'quizzes_completed', value: 20 } },
-    { id: 'level_5_master', category: 'quiz', name: 'Chinh phục đỉnh cao', description: 'Vượt cấp độ 5 (Thử thách)', icon: 'trophy', rarity: 'legendary', xp: 500, condition: { type: 'level_5_passed', value: 1 } },
 
     // Mistake Correction
     { id: 'mistake_fixer', category: 'mistakes', name: 'Người sửa lỗi', description: 'Khắc phục 5 lỗi sai', icon: 'alert-triangle', rarity: 'common', xp: 100, condition: { type: 'mistakes_resolved', value: 5 } },
@@ -63,7 +62,6 @@
     quiz_first: 'first step.png',
     quiz_perfect: 'perfect score.png',
     quiz_master: 'star.png',
-    level_5_master: 'master.png',
     mistake_fixer: 'correct.png',
     mistake_master: 'shield.png',
     speed_runner: 'perfect score.png'
@@ -202,23 +200,20 @@
   function getProgress(achievement) {
     // Calculate progress based on user data
     const userData = JSON.parse(localStorage.getItem('ms_user') || '{}');
-    const stats = JSON.parse(localStorage.getItem('ms_level_progress') || '{}');
+    const lessonProgress = JSON.parse(localStorage.getItem('ms_lesson_progress') || '{}');
 
     switch (achievement.condition.type) {
       case 'lessons_completed': {
         let completed = 0;
-        Object.values(stats).forEach(chapter => {
-          Object.values(chapter).forEach(level => {
-            if (level.completed) completed++;
-          });
-        });
+        completed = Object.values(lessonProgress).filter(item => item.completed).length;
         return Math.min(100, Math.round((completed / achievement.condition.value) * 100));
       }
       case 'chapter_completed': {
-        const chapterData = stats[`chapter_0${achievement.condition.chapter}`];
-        if (!chapterData) return 0;
-        const completed = Object.values(chapterData).filter(l => l.completed).length;
-        return Math.min(100, Math.round((completed / 4) * 100)); // 4 levels per chapter
+        const chapterId = `chapter-${achievement.condition.chapter}`;
+        const lessons = window.MS_LessonsUtils?.getByChapter(chapterId) || [];
+        if (lessons.length === 0) return 0;
+        const completed = lessons.filter(lesson => lessonProgress[lesson.id]?.completed).length;
+        return Math.min(100, Math.round((completed / lessons.length) * 100));
       }
       case 'streak': {
         const streak = userData.streak || 0;
@@ -232,11 +227,6 @@
         const history = JSON.parse(localStorage.getItem('ms_quiz_history') || '[]');
         const perfect = history.filter(h => h.percentage === 100).length;
         return Math.min(100, Math.round((perfect / achievement.condition.value) * 100));
-      }
-      case 'level_5_passed': {
-        const history = JSON.parse(localStorage.getItem('ms_quiz_history') || '[]');
-        const passed = history.filter(h => h.levelId === 5 && h.passed).length;
-        return Math.min(100, Math.round((passed / achievement.condition.value) * 100));
       }
       case 'mistakes_resolved': {
         const mistakes = JSON.parse(localStorage.getItem('ms_mistake_status') || '{}');
@@ -435,7 +425,7 @@
 
     const challenges = [
       { id: 'daily_lesson', name: 'Học 1 bài', description: 'Hoàn thành 1 bài học bất kỳ', xp: 50, icon: 'book-open', progress: 0, target: 1 },
-      { id: 'daily_quiz', name: 'Làm 1 bài kiểm tra', description: 'Hoàn thành 1 bài kiểm tra cấp độ bất kỳ', xp: 100, icon: 'clipboard-check', progress: 0, target: 1 },
+      { id: 'daily_quiz', name: 'Làm 1 bài luyện tập', description: 'Hoàn thành 1 bài luyện tập', xp: 100, icon: 'clipboard-check', progress: 0, target: 1 },
       { id: 'daily_review', name: 'Ôn tập 5 câu', description: 'Ôn tập 5 câu hỏi từ sổ tay lỗi sai', xp: 75, icon: 'alert-triangle', progress: 0, target: 5 },
       { id: 'daily_streak', name: 'Duy trì streak', description: 'Học hôm nay để duy trì chuỗi ngày liên tục', xp: 25, icon: 'calendar', progress: 0, target: 1 },
       { id: 'daily_perfect', name: 'Điểm hoàn hảo', description: 'Đạt 100% một bài kiểm tra', xp: 200, icon: 'target', progress: 0, target: 1 },

@@ -148,6 +148,46 @@
     localStorage.setItem('ms_settings', JSON.stringify(state.settings));
   }
 
+  function showConfirm(title, message, confirmText = 'Tiếp tục') {
+    const modal = document.getElementById('settingsConfirmModal');
+    if (!modal) return Promise.resolve(window.confirm(`${title}\n\n${message}`));
+
+    const titleEl = document.getElementById('settingsConfirmTitle');
+    const messageEl = document.getElementById('settingsConfirmMessage');
+    const acceptBtn = document.getElementById('settingsConfirmAccept');
+    const cancelBtn = document.getElementById('settingsConfirmCancel');
+
+    titleEl.textContent = title;
+    messageEl.textContent = message;
+    acceptBtn.textContent = confirmText;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    acceptBtn.focus();
+
+    return new Promise(resolve => {
+      const close = (confirmed) => {
+        modal.hidden = true;
+        document.body.classList.remove('modal-open');
+        acceptBtn.removeEventListener('click', acceptHandler);
+        cancelBtn.removeEventListener('click', cancelHandler);
+        modal.querySelectorAll('[data-confirm-close]').forEach(el => el.removeEventListener('click', backdropHandler));
+        document.removeEventListener('keydown', keyHandler);
+        resolve(confirmed);
+      };
+      const acceptHandler = () => close(true);
+      const cancelHandler = () => close(false);
+      const backdropHandler = () => close(false);
+      const keyHandler = (event) => {
+        if (event.key === 'Escape') close(false);
+      };
+
+      acceptBtn.addEventListener('click', acceptHandler);
+      cancelBtn.addEventListener('click', cancelHandler);
+      modal.querySelectorAll('[data-confirm-close]').forEach(el => el.addEventListener('click', backdropHandler));
+      document.addEventListener('keydown', keyHandler);
+    });
+  }
+
   function applySettings() {
     // Theme
     document.documentElement.setAttribute('data-theme', state.settings.theme);
@@ -187,6 +227,10 @@
 
   function updateUserUI() {
     const isLoggedIn = !!state.user;
+    const statusTitle = document.getElementById('settingsStatusTitle');
+    const statusText = document.getElementById('settingsStatusText');
+    if (statusTitle) statusTitle.textContent = isLoggedIn ? 'Đã đồng bộ tài khoản' : 'Chế độ khách';
+    if (statusText) statusText.textContent = isLoggedIn ? 'Dữ liệu đang gắn với tài khoản' : 'Lưu dữ liệu trên thiết bị này';
 
     // Profile section
     if (elements.profileAvatar) {
@@ -536,7 +580,6 @@
           xp: parseInt(localStorage.getItem('ms_xp') || '0'),
           level: parseInt(localStorage.getItem('ms_level') || '1'),
           streak: parseInt(localStorage.getItem('ms_streak') || '0'),
-          chapterProgress: JSON.parse(localStorage.getItem('ms_level_progress') || '{}'),
           achievements: JSON.parse(localStorage.getItem('ms_achievements') || '{}'),
           settings: state.settings,
           exportedAt: new Date().toISOString()
@@ -585,8 +628,6 @@
           h.id,
           h.chapterId,
           h.chapterName,
-          h.levelId,
-          h.levelName,
           h.score,
           h.totalQuestions,
           h.percentage,
@@ -596,7 +637,7 @@
         ]);
 
         exportCSV(`math-smart-quiz-history-${Date.now()}.csv`,
-          ['ID', 'Chương', 'Tên chương', 'Cấp độ', 'Tên cấp độ', 'Điểm', 'Tổng câu', 'Phần trăm', 'Thời gian (giây)', 'Kết quả', 'Thời gian'],
+          ['ID', 'Chương', 'Tên chương', 'Điểm', 'Tổng câu', 'Phần trăm', 'Thời gian (giây)', 'Kết quả', 'Thời gian'],
           rows);
         showToast('Đã xuất lịch sử làm bài', 'success');
       });
@@ -610,7 +651,6 @@
             xp: parseInt(localStorage.getItem('ms_xp') || '0'),
             level: parseInt(localStorage.getItem('ms_level') || '1'),
             streak: parseInt(localStorage.getItem('ms_streak') || '0'),
-            chapterProgress: JSON.parse(localStorage.getItem('ms_level_progress') || '{}')
           },
           achievements: JSON.parse(localStorage.getItem('ms_achievements') || '{}'),
           mistakes: JSON.parse(localStorage.getItem('ms_mistakes') || '[]'),
@@ -627,22 +667,22 @@
 
     // Clear local data
     if (elements.clearLocalDataBtn) {
-      elements.clearLocalDataBtn.addEventListener('click', () => {
-        if (confirm('⚠️ CẢNH BÁO: Hành động này sẽ xóa VĨNH VIỄN tất cả dữ liệu cục bộ (tiến độ, lịch sử, thành tích, cài đặt). Không thể hoàn tác.\n\nBạn có chắc chắn muốn tiếp tục?')) {
-          if (confirm('Xác nhận lần cuối: Tất cả dữ liệu sẽ bị xóa. Tiếp tục?')) {
-            // Keep only settings and user (if logged in)
-            const user = localStorage.getItem('ms_user');
-            const settings = localStorage.getItem('ms_settings');
+      elements.clearLocalDataBtn.addEventListener('click', async () => {
+        const accepted = await showConfirm(
+          'Xóa dữ liệu cục bộ?',
+          'Toàn bộ tiến độ, lịch sử, thành tích và cài đặt sẽ bị xóa khỏi thiết bị này. Hành động không thể hoàn tác.',
+          'Xóa dữ liệu'
+        );
+        if (!accepted) return;
 
-            localStorage.clear();
+        const user = localStorage.getItem('ms_user');
+        const settings = localStorage.getItem('ms_settings');
+        localStorage.clear();
+        if (user) localStorage.setItem('ms_user', user);
+        if (settings) localStorage.setItem('ms_settings', settings);
 
-            if (user) localStorage.setItem('ms_user', user);
-            if (settings) localStorage.setItem('ms_settings', settings);
-
-            showToast('Đã xóa dữ liệu cục bộ', 'success');
-            setTimeout(() => location.reload(), 1500);
-          }
-        }
+        showToast('Đã xóa dữ liệu cục bộ', 'success');
+        setTimeout(() => location.reload(), 1500);
       });
     }
 
@@ -657,13 +697,13 @@
     }
 
     if (elements.logoutBtn) {
-      elements.logoutBtn.addEventListener('click', () => {
-        if (confirm('Bạn có chắc muốn đăng xuất?')) {
-          localStorage.removeItem('ms_user');
-          state.user = null;
-          updateUserUI();
-          showToast('Đã đăng xuất', 'success');
-        }
+      elements.logoutBtn.addEventListener('click', async () => {
+        const accepted = await showConfirm('Đăng xuất tài khoản?', 'Bạn có thể đăng nhập lại bất cứ lúc nào.', 'Đăng xuất');
+        if (!accepted) return;
+        localStorage.removeItem('ms_user');
+        state.user = null;
+        updateUserUI();
+        showToast('Đã đăng xuất', 'success');
       });
     }
 
@@ -674,18 +714,19 @@
     }
 
     if (elements.deleteAccountBtn) {
-      elements.deleteAccountBtn.addEventListener('click', () => {
-        if (confirm('⚠️ CẢNH BÁO: Xóa tài khoản sẽ xóa VĨNH VIỄN toàn bộ dữ liệu trên máy chủ. Hành động này KHÔNG THỂ HOÀN TÁC.\n\nBạn có chắc chắn?')) {
-          if (confirm('Xác nhận lần cuối: Tài khoản và tất cả dữ liệu sẽ bị xóa vĩnh viễn. Tiếp tục?')) {
-            // Call Supabase delete
-            if (window.MS_Supabase?.isConfigured && state.user) {
-              window.MS_Supabase.client.auth.admin.deleteUser(state.user.id);
-            }
-            localStorage.clear();
-            showToast('Đã xóa tài khoản', 'success');
-            setTimeout(() => location.href = 'index.html', 2000);
-          }
+      elements.deleteAccountBtn.addEventListener('click', async () => {
+        const accepted = await showConfirm(
+          'Xóa tài khoản vĩnh viễn?',
+          'Tài khoản và dữ liệu liên quan trên máy chủ sẽ bị xóa. Hành động này không thể hoàn tác.',
+          'Xóa tài khoản'
+        );
+        if (!accepted) return;
+        if (window.MS_Supabase?.isConfigured && state.user) {
+          window.MS_Supabase.client.auth.admin.deleteUser(state.user.id);
         }
+        localStorage.clear();
+        showToast('Đã xóa tài khoản', 'success');
+        setTimeout(() => location.href = '../index.html', 2000);
       });
     }
 

@@ -42,7 +42,7 @@ Hai bản sao chỉ là tài liệu tham khảo và không được các trang t
 4. Đã bổ sung `getChapters`, `getLessons`, `getQuestions` vào `MS_Learning`.
 5. Đã bổ sung fallback đúng tên utility trong database.js.
 6. Đã thêm lessons.js và questions.js vào hoc-toan.html.
-7. Đã đồng bộ lessons.js/questions.js cho dashboard, hành trình, làm bài, bản đồ năng lực và sổ tay lỗi sai.
+7. Đã đồng bộ lessons.js/questions.js cho dashboard, làm bài, bản đồ năng lực và sổ tay lỗi sai.
 8. Đã đổi nút luyện tập trong modal bài học sang `lam-bai.html?chapterId=...&topic=...`.
 9. Đã đổi empty state của chương chưa có dữ liệu thành "Sắp có nội dung".
 10. Đã loại truy vấn chương/bài học/câu hỏi khỏi database.js.

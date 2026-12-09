@@ -34,7 +34,6 @@
     quizSetup: document.getElementById('quizSetup'),
     quizChapter: document.getElementById('quizChapter'),
     quizTopic: document.getElementById('quizTopic'),
-    quizLevelCards: document.getElementById('quizLevelCards'),
     quizSetupStatus: document.getElementById('quizSetupStatus'),
     quizMode: document.getElementById('quizMode'),
     quizQuestionCount: document.getElementById('quizQuestionCount'),
@@ -66,7 +65,6 @@
     resultXPLabel: document.getElementById('resultXPLabel'),
     resultTime: document.getElementById('resultTime'),
     resultStatus: document.getElementById('resultStatus'),
-    resultUnlock: document.getElementById('resultUnlock'),
     resultBadges: document.getElementById('resultBadges'),
     resultDetail: document.getElementById('resultDetail'),
     reviewMistakesBtn: document.getElementById('reviewMistakesBtn'),
@@ -206,9 +204,6 @@
     const chapterId = params.get('chapterId') || params.get('chapter') || lesson?.chapterId;
     if (chapterId) elements.quizChapter.value = chapterId;
     quizConfig.topic = params.get('topic') || null;
-    if (params.has('level')) {
-      quizConfig.levelId = Number(params.get('level')) || 1;
-    }
     if (params.has('mode')) {
       elements.quizMode.value = params.get('mode');
     }
@@ -234,74 +229,33 @@
     quizConfig.topic = elements.quizTopic.value || null;
   }
 
-  function readBestScore(chapterId, levelId) {
-    try {
-      const progress = JSON.parse(localStorage.getItem('ms_level_progress') || '{}');
-      const levelProgress = progress[chapterId]?.[levelId];
-      return levelProgress?.bestScore !== undefined &&
-        levelProgress?.bestScore !== null &&
-        Number.isFinite(Number(levelProgress.bestScore)) &&
-        Number(levelProgress.attempts) > 0
-        ? Number(levelProgress.bestScore)
-        : null;
-    } catch (error) {
-      console.error('[Quiz] Could not read saved best scores:', error);
-      return null;
-    }
-  }
-
   function renderPracticeCards() {
-    if (!elements.quizLevelCards) return;
-
     const chapterId = elements.quizChapter?.value;
     const chapter = chapterId ? window.MS_ChaptersUtils?.getById(chapterId) : null;
     const topic = elements.quizTopic?.value || null;
-    const levelNames = ['Nền tảng', 'Thông hiểu', 'Vận dụng', 'Nâng cao', 'Thực tiễn'];
+    const startButton = document.getElementById('startPracticeBtn');
 
     if (!chapterId) {
-      elements.quizLevelCards.innerHTML = '';
+      if (startButton) startButton.disabled = true;
       setSetupStatus('Chọn một chương để xem các bài luyện tập.');
       return;
     }
 
     if (!window.MS_QuestionsUtils) {
-      elements.quizLevelCards.innerHTML = '';
+      if (startButton) startButton.disabled = true;
       setSetupStatus('Chưa thể đọc ngân hàng câu hỏi. Hãy tải lại trang.', 'error');
       return;
     }
 
     try {
-      const cardMarkup = levelNames.map((name, index) => {
-        const levelId = index + 1;
-        const questions = window.MS_QuestionsUtils
-          .getByChapterAndLevel(chapterId, levelId)
-          .filter(question => !topic || question.topic === topic);
-        const bestScore = readBestScore(chapterId, levelId);
-        const selected = quizConfig.levelId === levelId;
-
-        return `
-          <article class="quiz-level-card ${selected ? 'is-selected' : ''}" data-level="${levelId}">
-            <div class="quiz-level-card-top">
-              <span class="quiz-level-mark" aria-hidden="true">${levelId}</span>
-              <span class="quiz-level-state">${selected ? 'Đã chọn' : 'Chặng luyện'}</span>
-            </div>
-            <h3>Cấp độ ${levelId} · ${name}</h3>
-            <div class="quiz-level-meta">
-              <span>${questions.length} câu</span>
-              <span>${bestScore === null ? 'Chưa có điểm' : `Điểm cấp độ tốt nhất ${bestScore}%`}</span>
-            </div>
-            <button class="btn btn-primary quiz-level-start" type="button" data-level="${levelId}" data-empty="${questions.length === 0}" ${questions.length === 0 ? 'disabled' : ''}>
-              ${questions.length === 0 ? 'Chưa có câu hỏi' : 'Bắt đầu luyện'}
-            </button>
-          </article>
-        `;
-      });
-
-      elements.quizLevelCards.innerHTML = cardMarkup.join('');
+      const questions = window.MS_QuestionsUtils
+        .getByChapter(chapterId)
+        .filter(question => !topic || question.topic === topic);
+      if (startButton) startButton.disabled = questions.length === 0;
       setSetupStatus(chapter ? '' : 'Không tìm thấy chương đã chọn.', chapter ? 'info' : 'error');
     } catch (error) {
       console.error('[Quiz] Could not render practice levels:', error);
-      elements.quizLevelCards.innerHTML = '';
+      if (startButton) startButton.disabled = true;
       setSetupStatus('Dữ liệu bài luyện không hợp lệ. Hãy tải lại trang hoặc chọn chương khác.', 'error');
     }
   }
@@ -315,22 +269,19 @@
   }
 
   async function loadQuizQuestions() {
-    if (!quizConfig.chapterId || !quizConfig.levelId) {
-      setSetupStatus('Chọn chương và cấp độ trước khi bắt đầu.', 'error');
+    if (!quizConfig.chapterId) {
+      setSetupStatus('Chọn chương trước khi bắt đầu.', 'error');
       return false;
     }
 
     setSetupStatus('Đang tải câu hỏi…');
-    elements.quizLevelCards?.querySelectorAll('button').forEach(button => {
-      button.disabled = true;
-    });
     await new Promise(resolve => requestAnimationFrame(resolve));
 
     try {
-      quizQuestions = loadQuestionsFromLocal(quizConfig.chapterId, quizConfig.levelId, quizConfig.topic);
+      quizQuestions = loadQuestionsFromLocal(quizConfig.chapterId, quizConfig.topic);
 
       if (quizQuestions.length === 0) {
-        setSetupStatus('Chưa có câu hỏi phù hợp với lựa chọn này. Hãy thử bài hoặc cấp độ khác.', 'error');
+        setSetupStatus('Chưa có câu hỏi phù hợp với lựa chọn này. Hãy thử bài hoặc chương khác.', 'error');
         return false;
       }
 
@@ -342,17 +293,13 @@
       console.error('[Quiz] Load questions error:', e);
       setSetupStatus('Không tải được câu hỏi do dữ liệu không hợp lệ. Hãy thử lại sau.', 'error');
       return false;
-    } finally {
-      elements.quizLevelCards?.querySelectorAll('button').forEach(button => {
-        button.disabled = button.dataset.empty === 'true';
-      });
     }
   }
 
-  function loadQuestionsFromLocal(chapterId, level, topic) {
+  function loadQuestionsFromLocal(chapterId, topic) {
     if (!window.MS_QuestionsUtils) return [];
     return window.MS_QuestionsUtils
-      .getByChapterAndLevel(chapterId, level)
+      .getByChapter(chapterId)
       .filter(question => !topic || question.topic === topic)
       .map(q => ({
         id: q.id,
@@ -694,28 +641,6 @@
       // Show result with RPC data if available
       showResult(percentage, correct, passed, timeSpent, rpcResult);
 
-      // Notify parent (hanh-trinh)
-      if (window.parent !== window) {
-        window.parent.postMessage({
-          type: 'QUIZ_COMPLETED',
-          result: {
-            chapterId: quizConfig.chapterId,
-            levelId: quizConfig.levelId,
-            mode: quizConfig.mode,
-            score: correct,
-            totalScore: quizQuestions.length,
-            total: quizQuestions.length,
-            correct,
-            percentage,
-            passed,
-            timeSpent,
-            leveledUp: rpcResult?.leveledUp,
-            newLevel: rpcResult?.newLevel,
-            badgesAwarded: rpcResult?.badgesAwarded
-          }
-        }, '*');
-      }
-
     } catch (e) {
       console.error('[Quiz] Submit error:', e);
       showToast('Có lỗi xảy ra', 'error');
@@ -745,19 +670,8 @@
     if (elements.resultXPLabel) {
       elements.resultXPLabel.textContent = rpcResult?.success ? 'XP nhận được' : 'XP chưa ghi nhận';
     }
-    elements.resultStatus.innerHTML = `${passed ? ICONS.check : ICONS.x}<span>${passed ? 'Vượt cấp!' : 'Chưa đạt'}</span>`;
+    elements.resultStatus.innerHTML = `${passed ? ICONS.check : ICONS.x}<span>${passed ? 'Hoàn thành!' : 'Chưa đạt'}</span>`;
     elements.resultStatus.className = `stat-trend ${passed ? 'up' : 'down'}`;
-    if (elements.resultUnlock) {
-      const hasNextLevel = passed && quizConfig.levelId < 5;
-      elements.resultUnlock.classList.toggle('hidden', !hasNextLevel);
-      if (hasNextLevel) {
-        elements.resultUnlock.innerHTML = `
-          <span class="result-unlock-icon" aria-hidden="true">${ICONS.check}</span>
-          <span><strong>Cấp độ ${quizConfig.levelId + 1} đã mở!</strong><br>
-          Bạn đạt ${percentage}% và đủ mốc 70% để tiếp tục hành trình.</span>
-        `;
-      }
-    }
     if (elements.resultBadges) {
       const badges = Array.isArray(rpcResult?.badgesAwarded) ? rpcResult.badgesAwarded : [];
       const badgeNames = badges.map(badge => {
@@ -772,8 +686,8 @@
     }
 
     let subtitle = passed
-      ? `Chúc mừng! Bạn đã vượt qua cấp độ ${quizConfig.levelId}.`
-      : `Cần ${getPassScore(quizConfig.levelId)}% để vượt cấp. Hãy ôn tập thêm nhé!`;
+      ? 'Chúc mừng! Bạn đã hoàn thành bài luyện tập.'
+      : `Cần đạt ${getPassScore(quizConfig.levelId)}% để hoàn thành. Hãy ôn tập thêm nhé!`;
 
     if (rpcResult) {
       if (rpcResult.leveledUp) {
@@ -850,10 +764,10 @@
 
     populateChapterSelect();
 
-    async function beginQuiz(levelId) {
+    async function beginQuiz() {
       quizConfig.chapterId = elements.quizChapter?.value || null;
       quizConfig.topic = elements.quizTopic?.value || null;
-      quizConfig.levelId = Number(levelId);
+      quizConfig.levelId = 1;
       quizConfig.mode = elements.quizMode.value;
       quizConfig.questionCount = Number(elements.quizQuestionCount.value);
       quizConfig.timeLimit = Number(elements.quizTimeLimit.value) || 0;
@@ -884,7 +798,7 @@
         elements.quizTitle.textContent = `${chapter?.title || 'Toán 10'}${lesson ? ` · ${lesson.title}` : ''}`;
       }
       if (elements.quizSubtitle) {
-        elements.quizSubtitle.textContent = `Cấp độ ${quizConfig.levelId} · ${quizQuestions.length} câu · ${quizConfig.mode === 'exam' ? 'Thi thử' : quizConfig.mode === 'review' ? 'Ôn tập sai' : 'Luyện tập'}`;
+        elements.quizSubtitle.textContent = `${quizQuestions.length} câu · ${quizConfig.mode === 'exam' ? 'Thi thử' : quizConfig.mode === 'review' ? 'Ôn tập sai' : 'Luyện tập'}`;
       }
       setSetupStatus('');
     }
@@ -900,13 +814,7 @@
       renderPracticeCards();
     });
 
-    elements.quizLevelCards?.addEventListener('click', event => {
-      const button = event.target instanceof Element
-        ? event.target.closest('.quiz-level-start')
-        : null;
-      if (!button || button.disabled) return;
-      beginQuiz(button.dataset.level);
-    });
+    document.getElementById('startPracticeBtn')?.addEventListener('click', () => beginQuiz());
 
     if (elements.exitQuizBtn) {
       elements.exitQuizBtn.addEventListener('click', () => {
@@ -940,7 +848,7 @@
 
     if (elements.retakeQuizBtn) {
       elements.retakeQuizBtn.addEventListener('click', () => {
-        beginQuiz(quizConfig.levelId);
+        beginQuiz();
       });
     }
 

@@ -318,3 +318,252 @@
     transition: none;
   }
 }
+
+.lab-tool-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: none;
+}
+
+.lab-workbench {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15.75rem) minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.lab-controls {
+  display: grid;
+  grid-column: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.lab-controls-compact {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lab-control {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.lab-control-wide {
+  grid-column: span 2;
+}
+
+.lab-control label {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.lab-textarea {
+  min-height: var(--space-16);
+  resize: vertical;
+}
+
+.lab-canvas-wrap {
+  overflow: hidden;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 0;
+  background: var(--bg-card);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.lab-workbench > .lab-intro,
+.lab-workbench > .lab-status,
+.lab-workbench > .lab-result-grid {
+  grid-column: 1 / -1;
+}
+
+.lab-workbench > .lab-status {
+  grid-row: 3;
+}
+
+.lab-result-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.lab-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lab-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.lab-stat {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--bg-secondary);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.lab-stat span,
+.lab-stat small {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.lab-stat strong {
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-status {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: var(--line-height-normal);
+}
+
+.lab-stepper {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(3.25rem, 1fr) 2.25rem;
+  align-items: center;
+  min-width: 0;
+  height: 2.75rem;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-card);
+}
+
+.lab-stepper-btn {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: var(--primary-deep);
+  background: var(--bg-secondary);
+  border: 0;
+  cursor: pointer;
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+}
+
+.lab-stepper-btn:hover {
+  background: var(--primary-bg);
+}
+
+.lab-stepper-btn:focus-visible {
+  outline: var(--border-width-strong) solid var(--border-focus);
+  outline-offset: -3px;
+}
+
+.lab-stepper-value.input,
+.lab-stepper-value {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding-inline: var(--space-2);
+  text-align: center;
+  border: 0;
+  border-inline: var(--border-width) solid var(--border);
+  border-radius: 0;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.lab-stepper-value::-webkit-inner-spin-button,
+.lab-stepper-value::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.inequality-simulator {
+  grid-template-columns: minmax(13rem, 16.5rem) minmax(0, 1fr);
+  align-items: start;
+}
+
+.inequality-simulator > .lab-intro {
+  grid-column: 1 / -1;
+}
+
+.inequality-controls {
+  grid-column: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.inequality-formula {
+  grid-column: 1;
+}
+
+.inequality-canvas-wrap {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+}
+
+.inequality-results {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 47.99rem) {
+  .lab-tool-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-tool-list,
+  .lab-result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-workbench,
+  .inequality-simulator {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-controls,
+  .lab-controls-compact {
+    grid-column: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-control-wide {
+    grid-column: span 2;
+  }
+
+  .lab-canvas-wrap,
+  .inequality-canvas-wrap {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .inequality-controls,
+  .inequality-formula,
+  .inequality-results {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .lab-tool-list,
+  .lab-result-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-controls,
+  .lab-controls-compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-control-wide {
+    grid-column: auto;
+  }
+}

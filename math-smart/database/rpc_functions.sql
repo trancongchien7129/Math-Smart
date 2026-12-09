@@ -281,11 +281,6 @@ BEGIN
                 'totalLessons', c.total_lessons,
                 'totalLevels', c.total_levels,
                 'masteryPercent', COALESCE(MAX(lp.mastery), 0),
-                'levelsCompleted', COUNT(lp.*) FILTER (WHERE lp.mastery >= 70),
-                'currentLevel', (
-                    SELECT MAX(level) + 1 FROM user_level_progress ulp
-                    WHERE ulp.user_id = p.id AND ulp.chapter_id = c.id AND ulp.mastery >= 70
-                ),
                 'bestScore', MAX(lp.best_score)
             ))
             FROM chapters c

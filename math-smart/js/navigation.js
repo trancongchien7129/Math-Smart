@@ -30,7 +30,6 @@
   const NAV_ITEMS = [
     { id: 'dashboard', label: 'Tổng quan', icon: 'dashboard', href: 'index.html', roles: ['student', 'teacher', 'parent'] },
     { id: 'learning', label: 'Học tập', icon: 'book-open', href: 'hoc-toan.html', roles: ['student'] },
-    { id: 'journey', label: 'Hành trình', icon: 'map', href: 'hanh-trinh.html', roles: ['student'] },
     { id: 'quiz', label: 'Làm bài', icon: 'clipboard-check', href: 'lam-bai.html', roles: ['student'] },
     { id: 'competency', label: 'Bản đồ năng lực', icon: 'target', href: 'ban-do-nang-luc.html', roles: ['student', 'teacher', 'parent'] },
     { id: 'mistakes', label: 'Sổ tay lỗi', icon: 'alert-triangle', href: 'so-tay-loi.html', roles: ['student'] },
@@ -43,7 +42,6 @@
   const BOTTOM_NAV_ITEMS = [
     { id: 'dashboard', label: 'Tổng quan', icon: 'dashboard', href: 'index.html' },
     { id: 'learning', label: 'Học tập', icon: 'book-open', href: 'hoc-toan.html' },
-    { id: 'journey', label: 'Hành trình', icon: 'map', href: 'hanh-trinh.html' },
     { id: 'competency', label: 'Năng lực', icon: 'target', href: 'ban-do-nang-luc.html' },
     { id: 'more', label: 'Thêm', icon: 'more-horizontal', href: '#', isMore: true }
   ];
@@ -67,8 +65,8 @@
     'clipboard-check': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><polyline points="16 18 22 12 22 16"/></svg>`,
     target: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
     'alert-triangle': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
-    'flask-conical': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 2v7.31"/><path d="M8.5 2h7"/><path d="M7 9.31a5 5 0 0 0 10 0"/><path d="M12 14v6"/><path d="M8 20h8"/></svg>`,
-    trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 2.5-2 2.5-2 5h.01"/><path d="M18 14.66V17c0 2.5-2 2.5-2 5h.01"/></svg>`,
+    'flask-conical': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .586 1.414l5 5A2 2 0 0 1 18.172 18H5.828a2 2 0 0 1-1.414-3.414l5-5A2 2 0 0 0 10 8V2"/><path d="M8 2h8"/><path d="M7 16h10"/></svg>`,
+    trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 7H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg>`,
     settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
     'more-horizontal': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`,
     chevronLeft: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
@@ -181,7 +179,7 @@
 
     // Group 1: Học tập chính
     html += '<div class="nav-section"><span class="nav-section-title">Học tập</span>';
-    ['dashboard', 'learning', 'journey', 'quiz'].forEach(id => {
+    ['dashboard', 'learning', 'quiz'].forEach(id => {
       const item = filteredItems.find(i => i.id === id);
       if (item) html += renderNavItem(item);
     });
@@ -566,7 +564,6 @@
     const titles = {
       dashboard: 'Tổng quan',
       learning: 'Học tập',
-      journey: 'Hành trình học tập',
       quiz: 'Làm bài kiểm tra',
       competency: 'Bản đồ năng lực',
       mistakes: 'Sổ tay lỗi',
@@ -601,7 +598,6 @@
     const pageMap = {
       'index': 'dashboard',
       'hoc-toan': 'learning',
-      'hanh-trinh': 'journey',
       'lam-bai': 'quiz',
       'ban-do-nang-luc': 'competency',
       'so-tay-loi': 'mistakes',

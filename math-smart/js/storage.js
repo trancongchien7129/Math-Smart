@@ -78,20 +78,6 @@ export function markFixed(qid) {
   return false;
 }
 
-// Tiến độ mở khóa cấp độ
-export function getProgress() {
-  return safeGet(KEYS.PROGRESS, { unlockedLevel: 1 });
-}
-
-export function setUnlockedLevel(level) {
-  const prog = getProgress();
-  if (level > prog.unlockedLevel) {
-    prog.unlockedLevel = level;
-    return safeSet(KEYS.PROGRESS, prog);
-  }
-  return true;
-}
-
 // Xóa tất cả dữ liệu
 export function clearAll() {
   try {

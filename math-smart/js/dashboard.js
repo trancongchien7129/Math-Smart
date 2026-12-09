@@ -45,10 +45,6 @@
     chaptersGrid: document.getElementById('chaptersGrid'),
     achievementsGrid: document.getElementById('dashboardAchievements'),
     subsystemsGrid: document.getElementById('subsystemsGrid'),
-    pathChapterSelect: document.getElementById('pathChapterSelect'),
-    pathChapterCaption: document.getElementById('pathChapterCaption'),
-    dashboardPath: document.getElementById('dashboardPath'),
-    journeyLink: document.getElementById('journeyLink'),
     continueLearning: document.getElementById('continueLearning'),
     activityList: document.getElementById('activityList'),
     emptyActivity: document.getElementById('emptyActivity')
@@ -69,7 +65,7 @@
     {
       id: 'luyen-tap',
       title: 'Luyện tập thông minh',
-      desc: 'Rèn kỹ năng qua các bài luyện tập theo cấp độ',
+      desc: 'Rèn kỹ năng qua các bài luyện tập theo chương',
       icon: 'target',
       href: 'pages/lam-bai.html',
       color: 'success'
@@ -90,14 +86,6 @@
       href: 'pages/phong-thi-nghiem.html',
       color: 'secondary'
     }
-  ];
-
-  const PATH_LEVELS = [
-    { name: 'Cơ bản', icon: 'book-open' },
-    { name: 'Vận dụng', icon: 'zap' },
-    { name: 'Vận dụng cao', icon: 'target' },
-    { name: 'Nâng cao', icon: 'chart' },
-    { name: 'Thử thách', icon: 'trophy' }
   ];
 
   // =========================================
@@ -129,8 +117,7 @@
     { id: 'streak_3', title: 'Khởi động', description: 'Học liên tục 3 ngày', icon: 'flame', image: 'streak.png' },
     { id: 'streak_7', title: 'Kiên trì', description: 'Học liên tục 7 ngày', icon: 'flame', image: 'consistency.png' },
     { id: 'questions_10', title: 'Làm quen', description: 'Trả lời 10 câu hỏi', icon: 'target', image: 'correct.png' },
-    { id: 'level_5_master', title: 'Thần tốc', description: 'Vượt qua cấp độ 5', icon: 'zap', image: 'master.png' },
-    { id: 'all_levels_chapter', title: 'Hoàn hảo', description: 'Chinh phục đủ 5 cấp độ của một chương', icon: 'trophy', image: 'star.png' }
+    { id: 'questions_100', title: 'Chuyên gia', description: 'Trả lời đúng 100 câu hỏi', icon: 'target', image: 'star.png' }
   ];
 
   let currentChapterId = null;
@@ -252,11 +239,9 @@
       const chapterTitle = chapter.chapterTitle || chapter.title || `Chương ${index + 1}`;
       const chapterDesc = chapter.shortDesc || chapter.description || '';
       const mastery = Math.min(100, Math.max(0, chapter.masteryPercent || 0));
-      const levelsCompleted = chapter.levelsCompleted || 0;
-      const isLocked = index > 0 && (chapters[index - 1]?.masteryPercent || 0) < 70;
-      const totalLevels = 5;
-      const hasProgress = levelsCompleted > 0 || mastery > 0;
-      const chapterHref = `pages/hanh-trinh.html?chapter=${encodeURIComponent(chapterId)}`;
+      const isLocked = false;
+      const hasProgress = mastery > 0;
+      const chapterHref = `pages/hoc-toan.html?chapter=${encodeURIComponent(chapterId)}`;
 
       const card = createElement(`
         <article class="chapter-card dashboard-chapter-card ${isLocked ? 'locked' : ''}" data-chapter="${chapterId}" style="animation-delay: ${index * 60}ms">
@@ -276,7 +261,6 @@
               <div class="progress-fill" style="width: ${mastery}%"></div>
             </div>
             <div class="chapter-progress-text">
-              <span>${levelsCompleted}/${totalLevels} cấp độ</span>
               <span>${mastery}% hoàn thành</span>
             </div>
           </div>
@@ -390,81 +374,6 @@
     elements.welcomeName.textContent = name;
   }
 
-  function renderLevelPath() {
-    const select = elements.pathChapterSelect;
-    const path = elements.dashboardPath;
-    if (!select || !path) return;
-
-    const chapters = getDashboardChapters();
-    select.replaceChildren();
-
-    if (chapters.length === 0) {
-      const option = document.createElement('option');
-      option.value = '';
-      option.textContent = 'Chưa có chương học';
-      select.appendChild(option);
-      select.disabled = true;
-      path.replaceChildren();
-      elements.pathChapterCaption.textContent = 'Chưa có chương học để hiển thị.';
-      return;
-    }
-
-    select.disabled = false;
-    chapters.forEach(chapter => {
-      const option = document.createElement('option');
-      option.value = chapter.chapterId || chapter.id;
-      option.textContent = chapter.chapterTitle || chapter.title || 'Chương học';
-      select.appendChild(option);
-    });
-
-    const requestedChapter = new URLSearchParams(window.location.search).get('chapter');
-    const selectedChapter = chapters.find(chapter =>
-      (chapter.chapterId || chapter.id) === (currentChapterId || requestedChapter)
-    ) || chapters.find(chapter => Number(chapter.levelsCompleted || 0) < PATH_LEVELS.length) || chapters[0];
-    currentChapterId = selectedChapter.chapterId || selectedChapter.id;
-    select.value = currentChapterId;
-
-    const completedLevels = Math.min(
-      PATH_LEVELS.length,
-      Math.max(0, Number(selectedChapter.levelsCompleted) || 0)
-    );
-    const reportedCurrentLevel = Number(selectedChapter.currentLevel);
-    const currentLevel = Math.min(
-      PATH_LEVELS.length,
-      Math.max(1, reportedCurrentLevel || completedLevels + 1)
-    );
-    const chapterTitle = selectedChapter.chapterTitle || selectedChapter.title || 'Chương học';
-
-    if (elements.pathChapterCaption) {
-      elements.pathChapterCaption.textContent = `${chapterTitle} · ${completedLevels}/${PATH_LEVELS.length} cấp đã hoàn thành`;
-    }
-
-    path.replaceChildren();
-    PATH_LEVELS.forEach((level, index) => {
-      const isCompleted = index < completedLevels;
-      const isOpen = !isCompleted && index === currentLevel - 1;
-      const state = isCompleted ? 'completed' : isOpen ? 'open' : 'locked';
-      const stateLabel = isCompleted ? 'Đã hoàn thành' : isOpen ? 'Đang mở' : 'Chưa mở khóa';
-      const stateIcon = isCompleted ? 'check' : isOpen ? level.icon : 'lock';
-      const item = document.createElement('li');
-      item.className = `dashboard-path-step ${state}`;
-      item.innerHTML = `
-        <span class="dashboard-path-node" aria-hidden="true">${isCompleted ? getIcon('check') : index + 1}</span>
-        <span class="dashboard-path-step-copy">
-          <strong class="dashboard-path-step-title">${level.name}</strong>
-          <span class="dashboard-path-step-status">${getIcon(stateIcon)}<span>${stateLabel}</span></span>
-        </span>
-      `;
-      item.setAttribute('aria-label', `Cấp ${index + 1}: ${level.name}, ${stateLabel}`);
-      if (isOpen) item.setAttribute('aria-current', 'step');
-      path.appendChild(item);
-    });
-
-    if (elements.journeyLink) {
-      elements.journeyLink.href = `pages/hanh-trinh.html?chapter=${encodeURIComponent(currentChapterId)}`;
-    }
-  }
-
   function renderContinueLearning() {
     if (!elements.continueLearning) return;
 
@@ -472,20 +381,10 @@
       <div class="dashboard-empty">
         <span class="dashboard-empty-icon" aria-hidden="true">${getIcon('book-open')}</span>
         <p class="dashboard-empty-title">Chưa có bài học đang dở</p>
-        <p class="dashboard-empty-copy">Chọn một bài trong Học Toán để bắt đầu hành trình của bạn.</p>
+        <p class="dashboard-empty-copy">Chọn một bài trong Học Toán để bắt đầu học ngay.</p>
         <a href="pages/hoc-toan.html" class="btn btn-primary btn-sm">Mở bài học</a>
       </div>
     `;
-  }
-
-  function bindDashboardEvents() {
-    if (elements.pathChapterSelect && !elements.pathChapterSelect.dataset.bound) {
-      elements.pathChapterSelect.addEventListener('change', event => {
-        currentChapterId = event.currentTarget.value;
-        renderLevelPath();
-      });
-      elements.pathChapterSelect.dataset.bound = 'true';
-    }
   }
 
   function renderActivities() {
@@ -497,7 +396,7 @@
           <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           <h3 class="empty-state-title">Chưa có hoạt động</h3>
           <p class="empty-state-message">Hãy bắt đầu học Toán 10 để xem tiến độ của bạn tại đây!</p>
-          <a href="pages/hanh-trinh.html" class="btn btn-primary">Bắt đầu ngay</a>
+          <a href="pages/hoc-toan.html" class="btn btn-primary">Bắt đầu ngay</a>
         </div>
       `;
       return;
@@ -509,7 +408,7 @@
           ${getIcon('clipboard-check')}
         </div>
         <div class="activity-content">
-          <p class="activity-title">${q.passed ? 'Đạt' : 'Chưa đạt'} bài kiểm tra cấp độ ${q.level}</p>
+          <p class="activity-title">${q.passed ? 'Đạt' : 'Chưa đạt'} bài luyện tập</p>
           <p class="activity-meta">Điểm: ${q.score}/100 • ${q.xpEarned} XP</p>
         </div>
         <span class="activity-time">${new Date(q.createdAt).toLocaleString('vi-VN')}</span>
@@ -602,12 +501,10 @@
     // Render all sections
     renderWelcome();
     renderXPBar();
-    renderLevelPath();
     renderContinueLearning();
     renderAchievements();
     renderSubsystems();
     renderUserAvatar();
-    bindDashboardEvents();
 
     // Update navigation
     if (window.Navigation) {
@@ -641,7 +538,6 @@
       await loadDashboardData();
       renderWelcome();
       renderXPBar();
-      renderLevelPath();
       renderContinueLearning();
       renderAchievements();
       renderSubsystems();

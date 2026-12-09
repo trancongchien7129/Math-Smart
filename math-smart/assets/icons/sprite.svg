@@ -42,7 +42,8 @@
 
   <symbol id="icon-flask" viewBox="0 0 24 24">
     <title>Bình thí nghiệm / phòng thí nghiệm</title>
-    <path d="M12 4L8 4V8L5 8V17L7 19L12 19L17 17V8L14 8V4L12 4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M14 2v6a2 2 0 0 0 .586 1.414l5 5A2 2 0 0 1 18.172 18H5.828a2 2 0 0 1-1.414-3.414l5-5A2 2 0 0 0 10 8V2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M8 2h8M7 16h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
 
   <symbol id="icon-chart" viewBox="0 0 24 24">

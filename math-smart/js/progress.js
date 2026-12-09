@@ -153,7 +153,6 @@ const MS_Progress = (function() {
     return state.progress.chapters[chapterId] || {
       lessonsCompleted: 0,
       totalLessons: 0,
-      levelsCompleted: {},
       mastery: 0,
       xpEarned: 0
     };

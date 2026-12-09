@@ -19,8 +19,7 @@
 
 ## B. HƯỚNG THIẾT KẾ
 
-- **Cảm giác:** game thật (nút nổi, bản đồ chặng, thưởng rõ ràng) nhưng bố cục thoáng, chữ rõ. Không neon, không pixel, không gradient tím–xanh.
-- **Hành trình:** mỗi chương là một đường uốn khúc SVG có 5 trạm (hoàn thành / đang mở / khóa).
+- **Cảm giác:** game thật (nút nổi, thống kê rõ ràng) nhưng bố cục thoáng, chữ rõ. Không neon, không pixel, không gradient tím–xanh.
 - **Nút chính:** có "đáy" dày 4px, lún 2px khi nhấn.
 - **Level:** huy hiệu hình khiên. **Streak:** ngọn lửa SVG. **XP:** thanh tiến độ có vạch mốc.
 - **Ngân sách chuyển động:** chỉ 5 khoảnh khắc (đúng/sai, +XP, qua cấp, lên Level, nhận huy hiệu). Mọi thứ khác đứng yên.
@@ -54,10 +53,10 @@ Font: Be Vietnam Pro (nội dung), Baloo 2 hoặc Be Vietnam Pro đậm (tiêu �
 | Nhóm | Task | Khi nào làm |
 |---|---|---|
 | Nền tảng | D0, D1, D2, D3 | Làm được ngay, song song Ngày 3 vì không phụ thuộc logic |
-| Thành phần game | D4, D5, D6, D7 | Sau Ngày 4 (cần `gamification.js`, `quiz.js`, `hanh-trinh.js` chạy) |
+| Thành phần game | D4, D6, D7 | Sau Ngày 4 (cần `gamification.js` và `quiz.js` chạy) |
 | Hoàn thiện | D8, D9 | Ngày 5–6, không mở rộng tính năng |
 
-Nếu thiếu thời gian, ưu tiên theo thứ tự: **D1 → D2 → D5 → D6 → D4 → D7**. Bỏ D3 mở rộng và D8 chi tiết trước.
+Nếu thiếu thời gian, ưu tiên theo thứ tự: **D1 → D2 → D6 → D4 → D7**. Bỏ D3 mở rộng và D8 chi tiết trước.
 
 ---
 
@@ -91,11 +90,6 @@ Hỏi chủ dự án và chờ xác nhận:
 - **File:** `css/components.css`, `pages/index.html`, `js/dashboard.js` (chỉ phần render).
 - **Làm:** XP bar có vạch mốc; huy hiệu Level hình khiên; Streak; thẻ thống kê; Achievement Badge (đã nhận / khóa); thẻ chương theo mục 5.3.
 - **Xong khi:** hiển thị đúng với dữ liệu thật từ `storage.js` và với trạng thái trống (chưa có dữ liệu).
-
-### D5 – Learning Path (hành trình)
-- **File:** `pages/hanh-trinh.html`, `css/components.css`, `js/hanh-trinh.js` (chỉ phần render).
-- **Làm:** bộ chọn chương; đường SVG uốn khúc 5 trạm; trạng thái hoàn thành / đang mở / khóa (kèm icon và chữ); mỗi trạm hiển thị tên cấp, điểm cao nhất, nút bắt đầu (mục 7.1). Thu gọn thành danh sách dọc ở màn hình hẹp.
-- **Xong khi:** mở khóa đúng theo mục 7.2; 360px không cuộn ngang.
 
 ### D6 – Question Card và màn hình kết quả
 - **File:** `pages/lam-bai.html`, `css/components.css`, `js/quiz.js` (chỉ markup/class).

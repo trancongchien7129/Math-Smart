@@ -19,7 +19,6 @@ Math Smart là website học Toán 10 theo mô hình Gamified Learning (học t�
 
 Website giúp học sinh:
 - Học lý thuyết, công thức và ví dụ.
-- Luyện tập theo hành trình 5 cấp độ.
 - Tích lũy XP và nâng cấp Level.
 - Nhận huy hiệu thành tích.
 - Theo dõi tiến độ và năng lực học tập.
@@ -41,7 +40,6 @@ Hệ thống được thiết kế để hỗ trợ đa chương từ đầu, kh
 | Trang chủ Dashboard | Phát triển |
 | Đăng ký / Đăng nhập | Phát triển |
 | Học Toán 10 (đa chương) | Phát triển |
-| Hành trình 5 cấp độ (mỗi chương) | Phát triển |
 | Làm bài tập | Phát triển |
 | Sổ tay lỗi sai | Phát triển |
 | Bản đồ năng lực | Phát triển |
@@ -130,7 +128,6 @@ math-smart/
 ├── pages/
 │   ├── ban-do-nang-luc.html
 │   ├── cai-dat.html
-│   ├── hanh-trinh.html
 │   ├── hoc-toan.html
 │   ├── index.html
 │   ├── lam-bai.html
@@ -153,7 +150,6 @@ math-smart/
 │   ├── dashboard.js
 │   ├── database.js
 │   ├── gamification.js
-│   ├── hanh-trinh.js
 │   ├── lab.js
 │   ├── learning.js
 │   ├── mistakes.js
@@ -263,7 +259,6 @@ Quy tắc:
 - Progress Bar.
 - XP Bar.
 - Achievement Badge.
-- Learning Path.
 - Question Card.
 - Modal thông báo.
 - Toast Notification.
@@ -287,10 +282,6 @@ Các thành phần phải được thể hiện rõ ràng:
 **Achievement**
 - Huy hiệu đã đạt.
 - Huy hiệu chưa mở khóa.
-
-**Learning Path**
-- Hành trình 5 cấp độ **từng chương**.
-- Các trạng thái đã hoàn thành, đang mở và đang khóa.
 
 Không sử dụng animation quá nhiều gây ảnh hưởng hiệu suất.
 
@@ -538,14 +529,9 @@ Hiển thị:
 - Số bài đã hoàn thành.
 - Số huy hiệu đã nhận.
 
-## 5.3. Learning Path
+## 5.3. Danh sách chương
 
-Thẻ chọn chương học (danh sách các chương Toán 10).
-
-Mỗi thẻ chương hiển thị:
-- Tên chương.
-- Tiến độ total (số cấp độ đã mở / 5 cấp độ).
-- Nút "Tiếp tục học" hoặc "Bắt đầu học".
+Dashboard hiển thị thẻ chương với tên, mô tả, số bài học, tiến độ hoàn thành và nút mở bài học.
 
 ## 5.4. Các phân hệ
 
@@ -676,35 +662,17 @@ Không tự ý khẳng định tên bài hoặc nội dung chưa được xác m
 
 # 7. PHÂN HỆ LUYỆN TẬP (ĐA CHƯƠNG)
 
-## 7.1. Hành trình 5 cấp độ
+## 7.1. Luyện tập theo chương
 
-File: pages/hanh-trinh.html.
+Dự án không có trang hành trình, bản đồ 5 cấp độ hoặc hệ thống mở khóa cấp độ.
 
-Mỗi chương có hành trình 5 cấp độ riêng biệt:
+Trang Làm bài cho phép chọn:
+- Chương.
+- Bài học/topic.
+- Chế độ luyện tập, thi thử hoặc ôn tập sai.
+- Số câu tối đa.
 
-| Cấp | Tên | Mục tiêu |
-|---|---|---|
-| 1 | Foundation | Nắm chắc kiến thức cơ bản |
-| 2 | Understanding | Hiểu bản chất và vận dụng |
-| 3 | Application | Giải quyết bài toán tổng hợp |
-| 4 | Advanced | Thử thách nâng cao |
-| 5 | Real World | Vận dụng Toán vào thực tiễn |
-
-Giao diện thể hiện như một bản đồ hành trình **từng chương**.
-
-Mỗi cấp có:
-- Tên cấp độ.
-- Mô tả.
-- Trạng thái.
-- Điểm cao nhất.
-- Nút bắt đầu.
-
-## 7.2. Quy tắc mở khóa (áp dụng từng chương)
-
-- Cấp 1 luôn mở.
-- Đạt ít nhất 70% câu đúng thì mở cấp tiếp theo.
-- Không khóa lại cấp đã mở.
-- Được phép làm lại cấp đã mở.
+Câu hỏi được tải trực tiếp từ dữ liệu nội bộ theo chương và topic đã chọn.
 
 ## 7.3. Cấu trúc câu hỏi
 
@@ -754,9 +722,7 @@ Hiển thị:
 - Tổng số câu.
 - Tỷ lệ chính xác.
 - XP nhận được.
-- Cấp độ tiếp theo nếu được mở.
 - Nút làm lại.
-- Nút về hành trình.
 - Nút xem sổ tay lỗi sai.
 
 ---
@@ -1099,8 +1065,6 @@ Hoàn thành khi:
 
 ## Ngày 4 – Luyện tập và Gamification
 
-- Xây dựng Learning Path (chọn chương → 5 cấp độ).
-- Xây dựng 5 cấp độ từng chương.
 - Xây dựng trang làm bài (nhận chapterId, level).
 - Xây dựng hệ thống chấm điểm.
 - Lưu lịch sử.
@@ -1154,7 +1118,6 @@ Website chỉ được xem là hoàn thành khi đáp ứng:
 - [ ] Website chạy trên Vercel.
 - [ ] HTML, CSS, JavaScript thuần.
 - [ ] Nội dung Toán 10 hiển thị chính xác (đa chương).
-- [ ] Có 5 cấp độ luyện tập **từng chương**.
 - [ ] Có XP và Level.
 - [ ] Có Streak.
 - [ ] Có Achievement.
@@ -1221,7 +1184,6 @@ Ngày cập nhật: 07/12/2026
    - `js/mistakes.js` → `getMistakes()`, `fixMistake()`
    - `js/dashboard.js` → `getUserDashboard()`
    - `js/thanh-tich.js` → `getUserBadges()`
-   - `js/hanh-trinh.js` → `getUserLevelProgress()`
    - Giữ `js/learning.js`, `quiz.js` tải nội dung từ file dữ liệu/LocalStorage; chỉ đồng bộ tiến độ người dùng qua RPC.
 6. **RLS testing**: Verify không truy cập được dữ liệu user khác
 7. **Vercel deploy**: Connect GitHub, set environment variables

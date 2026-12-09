@@ -617,8 +617,6 @@ INSERT INTO badges (id, name, icon, description, xp_reward, rarity, category, cr
 ('chapter_4_complete', 'Chuyên gia tổ hợp', '🔢', 'Hoàn thành 100% Chương 4: Tổ hợp & Xác suất', 500, 'epic', 'chapter', '{"chapter": "chapter-4", "mastery": 100}'),
 ('chapter_5_complete', 'Người khai phá giới hạn', '∞', 'Hoàn thành 100% Chương 5: Giới hạn', 500, 'legendary', 'chapter', '{"chapter": "chapter-5", "mastery": 100}'),
 ('chapter_6_complete', 'Nhà toán học đạo hàm', '📊', 'Hoàn thành 100% Chương 6: Đạo hàm', 500, 'legendary', 'chapter', '{"chapter": "chapter-6", "mastery": 100}'),
-('level_5_master', 'Thần tốc', '⚡', 'Vượt cấp độ 5 (Thần tốc) của bất kỳ chương nào', 300, 'legendary', 'level', '{"level": 5, "passed": true}'),
-('all_levels_chapter', 'Hoàn hảo', '💎', 'Vượt 5 cấp độ của 1 chương', 1000, 'legendary', 'chapter', '{"allLevelsPassed": true}'),
 ('streak_3', 'Khởi động', '🔥', 'Học liên tục 3 ngày', 100, 'common', 'streak', '{"streak": 3}'),
 ('streak_7', 'Kiên trì', '🔥', 'Học liên tục 7 ngày', 300, 'rare', 'streak', '{"streak": 7}'),
 ('streak_14', 'Thói quen', '🔥', 'Học liên tục 14 ngày', 500, 'epic', 'streak', '{"streak": 14}'),
@@ -629,8 +627,6 @@ INSERT INTO badges (id, name, icon, description, xp_reward, rarity, category, cr
 ('questions_500', 'Máy móc', '🤖', 'Trả lời 500 câu hỏi', 1000, 'legendary', 'questions', '{"count": 500}'),
 ('accuracy_80', 'Sniper', '🎯', 'Độ chính xác 80% trên 50 câu', 300, 'rare', 'accuracy', '{"minQuestions": 50, "accuracy": 80}'),
 ('accuracy_90', 'Perfect', '💯', 'Độ chính xác 90% trên 100 câu', 500, 'epic', 'accuracy', '{"minQuestions": 100, "accuracy": 90}'),
-('accuracy_100_level', 'Flawless', '🌟', 'Đạt 100% trên 1 cấp độ', 200, 'epic', 'accuracy', '{"levelScore": 100}'),
-('speed_demon', 'Speed Demon', '💨', 'Hoàn thành bài quiz cấp độ 5 dưới 5 phút', 300, 'rare', 'speed', '{"level": 5, "maxTime": 300000}'),
 ('mistake_learner', 'Học từ sai lầm', '📝', 'Ôn tập 10 lỗi sai', 200, 'rare', 'mistakes', '{"count": 10}'),
 ('mistake_master', 'Thầy giáo lỗi sai', '📚', 'Ôn tập 50 lỗi sai', 500, 'epic', 'mistakes', '{"count": 50}'),
 ('first_quiz', 'Bước đầu', '👶', 'Hoàn thành bài quiz đầu tiên', 50, 'common', 'milestone', '{"firstQuiz": true}'),
@@ -664,11 +660,7 @@ SELECT
             'chapterNumber', c.number,
             'chapterTitle', c.title,
             'mastery', COALESCE(lp.mastery, 0),
-            'xpEarned', 0,
-            'levelsCompleted', (
-                SELECT COUNT(*) FROM user_level_progress ulp2
-                WHERE ulp2.user_id = p.id AND ulp2.chapter_id = c.id AND ulp2.mastery >= 70
-            )
+            'xpEarned', 0
         ))
         FROM chapters c
         LEFT JOIN user_level_progress lp ON lp.user_id = p.id AND lp.chapter_id = c.id

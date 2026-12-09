@@ -97,14 +97,14 @@ Add `will-change: transform, box-shadow` to card bases for performance.
 - **Mobile sidebar**: Slide-in/out with `transform: translateX()` + overlay fade
 
 ### 2.4 Progress Bars - Animated Updates
-**Files**: `design-system.css` (`.progress-fill`), `dashboard.js`, `hanh-trinh.js`
+**Files**: `design-system.css` (`.progress-fill`), `dashboard.js`
 
 - Use `width` transition with `--motion-progress-fill` token
 - Add shimmer sweep on complete (level up)
 - Stagger multiple bars on page load (`.stagger-in` exists)
 
 ### 2.5 Tabs - Smooth Indicator Movement
-**Files**: `learning.css` (chapter tabs), `hanh-trinh.css` (level tabs)
+**Files**: `learning.css` (chapter tabs)
 
 - Animated underline/pill using `transform: translateX()` 
 - Match Duolingo's tab indicator: fluid, spring-based movement
@@ -172,7 +172,7 @@ Add `will-change: transform, box-shadow` to card bases for performance.
 - **Haptic feedback** (if supported): `navigator.vibrate([50, 30, 50])`
 
 ### 3.3 Lesson/Level Completion - Celebratory
-**Files**: `hanh-trinh.js`, `quiz.js`, `design-system.css`
+**Files**: `quiz.js`, `design-system.css`
 
 **Level Complete** (~1200ms):
 1. **Progress bar** fills completely with shimmer sweep
@@ -202,7 +202,7 @@ Add `will-change: transform, box-shadow` to card bases for performance.
 - **Preserve scroll position** for long questions
 
 ### 3.6 Progress Updates - Animated Visual Feedback
-**Files**: `dashboard.js`, `hanh-trinh.js`, `ban-do-nang-luc.js`
+**Files**: `dashboard.js`, `ban-do-nang-luc.js`
 
 - **Radar chart** (competency map): Animate path drawing on load
 - **Chapter mastery rings**: Stroke-dashoffset animation
@@ -288,7 +288,7 @@ Add `will-change: transform, box-shadow` to card bases for performance.
 ### Phase 3: Learning Experience
 - [ ] **Task 3.1**: Correct answer animation in `quiz.js` + `design-system.css`
 - [ ] **Task 3.2**: Incorrect answer shake in `quiz.js` + `design-system.css`
-- [ ] **Task 3.3**: Level completion celebration in `hanh-trinh.js` + `quiz.js`
+- [ ] **Task 3.3**: Quiz completion feedback in `quiz.js`
 - [ ] **Task 3.4**: XP count-up animation in `gamification.js` + `dashboard.js`
 - [ ] **Task 3.5**: Question transition animations in `quiz.js`
 - [ ] **Task 3.6**: Progress visualizations (radar, rings, nodes) in respective JS files
@@ -296,7 +296,6 @@ Add `will-change: transform, box-shadow` to card bases for performance.
 ### Phase 4: Page Audit & Polish
 - [ ] **Task 4.1**: Dashboard - XP bar, stat cards, chapter cards, activity feed
 - [ ] **Task 4.2**: Learning (hoc-toan) - chapter tabs, lesson cards, detail modal
-- [ ] **Task 4.3**: Learning Path (hanh-trinh) - level nodes, progress rings, unlock
 - [ ] **Task 4.4**: Quiz (lam-bai) - all answer feedback, timer, result screen
 - [ ] **Task 4.5**: Competency Map - radar chart draw, node interactions
 - [ ] **Task 4.6**: Mistake Notebook - list items, detail modal, resolve action
@@ -329,7 +328,6 @@ Add `will-change: transform, box-shadow` to card bases for performance.
 | File | Changes |
 |------|---------|
 | `js/quiz.js` | Answer feedback, question transitions, result celebration |
-| `js/hanh-trinh.js` | Level node animations, progress rings, unlock effects |
 | `js/dashboard.js` | XP bar animation, stat counters, chapter card entrance |
 | `js/gamification.js` | XP count-up, level up trigger |
 | `js/navigation.js` | Sidebar/bottom-nav smooth transitions |

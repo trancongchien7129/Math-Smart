@@ -82,8 +82,8 @@
         <header class="page-header">
           <div class="page-title-group">
             <p class="quiz-eyebrow">LUYỆN TẬP TOÁN 10</p>
-            <h1 class="quiz-page-title" id="setupTitle">Chọn chặng luyện tập</h1>
-            <p class="page-subtitle">Chọn chương, bài học và cấp độ phù hợp với bạn.</p>
+            <h1 class="quiz-page-title" id="setupTitle">Chọn bài luyện tập</h1>
+            <p class="page-subtitle">Chọn chương, bài học và chế độ phù hợp với bạn.</p>
           </div>
         </header>
 
@@ -104,14 +104,14 @@
           </div>
         </section>
 
-        <section class="quiz-level-section" aria-labelledby="quizLevelsTitle">
+        <section class="quiz-level-section" aria-labelledby="quizStartTitle">
           <div class="quiz-level-heading">
             <div>
-              <h2 class="quiz-section-title" id="quizLevelsTitle">Chọn cấp độ</h2>
-              <p class="quiz-section-copy">Mỗi chặng có câu hỏi và tiến độ riêng.</p>
+              <h2 class="quiz-section-title" id="quizStartTitle">Bắt đầu luyện tập</h2>
+              <p class="quiz-section-copy">Câu hỏi được chọn theo chương và bài học đã lọc.</p>
             </div>
           </div>
-          <div class="quiz-level-grid" id="quizLevelCards" aria-live="polite"></div>
+          <button type="button" class="btn btn-primary btn-lg" id="startPracticeBtn" disabled>Bắt đầu luyện tập</button>
           <div class="quiz-setup-status hidden" id="quizSetupStatus" role="status" aria-live="polite"></div>
         </section>
 
@@ -204,7 +204,6 @@
           </article>
         </div>
 
-        <div class="result-unlock hidden" id="resultUnlock" role="status" aria-live="polite"></div>
         <div class="result-badges hidden" id="resultBadges" role="status" aria-live="polite"></div>
 
         <div class="card" id="resultBreakdown">
@@ -223,7 +222,6 @@
           </button>
           <button class="btn btn-outline-primary" id="retakeQuizBtn">Làm lại</button>
           <a href="hoc-toan.html" class="btn btn-outline-primary">Về bài học</a>
-          <a href="hanh-trinh.html" class="btn btn-ghost">Về hành trình</a>
           <a href="so-tay-loi.html" class="btn btn-ghost">Xem sổ tay lỗi sai</a>
         </div>
       </section>

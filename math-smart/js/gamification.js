@@ -22,10 +22,6 @@ const MS_Gamification = (function() {
     chapter_5_complete: { id: 'chapter_5_complete', name: 'Người khai phá giới hạn', icon: '∞', desc: 'Hoàn thành 100% Chương 5: Giới hạn', xp: 500, rarity: 'legendary' },
     chapter_6_complete: { id: 'chapter_6_complete', name: 'Nhà toán học đạo hàm', icon: '📊', desc: 'Hoàn thành 100% Chương 6: Đạo hàm', xp: 500, rarity: 'legendary' },
 
-    // Level mastery
-    level_5_master: { id: 'level_5_master', name: 'Thần tốc', icon: '⚡', desc: 'Vượt cấp độ 5 (Thần tốc) của bất kỳ chương nào', xp: 300, rarity: 'legendary' },
-    all_levels_chapter: { id: 'all_levels_chapter', name: 'Hoàn hảo', icon: '💎', desc: 'Vượt 5 cấp độ của 1 chương', xp: 1000, rarity: 'legendary' },
-
     // Streaks
     streak_3: { id: 'streak_3', name: 'Khởi động', icon: '🔥', desc: 'Học liên tục 3 ngày', xp: 100, rarity: 'common' },
     streak_7: { id: 'streak_7', name: 'Kiên trì', icon: '🔥', desc: 'Học liên tục 7 ngày', xp: 300, rarity: 'rare' },
@@ -41,10 +37,6 @@ const MS_Gamification = (function() {
     // Accuracy
     accuracy_80: { id: 'accuracy_80', name: 'Sniper', icon: '🎯', desc: 'Độ chính xác 80% trên 50 câu', xp: 300, rarity: 'rare' },
     accuracy_90: { id: 'accuracy_90', name: 'Perfect', icon: '💯', desc: 'Độ chính xác 90% trên 100 câu', xp: 500, rarity: 'epic' },
-    accuracy_100_level: { id: 'accuracy_100_level', name: 'Flawless', icon: '🌟', desc: 'Đạt 100% trên 1 cấp độ', xp: 200, rarity: 'epic' },
-
-    // Speed
-    speed_demon: { id: 'speed_demon', name: 'Speed Demon', icon: '💨', desc: 'Hoàn thành bài quiz cấp độ 5 dưới 5 phút', xp: 300, rarity: 'rare' },
 
     // Mistakes
     mistake_learner: { id: 'mistake_learner', name: 'Học từ sai lầm', icon: '📝', desc: 'Ôn tập 10 lỗi sai', xp: 200, rarity: 'rare' },
@@ -283,16 +275,6 @@ const MS_Gamification = (function() {
     checkQuestionMilestones();
 
     // Perfect level
-    if (result.score === 100) {
-      state.profile.stats.perfectLevels++;
-      awardBadge('accuracy_100_level');
-    }
-
-    // Speed demon (level 5 under 5 minutes)
-    if (result.level === 5 && result.timeSpent < 300000) {
-      awardBadge('speed_demon');
-    }
-
     // Accuracy badges
     checkAccuracyBadges();
 
