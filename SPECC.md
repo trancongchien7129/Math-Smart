@@ -177,7 +177,7 @@ math-smart/
 
 Không tạo tất cả file ngay từ đầu. Chỉ tạo file khi nhiệm vụ tương ứng bắt đầu.
 
-`pages/cai-dat.html` và `js/cai-dat.js`: đổi tên hiển thị; nút "Xóa dữ liệu học tập trên máy này" có hộp thoại xác nhận. Chưa làm chuyển dark mode.
+`pages/cai-dat.html` và `js/cai-dat.js`: đổi tên hiển thị; nút "Xóa dữ liệu học tập trên máy này" có hộp thoại xác nhận. Theme Sáng/Tối/Hệ thống được lưu trong LocalStorage.
 
 ## 1.4. Quy ước lập trình
 
@@ -218,7 +218,7 @@ Không sao chép nguyên mẫu giao diện, logo hoặc hình ảnh của sản 
 
 ## 2.2. Màu sắc
 
-Ưu tiên Light Mode (mặc định). Dark Mode là tùy chọn trong tương lai, chưa triển khai.
+Ưu tiên Light Mode (mặc định). Dark Mode là tùy chọn; người học có thể chọn Sáng, Tối hoặc tự động theo hệ thống.
 
 Các biến CSS (light mode, đề xuất):
 
@@ -247,7 +247,7 @@ Quy tắc:
 - Chữ thường đạt tương phản tối thiểu 4.5:1.
 - Màu --accent chỉ dùng làm nền hoặc biểu tượng, không dùng làm màu chữ trên nền trắng.
 - Bóng đổ nhẹ, viền mảnh.
-- Thiết kế sẵn để sau này thêm dark mode bằng thuộc tính [data-theme="dark"].
+- Theme tối sử dụng thuộc tính [data-theme="dark"]; theme hệ thống tự cập nhật theo cài đặt giao diện của thiết bị.
 
 Đây là bảng màu khởi đầu (đề xuất), có thể điều chỉnh.
 

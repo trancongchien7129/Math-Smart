@@ -254,7 +254,7 @@
 
 .result-badges {
   padding: var(--space-4);
-  color: var(--text-primary);
+  color: var(--text-on-reward);
   background: var(--reward);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-lg);

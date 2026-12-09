@@ -21,8 +21,7 @@
     animationDuration: 250,
     storageKeys: {
       sidebarCollapsed: 'ms_sidebar_collapsed',
-      activePage: 'ms_active_page',
-      theme: 'ms_theme'
+      activePage: 'ms_active_page'
     }
   };
 
@@ -287,8 +286,8 @@
       <button class="header-action-btn" onclick="window.Navigation.toggleSearch()" aria-label="Tìm kiếm" aria-expanded="false">
         ${ICONS.search}
       </button>
-      <button class="header-action-btn" onclick="window.Navigation.toggleTheme()" aria-label="Chuyển đổi giao diện" aria-pressed="${document.documentElement.classList.contains('dark')}">
-        ${document.documentElement.classList.contains('dark') ? ICONS.sun : ICONS.moon}
+      <button class="header-action-btn" onclick="window.Navigation.toggleTheme()" aria-label="Chuyển đổi giao diện" aria-pressed="${window.MS_THEME.isDark()}">
+        ${window.MS_THEME.isDark() ? ICONS.sun : ICONS.moon}
       </button>
       <div class="header-action-btn dropdown" onclick="window.Navigation.toggleNotifications(event)">
         ${ICONS.bell}
@@ -500,18 +499,19 @@
   }
 
   function toggleTheme() {
-    const isDark = document.documentElement.classList.toggle('dark');
-    localStorage.setItem(NAV_CONFIG.storageKeys.theme, isDark ? 'dark' : 'light');
-    updateThemeIcons(isDark);
+    const preference = window.MS_THEME.isDark() ? 'light' : 'dark';
+    window.MS_THEME.setPreference(preference);
+    const isDark = window.MS_THEME.isDark();
     announce(isDark ? 'Đã bật chế độ tối' : 'Đã bật chế độ sáng');
   }
 
   function updateThemeIcons(isDark) {
-    const btn = document.querySelector('.header-action-btn[onclick*="toggleTheme"]');
-    if (btn) {
+    document.querySelectorAll('.header-action-btn[onclick*="toggleTheme"]').forEach(btn => {
       btn.innerHTML = isDark ? ICONS.sun : ICONS.moon;
       btn.setAttribute('aria-pressed', isDark);
-    }
+      btn.setAttribute('aria-label', isDark ? 'Bật giao diện sáng' : 'Bật giao diện tối');
+      btn.title = isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+    });
   }
 
   function toggleNotifications(event) {
@@ -879,20 +879,8 @@
     getIcon: (name) => ICONS[name] || ''
   };
 
-  // Initialize theme from localStorage
-  (function initTheme() {
-    try {
-      const savedTheme = localStorage.getItem(NAV_CONFIG.storageKeys.theme);
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
-
-      if (isDark) {
-        document.documentElement.classList.add('dark');
-      }
-      updateThemeIcons(isDark);
-    } catch (e) {
-      console.warn('[Navigation] Theme init failed', e);
-    }
+  (function initThemeControls() {
+    window.addEventListener('ms-theme-change', event => updateThemeIcons(event.detail.isDark));
   })();
 
 })();

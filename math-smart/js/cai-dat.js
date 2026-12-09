@@ -135,11 +135,21 @@
     try {
       const stored = localStorage.getItem('ms_settings');
       if (stored) {
-        state.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(stored) };
+        const savedSettings = JSON.parse(stored);
+        state.settings = { ...DEFAULT_SETTINGS, ...savedSettings };
+        if (!['light', 'dark', 'system'].includes(savedSettings.theme)) {
+          const legacyTheme = localStorage.getItem('ms_theme');
+          if (['light', 'dark'].includes(legacyTheme)) state.settings.theme = legacyTheme;
+        }
       } else {
-        state.settings = { ...DEFAULT_SETTINGS };
+        const legacyTheme = localStorage.getItem('ms_theme');
+        state.settings = {
+          ...DEFAULT_SETTINGS,
+          theme: ['light', 'dark'].includes(legacyTheme) ? legacyTheme : DEFAULT_SETTINGS.theme
+        };
       }
     } catch (e) {
+      console.warn('[Settings] Could not load saved settings:', e);
       state.settings = { ...DEFAULT_SETTINGS };
     }
   }
@@ -190,7 +200,7 @@
 
   function applySettings() {
     // Theme
-    document.documentElement.setAttribute('data-theme', state.settings.theme);
+    window.MS_THEME.setPreference(state.settings.theme);
     document.documentElement.setAttribute('data-accent', state.settings.accentColor);
 
     // Reduced motion
@@ -216,7 +226,7 @@
   // =========================================
   function loadUser() {
     try {
-      const stored = localStorage.getItem('ms_user');
+      const stored = localStorage.getItem('ms_user') || sessionStorage.getItem('ms_user');
       if (stored) {
         state.user = JSON.parse(stored);
       }
@@ -388,6 +398,13 @@
   // EVENT HANDLERS
   // =========================================
   function initEventListeners() {
+    window.addEventListener('ms-theme-change', event => {
+      state.settings.theme = event.detail.preference;
+      elements.themeRadios.forEach(radio => {
+        radio.checked = radio.value === state.settings.theme;
+      });
+    });
+
     // Theme change
     elements.themeRadios?.forEach(radio => {
       radio.addEventListener('change', () => {
@@ -689,10 +706,7 @@
     // Auth buttons
     if (elements.loginBtn) {
       elements.loginBtn.addEventListener('click', () => {
-        // Trigger login modal or redirect
-        if (window.Navigation) {
-          window.Navigation.showAuthModal('login');
-        }
+        window.location.href = '../login.html';
       });
     }
 
@@ -700,7 +714,12 @@
       elements.logoutBtn.addEventListener('click', async () => {
         const accepted = await showConfirm('Đăng xuất tài khoản?', 'Bạn có thể đăng nhập lại bất cứ lúc nào.', 'Đăng xuất');
         if (!accepted) return;
-        localStorage.removeItem('ms_user');
+        const signedOut = await window.MS_Auth.signOut();
+        if (!signedOut) {
+          showToast('Không thể đăng xuất. Vui lòng thử lại.', 'error');
+          return;
+        }
+
         state.user = null;
         updateUserUI();
         showToast('Đã đăng xuất', 'success');

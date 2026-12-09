@@ -6,6 +6,7 @@
   <meta name="description" content="Math Smart - Cài đặt cá nhân hóa trải nghiệm học tập">
   <title>Cài đặt - Math Smart</title>
   <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <script src="../js/theme.js"></script>
   <link rel="stylesheet" href="../css/design-system.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/cai-dat.css">
@@ -72,10 +73,6 @@
         </div>
       </div>
       <div class="sidebar-actions">
-        <button id="themeToggle" class="icon-btn" aria-label="Chuyển đổi chủ đề" title="Chủ đề">
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
         <button id="sidebarAuthBtn" class="btn btn-primary btn-sm btn-block">Đăng nhập</button>
       </div>
     </div>
@@ -263,7 +260,7 @@
                   </div>
                 </label>
                 <label class="theme-option" data-theme="dark">
-                  <input type="radio" name="theme" value="dark" class="theme-radio" disabled>
+                  <input type="radio" name="theme" value="dark" class="theme-radio">
                   <div class="theme-preview theme-dark">
                     <div class="preview-bar"></div>
                     <div class="preview-content">
@@ -274,7 +271,7 @@
                   </div>
                   <div class="theme-info">
                     <span class="theme-name">Tối</span>
-                    <span class="theme-desc">Sắp ra mắt</span>
+                    <span class="theme-desc">Giao diện tối, dễ nhìn khi học buổi tối</span>
                   </div>
                 </label>
                 <label class="theme-option" data-theme="system">
@@ -715,7 +712,9 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/supabase.js"></script>
+  <script src="../js/auth.js"></script>
   <script src="../js/navigation.js"></script>
   <script src="../js/cai-dat.js"></script>
 </body>

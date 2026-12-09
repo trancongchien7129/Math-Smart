@@ -633,12 +633,12 @@
 
 .leaderboard-rank.rank-1 {
   background: var(--reward);
-  color: var(--text-primary);
+  color: var(--text-on-reward);
 }
 
 .leaderboard-rank.rank-2 {
   background: var(--rank-silver);
-  color: var(--text-primary);
+  color: var(--text-on-rank);
 }
 
 .leaderboard-rank.rank-3 {
@@ -664,12 +664,12 @@
 
 .leaderboard-avatar .avatar-rank-1 {
   background: var(--reward);
-  color: var(--text-primary);
+  color: var(--text-on-reward);
 }
 
 .leaderboard-avatar .avatar-rank-2 {
   background: var(--rank-silver);
-  color: var(--text-primary);
+  color: var(--text-on-rank);
 }
 
 .leaderboard-avatar .avatar-rank-3 {

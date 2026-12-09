@@ -8,17 +8,41 @@
 // =========================================
 // Lấy từ Supabase Dashboard → Project Settings → API
 // URL: https://szhmogdzphmtztaoufup.supabase.co
-// Anon Key: Project Settings → API → anon public
+// Publishable/anon key: Project Settings → API Keys
 const SUPABASE_CONFIG = {
   url: 'https://szhmogdzphmtztaoufup.supabase.co',
-  anonKey: 'YOUR_ANON_KEY_HERE'  // ← DÁN ANON KEY TỪ SUPABASE DASHBOARD VÀO ĐÂY
+  anonKey: 'sb_publishable_uRi9h6Qi7fu7UCM4Imq35Q_GIBfVyvg'
 };
+
+const AUTH_REMEMBER_KEY = 'mathsmart:v1:auth:remember';
+const authStorage = {
+  getItem(key) {
+    return sessionStorage.getItem(key) || localStorage.getItem(key);
+  },
+  setItem(key, value) {
+    if (localStorage.getItem(AUTH_REMEMBER_KEY) === 'true') {
+      localStorage.setItem(key, value);
+      sessionStorage.removeItem(key);
+    } else {
+      sessionStorage.setItem(key, value);
+      localStorage.removeItem(key);
+    }
+  },
+  removeItem(key) {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  }
+};
+
+function setRememberSession(remember) {
+  localStorage.setItem(AUTH_REMEMBER_KEY, String(remember));
+}
 
 const isSupabaseConfigured = !SUPABASE_CONFIG.url.includes('YOUR_PROJECT_ID')
   && !SUPABASE_CONFIG.anonKey.includes('YOUR_ANON_KEY');
 
 if (!isSupabaseConfigured) {
-  console.warn('[Supabase] Chưa cấu hình Supabase URL và Anon Key. Vui lòng cập nhật file js/supabase.js');
+  console.warn('[Supabase] Chưa cấu hình Supabase URL và publishable/anon key. Vui lòng cập nhật file js/supabase.js');
 }
 
 // =========================================
@@ -38,7 +62,8 @@ function initSupabase() {
           autoRefreshToken: true,
           persistSession: true,
           detectSessionInUrl: true,
-          flowType: 'pkce'
+          flowType: 'pkce',
+          storage: authStorage
         },
         db: {
           schema: 'public'
@@ -409,6 +434,7 @@ window.MS_Supabase = {
   init: initSupabase,
   getClient: () => supabaseClient,
   config: SUPABASE_CONFIG,
+  setRememberSession,
   subscribeAuthState,
   notifyAuthState,
   // Database (RPC-based)

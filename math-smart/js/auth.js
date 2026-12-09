@@ -21,8 +21,9 @@ const MS_Auth = {
    */
   initLogin() {
     const form = document.getElementById('loginForm');
-    if (!form) return;
+    if (!form || form.dataset.authInitialized === 'true') return;
 
+    form.dataset.authInitialized = 'true';
     this.state.currentForm = 'login';
     this.bindLoginEvents(form);
     this.checkRedirect();
@@ -47,6 +48,22 @@ const MS_Auth = {
     const redirect = params.redirect || sessionStorage.getItem('authRedirect');
     if (redirect) {
       sessionStorage.setItem('authRedirect', redirect);
+    }
+  },
+
+  getRedirectAfterLogin() {
+    const redirect = sessionStorage.getItem('authRedirect') || 'index.html';
+    sessionStorage.removeItem('authRedirect');
+
+    try {
+      const destination = new URL(redirect, window.location.href);
+      if (destination.origin !== window.location.origin || destination.pathname.endsWith('/login.html')) {
+        return 'index.html';
+      }
+      return `${destination.pathname}${destination.search}${destination.hash}`;
+    } catch (error) {
+      console.error('[Auth] Invalid post-login redirect:', error);
+      return 'index.html';
     }
   },
 
@@ -134,7 +151,7 @@ const MS_Auth = {
     const form = event.target;
     const email = form.email?.value?.trim();
     const password = form.password?.value;
-    const remember = form.remember?.checked;
+    const remember = form.elements.remember?.checked || false;
 
     // Validate
     if (!this.validateLoginForm(email, password)) return;
@@ -145,27 +162,36 @@ const MS_Auth = {
       const supabase = MS_APP.supabase;
       if (!supabase) throw new Error('Supabase not initialized');
 
+      MS_Supabase.setRememberSession(remember);
+
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
-        password,
-        options: {
-          captchaToken: undefined // Có thể thêm hCaptcha/turnstile sau
-        }
+        password
       });
 
       if (error) throw error;
 
-      if (data.session) {
-        // Thành công
-        MS_APP.ui.toast.success('Đăng nhập thành công', `Chào mừng ${data.user.user_metadata?.display_name || 'bạn'}!`);
+      if (!data.session) throw new Error('Không thể tạo phiên đăng nhập. Vui lòng thử lại.');
+      if (!data.user) throw new Error('Không thể tải thông tin tài khoản. Vui lòng thử lại.');
 
-        // Redirect
-        setTimeout(() => {
-          const redirect = sessionStorage.getItem('authRedirect') || 'index.html';
-          sessionStorage.removeItem('authRedirect');
-          window.location.href = redirect;
-        }, 1000);
-      }
+      const user = data.user;
+      const userSummary = {
+        id: user.id,
+        email: user.email || email,
+        name: user.user_metadata?.display_name
+          || user.user_metadata?.full_name
+          || (user.email || email).split('@')[0],
+        createdAt: user.created_at
+      };
+      const userStorage = remember ? localStorage : sessionStorage;
+      const otherStorage = remember ? sessionStorage : localStorage;
+      otherStorage.removeItem('ms_user');
+      userStorage.setItem('ms_user', JSON.stringify(userSummary));
+
+      MS_APP.ui.toast.success('Đăng nhập thành công', `Chào mừng ${userSummary.name || 'bạn'}!`);
+      setTimeout(() => {
+        window.location.href = this.getRedirectAfterLogin();
+      }, 1000);
     } catch (error) {
       console.error('[Auth] Login error:', error);
       const message = MS_Supabase?.handleSupabaseError?.(error, 'login') || error.message || 'Đăng nhập thất bại';
@@ -456,17 +482,24 @@ const MS_Auth = {
    * Sign out
    */
   async signOut() {
-    const supabase = MS_APP.supabase;
-    if (!supabase) return;
+     const supabase = window.MS_APP?.supabase || window.MS_Supabase?.getClient();
+    if (!supabase) {
+       console.error('[Auth] Sign out error: Supabase not initialized');
+       window.MS_APP?.ui?.toast?.error('Đăng xuất thất bại', 'Supabase chưa được khởi tạo');
+      return false;
+    }
 
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       localStorage.removeItem('ms_user');
       sessionStorage.removeItem('ms_user');
-      MS_APP.ui.toast.info('Đăng xuất', 'Bạn đã đăng xuất thành công');
+      window.MS_APP?.ui?.toast?.info('Đăng xuất', 'Bạn đã đăng xuất thành công');
+      return true;
     } catch (error) {
       console.error('[Auth] Sign out error:', error);
+      window.MS_APP?.ui?.toast?.error('Đăng xuất thất bại', error.message || 'Vui lòng thử lại');
+      return false;
     }
   },
 
@@ -613,14 +646,16 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('click', async e => {
     if (e.target.matches('#btnLogout, #btnLogout *')) {
       e.preventDefault();
-      await MS_Auth.signOut();
+      const signedOut = await MS_Auth.signOut();
+      if (!signedOut) return;
+
       // Close dropdown
       const trigger = document.getElementById('userMenuTrigger');
       const dropdown = document.getElementById('userDropdown');
       if (trigger) trigger.setAttribute('aria-expanded', 'false');
       if (dropdown) dropdown.setAttribute('aria-hidden', 'true');
-      // Redirect to home
-      setTimeout(() => window.location.href = 'index.html', 500);
+      const homePath = window.location.pathname.includes('/pages/') ? '../index.html' : 'index.html';
+      setTimeout(() => window.location.href = homePath, 500);
     }
   });
 });

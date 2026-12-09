@@ -16,6 +16,15 @@
   --text-secondary: #4A5A63;
   --text-muted: var(--text-secondary);
   --text-inverse: var(--bg-card);
+  --text-on-reward: var(--text-primary);
+  --text-on-streak: var(--text-primary);
+  --text-on-rank: var(--text-primary);
+  --theme-preview-light-bg: #FFFFFF;
+  --theme-preview-light-border: #E3DACA;
+  --theme-preview-light-primary: #0F766E;
+  --theme-preview-dark-bg: #1B2728;
+  --theme-preview-dark-border: #3C4B4B;
+  --theme-preview-dark-primary: #62B6A8;
 
   --primary: #0F766E;
   --primary-deep: #0B5A54;
@@ -211,7 +220,105 @@
   --z-toast: 600;
 }
 
-/* [data-theme="dark"] { } - Reserved; dark theme is not implemented. */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-main: #111A1C;
+  --bg-card: #1B2728;
+  --bg-secondary: #263536;
+  --border: #3C4B4B;
+
+  --text-primary: #F0F5F1;
+  --text-secondary: #B7C5C2;
+  --text-muted: #A2B0AD;
+  --text-inverse: #142320;
+  --text-on-reward: #142320;
+  --text-on-streak: #142320;
+  --text-on-rank: #142320;
+
+  --primary: #62B6A8;
+  --primary-deep: #388A7E;
+  --primary-hover: #82C9BD;
+  --primary-light: #9BD8CF;
+  --primary-bg: #263F3B;
+  --secondary: #83B7AA;
+  --secondary-hover: #9DCCBF;
+  --secondary-light: #A9D4C9;
+  --secondary-bg: #243934;
+  --accent: #FFD365;
+  --accent-hover: #FFE39B;
+  --accent-bg: #493B1A;
+  --success: #6CCD8F;
+  --success-hover: #8BE0A8;
+  --success-bg: #243B2D;
+  --danger: #FF8178;
+  --danger-hover: #FFA098;
+  --danger-bg: #472726;
+  --warning: #FFD365;
+  --warning-hover: #FFE39B;
+  --warning-bg: #493B1A;
+  --locked: #6D7977;
+  --border-light: #334141;
+  --border-focus: var(--primary);
+
+  --chapter-1: #62B6A8;
+  --chapter-2: #6CCD8F;
+  --chapter-3: #FFD365;
+  --chapter-4: #E89DB8;
+  --chapter-5: #83B7AA;
+  --rarity-common: #B7C5C2;
+  --rarity-rare: #62B6A8;
+  --rarity-epic: #C4A5D4;
+  --rarity-legendary: #FFD365;
+  --canvas-grid: #3C4B4B;
+  --canvas-axis: #B7C5C2;
+  --canvas-primary: #62B6A8;
+  --canvas-primary-fill: rgba(98, 182, 168, 0.7);
+  --canvas-primary-fill-soft: rgba(98, 182, 168, 0.3);
+  --canvas-danger-fill: rgba(255, 129, 120, 0.5);
+  --chart-fill: rgba(98, 182, 168, 0.2);
+  --chart-grid: rgba(183, 197, 194, 0.2);
+  --chart-axis: rgba(183, 197, 194, 0.35);
+  --tooltip-bg: #0C1415;
+  --surface-highlight: rgba(255, 255, 255, 0.06);
+  --surface-overlay: rgba(27, 39, 40, 0.94);
+  --success-ring: rgba(108, 205, 143, 0.22);
+  --reward-ring: rgba(255, 211, 101, 0.28);
+  --streak-bg: #402B25;
+  --streak-border: #70463A;
+  --palette-blue: #62B6A8;
+  --palette-indigo: #83B7AA;
+  --palette-purple: #C4A5D4;
+  --palette-teal: #6CCD8F;
+  --palette-orange: #FFD365;
+  --palette-rose: #E89DB8;
+  --rank-silver: #C8D1D1;
+  --rank-bronze: #D29A77;
+  --overlay-bg: rgba(4, 11, 12, 0.72);
+  --shadow-glow-danger: 0 0 20px rgba(255, 129, 120, 0.2);
+  --shadow-glow-streak: 0 0 16px rgba(255, 128, 95, 0.24);
+  --rarity-common-bg: #303D3D;
+  --rarity-rare-bg: #263F3B;
+  --rarity-epic-bg: #393044;
+  --rarity-legendary-bg: #493B1A;
+  --progress-stripe: rgba(255, 255, 255, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 3px 8px rgba(0, 0, 0, 0.24);
+  --shadow-lg: 0 8px 18px rgba(0, 0, 0, 0.28);
+  --shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.32);
+  --shadow-glow: 0 0 12px rgba(98, 182, 168, 0.18);
+  --shadow-glow-success: 0 0 12px rgba(108, 205, 143, 0.18);
+  --shadow-glow-accent: 0 0 12px rgba(255, 211, 101, 0.2);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
 
 /* --- Reduced Motion --- */
 @media (prefers-reduced-motion: reduce) {
