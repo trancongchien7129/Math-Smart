@@ -46,6 +46,29 @@
     { id: 'speed_runner', category: 'special', name: 'Tốc độ ánh sáng', description: 'Hoàn thành bài kiểm tra trong 5 phút', icon: 'zap', rarity: 'epic', xp: 200, condition: { type: 'fast_quiz', value: 1 } }
   ];
 
+  const ACHIEVEMENT_IMAGES = {
+    first_lesson: 'book.png',
+    five_lessons: 'first step.png',
+    ten_lessons: 'explorer.png',
+    all_lessons: 'master.png',
+    chapter_1_master: 'explorer.png',
+    chapter_2_master: 'master.png',
+    chapter_3_master: 'master.png',
+    chapter_4_master: 'master.png',
+    chapter_5_master: 'master.png',
+    streak_3: 'streak.png',
+    streak_7: 'consistency.png',
+    streak_30: 'consistency.png',
+    streak_100: 'consistency.png',
+    quiz_first: 'first step.png',
+    quiz_perfect: 'perfect score.png',
+    quiz_master: 'star.png',
+    level_5_master: 'master.png',
+    mistake_fixer: 'correct.png',
+    mistake_master: 'shield.png',
+    speed_runner: 'perfect score.png'
+  };
+
   const CATEGORIES = [
     { id: 'all', name: 'Tất cả', icon: 'grid' },
     { id: 'learning', name: 'Học tập', icon: 'book-open' },
@@ -348,7 +371,7 @@
         <article class="achievement-card ${unlocked ? '' : 'locked'}" role="listitem" style="animation-delay: ${index * 60}ms">
           <div class="achievement-rarity ${achievement.rarity}" role="img" aria-label="Độ hiếm: ${RARITY_LABELS[achievement.rarity]}">${RARITY_LABELS[achievement.rarity].charAt(0)}</div>
           <div class="achievement-icon ${achievement.rarity}" aria-hidden="true">
-            ${unlocked ? getIcon('check') : getIcon(achievement.icon)}
+            ${ACHIEVEMENT_IMAGES[achievement.id] ? `<img src="../assets/icons/${encodeURIComponent(ACHIEVEMENT_IMAGES[achievement.id])}" alt="">` : unlocked ? getIcon('check') : getIcon(achievement.icon)}
           </div>
           <h3 class="achievement-title">${achievement.name}</h3>
           <p class="achievement-desc">${achievement.description}</p>

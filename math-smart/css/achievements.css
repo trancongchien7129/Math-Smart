@@ -402,6 +402,13 @@
   height: 1.5rem;
 }
 
+.achievement-grid .achievement-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
 .achievement-grid .achievement-icon.common,
 .next-badge-header .achievement-icon.common {
   background: var(--rarity-common-bg);

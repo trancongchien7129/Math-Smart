@@ -414,6 +414,13 @@
   height: var(--space-5);
 }
 
+.dashboard-earned-badge-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
 .dashboard-earned-badge-copy {
   display: grid;
   gap: var(--space-1);

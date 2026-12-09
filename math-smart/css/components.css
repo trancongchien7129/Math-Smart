@@ -623,19 +623,28 @@
   gap: 0.75rem;
   white-space: nowrap;
   overflow: hidden;
+  color: inherit;
+  text-decoration: none;
 }
 
 .sidebar-logo-icon {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  background: var(--bg-secondary);
   color: var(--text-inverse);
   font-size: var(--font-size-lg);
   flex-shrink: 0;
+}
+
+.sidebar-logo-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .sidebar-logo-text {
@@ -1013,12 +1022,19 @@
   width: 32px;
   height: 32px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  background: var(--bg-secondary);
   color: var(--text-inverse);
   font-size: var(--font-size-base);
+}
+
+.header-logo-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .header-logo-text {

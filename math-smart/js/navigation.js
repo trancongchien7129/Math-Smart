@@ -5,6 +5,7 @@
 
 (function() {
   const ROOT_PREFIX = /(?:^|\/)pages\/[^/]+$/i.test(window.location.pathname) ? '' : 'pages/';
+  const ASSET_PREFIX = /(?:^|\/)pages\/[^/]+$/i.test(window.location.pathname) ? '../assets/' : 'assets/';
   function adjustHref(href) { if (!href || href.startsWith('http') || href.startsWith('#') || href.startsWith('../') || href.startsWith('pages/')) return href; if (href === 'index.html') return ROOT_PREFIX ? 'index.html' : '../index.html'; return ROOT_PREFIX + href; }
   'use strict';
 
@@ -168,7 +169,7 @@
     let html = `
       <div class="sidebar-header">
         <a href="${adjustHref('index.html')}" class="sidebar-logo" aria-label="Math Smart - Trang chủ">
-          <div class="sidebar-logo-icon">${ICONS.dashboard}</div>
+          <div class="sidebar-logo-icon"><img src="${ASSET_PREFIX}logo%20math%20smart.png" alt=""></div>
           <span class="sidebar-logo-text">Math Smart</span>
         </a>
         <button class="sidebar-toggle" aria-label="${state.sidebarCollapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'}" aria-expanded="${!state.sidebarCollapsed}">

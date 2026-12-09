@@ -2,7 +2,7 @@
 
 ## Giai đoạn 1 - Preparation
 
-**Trạng thái:** Kiến trúc dữ liệu tĩnh đã chuyển sang LocalStorage; Giai đoạn 1 chưa thể đánh dấu PASS hoàn toàn do chưa có dữ liệu bài học/câu hỏi nguồn chính thức.
+**Trạng thái:** Kiến trúc dữ liệu tĩnh đã chuyển sang LocalStorage; Giai đoạn 1 chưa thể đánh dấu PASS hoàn toàn do bộ câu hỏi mới nhập vẫn cần được duyệt và kiểm thử làm bài.
 
 ### File đã kiểm tra
 
@@ -17,12 +17,12 @@
 ### Cấu trúc dữ liệu chính mới
 
 - lessons.js khai báo đầy đủ `window.MS_CHAPTERS` và `window.MS_LESSONS`.
-- lessons.js có đúng 5 chương theo SPECC; mỗi chương hiện có mảng bài học rỗng.
-- questions.js khai báo `window.MS_QUESTIONS` cho 5 chương; mỗi chương hiện có mảng câu hỏi rỗng.
+- lessons.js có đúng 5 chương theo SPECC; hiện đã nhập 14 bài học vào năm chương.
+- questions.js khai báo `window.MS_QUESTIONS` cho 5 chương; hiện có 40 câu cho chapter_01, 40 câu nháp cho chapter_03, 100 câu nháp cho chapter_04 và 60 câu nháp cho chapter_05.
 - Nội dung chương, bài học và câu hỏi được lưu tự động trong LocalStorage với tiền tố `mathsmart:v1:content:`.
 - `lessons.js` cung cấp hàm `saveChapters`, `saveLessons`, `reload`.
 - `questions.js` cung cấp hàm `saveQuestions`, `reload`.
-- Không tạo thêm bài học, câu hỏi, đáp án hoặc kiến thức toán học giả.
+- Bộ câu hỏi mới được soạn theo nội dung bài học do người dùng cung cấp; chưa dùng dữ liệu mẫu cũ.
 - lessons.js cung cấp `window.MS_ChaptersUtils` và `window.MS_LessonsUtils`.
 - questions.js cung cấp `window.MS_QuestionsUtils`.
 - learning.js cung cấp `MS_validateData()` cùng API `getChapters`, `getLessons`, `getQuestions`.
@@ -56,9 +56,9 @@ Hai bản sao chỉ là tài liệu tham khảo và không được các trang t
 |---|---|---|
 | chapter_01 | 2 bài; 40 câu nháp (20 câu/topic cho c01_t01 và c01_t02) | Đã có 4 câu mỗi cấp/topic; chờ kiểm thử làm bài |
 | chapter_02 | 2 bài: c02_l03, c02_l04 | Bài học đã nhập; chờ câu hỏi |
-| chapter_03 | 0 bài; chờ tài liệu nguồn | Khung chương khớp SPECC |
-| chapter_04 | 0 bài; chờ tài liệu nguồn | Khung chương khớp SPECC |
-| chapter_05 | 0 bài; chờ tài liệu nguồn | Khung chương khớp SPECC |
+| chapter_03 | 2 bài: c03_l05, c03_l06; 40 câu nháp cho c03_t05 và c03_t06 | Đã nhập bài học và câu hỏi; chờ duyệt/kiểm thử |
+| chapter_04 | 5 bài: c04_l07–c04_l11; 100 câu nháp cho c04_t07–c04_t11 | Đã nhập bài học và câu hỏi; chờ duyệt/kiểm thử |
+| chapter_05 | 3 bài: c05_l12–c05_l14; 60 câu nháp cho c05_t12–c05_t14 | Đã nhập bài học và câu hỏi; chờ duyệt/kiểm thử |
 
 ### Danh sách bài học đã nhập
 
@@ -82,12 +82,65 @@ Hai bản sao chỉ là tài liệu tham khảo và không được các trang t
   - Topic: `c02_t04`
   - Trạng thái: đã tích hợp
   - Kiểm tra dữ liệu: PASS
+- **chapter_03 — Giá trị lượng giác của một góc từ 0 tới 180 độ**
+  - ID: `c03_l05`
+  - Topic: `c03_t05`
+  - Trạng thái: đã tích hợp
+  - Kiểm tra dữ liệu: PASS
+- **chapter_03 — Hệ thức lượng trong tam giác**
+  - ID: `c03_l06`
+  - Topic: `c03_t06`
+  - Trạng thái: đã tích hợp
+  - Kiểm tra dữ liệu: PASS
+- **chapter_04 — Các khái niệm mở đầu**
+  - ID: `c04_l07`
+  - Topic: `c04_t07`
+  - Trạng thái: đã tích hợp
+  - Kiểm tra dữ liệu: PASS
+- **chapter_04 — Tổng và hiệu của hai vectơ**
+  - ID: `c04_l08`
+  - Topic: `c04_t08`
+  - Trạng thái: đã tích hợp
+  - Kiểm tra dữ liệu: PASS
+- **chapter_04 — Tích của một vectơ với một số**
+  - ID: `c04_l09`
+  - Topic: `c04_t09`
+  - Trạng thái: đã tích hợp
+  - Kiểm tra dữ liệu: PASS
+- **chapter_04 — Vectơ trong mặt phẳng tọa độ**
+  - ID: `c04_l10`
+  - Topic: `c04_t10`
+  - Trạng thái: đã tích hợp
+  - Kiểm tra dữ liệu: PASS
+- **chapter_04 — Tích vô hướng của hai vectơ**
+  - ID: `c04_l11`
+  - Topic: `c04_t11`
+  - Trạng thái: đã tích hợp
+  - Kiểm tra dữ liệu: PASS
+- **chapter_05 — Số gần đúng và sai số**
+  - ID: `c05_l12`
+  - Topic: `c05_t12`
+  - Trạng thái: đã tích hợp
+  - Kiểm tra dữ liệu: PASS
+- **chapter_05 — Các số đặc trưng đo xu thế trung tâm**
+  - ID: `c05_l13`
+  - Topic: `c05_t13`
+  - Trạng thái: đã tích hợp
+  - Kiểm tra dữ liệu: PASS
+- **chapter_05 — Các số đặc trưng đo độ phân tán**
+  - ID: `c05_l14`
+  - Topic: `c05_t14`
+  - Trạng thái: đã tích hợp
+  - Kiểm tra dữ liệu: PASS
 
 ### Topic và câu hỏi
 
 - `chapter_01` có 40 câu hỏi nháp: 20 câu cho `c01_t01` và 20 câu cho `c01_t02`; mỗi topic có 4 câu ở từng cấp độ 1–5.
 - Câu hỏi được soạn theo nội dung nguồn do chủ dự án cung cấp; cần kiểm thử làm bài và duyệt nội dung trước khi xem là chính thức.
-- Chưa có câu hỏi cho `chapter_02` đến `chapter_05`.
+- `chapter_03` có 20 câu nháp cho mỗi topic `c03_t05` và `c03_t06`, mỗi topic gồm 4 câu ở từng cấp độ 1–5; cần duyệt nội dung và kiểm thử làm bài.
+- `chapter_04` có 20 câu nháp cho mỗi topic `c04_t07`–`c04_t11`, mỗi topic gồm 4 câu ở từng cấp độ 1–5; cần duyệt nội dung và kiểm thử làm bài.
+- `chapter_05` có 20 câu nháp cho mỗi topic `c05_t12`–`c05_t14`, gồm 4 câu ở từng cấp độ 1–5; cần duyệt nội dung và kiểm thử làm bài.
+- Hiện có 240 câu nháp cho 12 topic; `chapter_02` chưa có câu hỏi.
 - Không ghi nhận dữ liệu mẫu cũ làm dữ liệu chính thức.
 
 ### Kết quả kiểm thử Giai đoạn 1
@@ -107,6 +160,47 @@ Hai bản sao chỉ là tài liệu tham khảo và không được các trang t
   - trang Làm bài hiển thị đúng chương I–V thay vì “undefined”.
 - Đã kiểm tra static: không còn truy vấn `.from('chapters')`, `.from('lessons')` hoặc `.from('questions')` trong database.js.
 - Đã xác nhận các export Supabase tải nội dung chương/bài/câu hỏi đã được loại bỏ.
+- Đã tích hợp dữ liệu bài học nguồn `Giá trị lượng giác của một góc từ 0 tới 180 độ` cho chapter_03.
+- `MS_validateData()` sau khi nhập bài `c03_l05`: PASS, `{ valid: true, errors: [] }`.
+- Đã thêm 20 câu hỏi nháp cho `c03_t05` vào questions.js.
+- `MS_validateData()` sau khi nhập câu hỏi `c03_q001`–`c03_q020`: PASS, `{ valid: true, errors: [] }`.
+- Đã xác nhận `c03_t05` có 4 câu ở mỗi cấp độ 1–5 và mọi câu có đúng 4 lựa chọn cùng chỉ số đáp án hợp lệ.
+- Đã tích hợp dữ liệu bài học nguồn `Hệ thức lượng trong tam giác` cho chapter_03 với ID `c03_l06`.
+- `MS_validateData()` sau khi nhập bài `c03_l06`: PASS, `{ valid: true, errors: [] }`.
+- Đã thêm 20 câu hỏi nháp `c03_q021`–`c03_q040` cho topic `c03_t06`.
+- `MS_validateData()` sau khi nhập câu hỏi `c03_t06`: PASS, `{ valid: true, errors: [] }`; có 4 câu mỗi cấp độ 1–5.
+- Đã tích hợp dữ liệu bài học nguồn `Các khái niệm mở đầu` cho chapter_04 với ID `c04_l07`.
+- `MS_validateData()` sau khi nhập bài `c04_l07`: PASS, `{ valid: true, errors: [] }`.
+- Đã thêm 20 câu hỏi nháp `c04_q001`–`c04_q020` cho topic `c04_t07`.
+- `MS_validateData()` sau khi nhập câu hỏi `c04_t07`: PASS, `{ valid: true, errors: [] }`; có 4 câu mỗi cấp độ 1–5.
+- Đã tích hợp dữ liệu bài học nguồn `Tổng và hiệu của hai vectơ` cho chapter_04 với ID `c04_l08`.
+- `MS_validateData()` sau khi nhập bài `c04_l08`: PASS, `{ valid: true, errors: [] }`.
+- Đã thêm 20 câu hỏi nháp `c04_q021`–`c04_q040` cho topic `c04_t08`.
+- `MS_validateData()` sau khi nhập câu hỏi `c04_t08`: PASS, `{ valid: true, errors: [] }`; có 4 câu mỗi cấp độ 1–5.
+- Đã tích hợp dữ liệu bài học nguồn `Tích của một vectơ với một số` cho chapter_04 với ID `c04_l09`.
+- `MS_validateData()` sau khi nhập bài `c04_l09`: PASS, `{ valid: true, errors: [] }`.
+- Đã thêm 20 câu hỏi nháp `c04_q041`–`c04_q060` cho topic `c04_t09`.
+- `MS_validateData()` sau khi nhập câu hỏi `c04_t09`: PASS, `{ valid: true, errors: [] }`; có 4 câu mỗi cấp độ 1–5.
+- Đã tích hợp dữ liệu bài học nguồn `Vectơ trong mặt phẳng tọa độ` cho chapter_04 với ID `c04_l10`.
+- `MS_validateData()` sau khi nhập bài `c04_l10`: PASS, `{ valid: true, errors: [] }`.
+- Đã thêm 20 câu hỏi nháp `c04_q061`–`c04_q080` cho topic `c04_t10`.
+- `MS_validateData()` sau khi nhập câu hỏi `c04_t10`: PASS, `{ valid: true, errors: [] }`; có 4 câu mỗi cấp độ 1–5.
+- Đã tích hợp dữ liệu bài học nguồn `Tích vô hướng của hai vectơ` cho chapter_04 với ID `c04_l11`.
+- `MS_validateData()` sau khi nhập bài `c04_l11`: PASS, `{ valid: true, errors: [] }`.
+- Đã thêm 20 câu hỏi nháp `c04_q081`–`c04_q100` cho topic `c04_t11`.
+- `MS_validateData()` sau khi nhập câu hỏi `c04_t11`: PASS, `{ valid: true, errors: [] }`; có 4 câu mỗi cấp độ 1–5.
+- Đã tích hợp dữ liệu bài học nguồn `Số gần đúng và sai số` cho chapter_05 với ID `c05_l12`.
+- `MS_validateData()` sau khi nhập bài `c05_l12`: PASS, `{ valid: true, errors: [] }`.
+- Đã thêm 20 câu hỏi nháp `c05_q101`–`c05_q120` cho topic `c05_t12`.
+- `MS_validateData()` sau khi nhập câu hỏi `c05_t12`: PASS, `{ valid: true, errors: [] }`; có 4 câu mỗi cấp độ 1–5.
+- Đã tích hợp dữ liệu bài học nguồn `Các số đặc trưng đo xu thế trung tâm` cho chapter_05 với ID `c05_l13`.
+- `MS_validateData()` sau khi nhập bài `c05_l13`: PASS, `{ valid: true, errors: [] }`.
+- Đã thêm 20 câu hỏi nháp `c05_q121`–`c05_q140` cho topic `c05_t13`.
+- `MS_validateData()` sau khi nhập câu hỏi `c05_t13`: PASS, `{ valid: true, errors: [] }`; có 4 câu mỗi cấp độ 1–5.
+- Đã tích hợp dữ liệu bài học nguồn `Các số đặc trưng đo độ phân tán` cho chapter_05 với ID `c05_l14`.
+- `MS_validateData()` sau khi nhập bài `c05_l14`: PASS, `{ valid: true, errors: [] }`.
+- Đã thêm 20 câu hỏi nháp `c05_q141`–`c05_q160` cho topic `c05_t14`.
+- `MS_validateData()` sau khi nhập câu hỏi `c05_t14`: PASS, `{ valid: true, errors: [] }`; có 4 câu mỗi cấp độ 1–5.
 - Đã tích hợp dữ liệu bài học nguồn `Mệnh đề` cho chapter_01.
 - Đã tích hợp dữ liệu bài học nguồn `Tập hợp và các phép toán trên tập hợp` cho chapter_01.
 - Đã tích hợp dữ liệu bài học nguồn `Bất phương trình bậc nhất hai ẩn` cho chapter_02.
@@ -147,11 +241,11 @@ Hai bản sao chỉ là tài liệu tham khảo và không được các trang t
 - [x] Nội dung chương/bài/câu hỏi được lưu trong LocalStorage.
 - [x] Lượt lấy câu hỏi luyện tập không phụ thuộc Supabase.
 - [x] Supabase chỉ còn dành cho authentication và dữ liệu người dùng.
-- [x] Chưa tạo dữ liệu bài học hoặc câu hỏi giả.
-- [ ] Chưa có dữ liệu nguồn bài học/câu hỏi chính thức để kiểm tra schema đầy đủ.
+- [x] Không dùng dữ liệu mẫu cũ; câu hỏi mới được soạn theo nội dung bài người dùng cung cấp.
+- [ ] Các bộ câu hỏi `c03_t05`, `c03_t06`, `c04_t07`–`c04_t11`, `c05_t12`–`c05_t14` chưa được duyệt và kiểm thử làm bài end-to-end.
 - [ ] Chưa thể đánh dấu hoàn thành Giai đoạn 1 theo tiêu chí nghiệm thu đầy đủ.
 
 ### Bước tiếp theo
 
-Giai đoạn 2 đã tích hợp bốn bài: `c01_l01`, `c01_l02`, `c02_l03` và `c02_l04`.
-Chờ bài học hoặc ngân hàng câu hỏi tiếp theo. Không tự nhập dữ liệu khác.
+Giai đoạn 2 đã tích hợp mười bốn bài: `c01_l01`, `c01_l02`, `c02_l03`, `c02_l04`, `c03_l05`, `c03_l06`, `c04_l07`, `c04_l08`, `c04_l09`, `c04_l10`, `c04_l11`, `c05_l12`, `c05_l13` và `c05_l14`; đã có câu hỏi nháp cho `c03_t05`, `c03_t06`, `c04_t07`–`c04_t11` và `c05_t12`–`c05_t14`.
+Chờ duyệt/kiểm thử câu hỏi và ngân hàng câu hỏi tiếp theo. Không tự nhập dữ liệu khác.

@@ -125,12 +125,12 @@
   };
 
   const DASHBOARD_BADGES = [
-    { id: 'first_quiz', title: 'Bước đầu', description: 'Hoàn thành bài luyện tập đầu tiên', icon: 'book-open' },
-    { id: 'streak_3', title: 'Khởi động', description: 'Học liên tục 3 ngày', icon: 'flame' },
-    { id: 'streak_7', title: 'Kiên trì', description: 'Học liên tục 7 ngày', icon: 'flame' },
-    { id: 'questions_10', title: 'Làm quen', description: 'Trả lời 10 câu hỏi', icon: 'target' },
-    { id: 'level_5_master', title: 'Thần tốc', description: 'Vượt qua cấp độ 5', icon: 'zap' },
-    { id: 'all_levels_chapter', title: 'Hoàn hảo', description: 'Chinh phục đủ 5 cấp độ của một chương', icon: 'trophy' }
+    { id: 'first_quiz', title: 'Bước đầu', description: 'Hoàn thành bài luyện tập đầu tiên', icon: 'book-open', image: 'first step.png' },
+    { id: 'streak_3', title: 'Khởi động', description: 'Học liên tục 3 ngày', icon: 'flame', image: 'streak.png' },
+    { id: 'streak_7', title: 'Kiên trì', description: 'Học liên tục 7 ngày', icon: 'flame', image: 'consistency.png' },
+    { id: 'questions_10', title: 'Làm quen', description: 'Trả lời 10 câu hỏi', icon: 'target', image: 'correct.png' },
+    { id: 'level_5_master', title: 'Thần tốc', description: 'Vượt qua cấp độ 5', icon: 'zap', image: 'master.png' },
+    { id: 'all_levels_chapter', title: 'Hoàn hảo', description: 'Chinh phục đủ 5 cấp độ của một chương', icon: 'trophy', image: 'star.png' }
   ];
 
   let currentChapterId = null;
@@ -336,7 +336,14 @@
       const icon = document.createElement('span');
       icon.className = 'dashboard-earned-badge-icon';
       icon.setAttribute('aria-hidden', 'true');
-      icon.innerHTML = getIcon(badge.icon);
+      if (badge.image) {
+        const image = document.createElement('img');
+        image.src = `assets/icons/${encodeURIComponent(badge.image)}`;
+        image.alt = '';
+        icon.appendChild(image);
+      } else {
+        icon.innerHTML = getIcon(badge.icon);
+      }
 
       const copy = document.createElement('span');
       copy.className = 'dashboard-earned-badge-copy';
