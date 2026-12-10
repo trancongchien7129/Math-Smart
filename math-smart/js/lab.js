@@ -134,6 +134,7 @@
   function openTool(button) {
     const id = button?.dataset?.tool || button?.dataset?.openTool;
     const tool = TOOLS.find(item => item.id === id) || INEQUALITY_TOOL;
+    window.MS_Supabase?.recordLearningActivity?.();
     activeTool = true;
     activeToolButton = button || activeToolButton;
     elements.viewportTitle.textContent = tool.title;

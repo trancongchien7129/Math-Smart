@@ -19,6 +19,7 @@
   // =========================================
   const elements = {
     welcomeName: document.getElementById('welcomeName'),
+    guestNotice: document.getElementById('guestNotice'),
     streakDays: document.getElementById('streakDays'),
     longestStreak: document.getElementById('longestStreak'),
 
@@ -400,6 +401,12 @@
   // =========================================
   async function loadDashboardData() {
     try {
+      if (window.MS_Auth?.isGuest()) {
+        const stored = localStorage.getItem('ms_user') || sessionStorage.getItem('ms_user');
+        userData = stored ? JSON.parse(stored) : null;
+        return null;
+      }
+
       // Get current user
       const session = window.MS_Supabase?.getClient()?.auth?.getSession();
       let userId = null;
@@ -455,6 +462,7 @@
   async function init() {
     console.log('[Dashboard] Initializing...');
 
+    elements.guestNotice?.classList.toggle('hidden', !window.MS_Auth?.isGuest());
     await loadDashboardData();
 
     // Render all sections

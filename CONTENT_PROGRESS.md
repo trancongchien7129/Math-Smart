@@ -18,11 +18,11 @@
 
 - lessons.js khai báo đầy đủ `window.MS_CHAPTERS` và `window.MS_LESSONS`.
 - lessons.js có đúng 5 chương theo SPECC; hiện đã nhập 14 bài học vào năm chương.
-- questions.js khai báo `window.MS_QUESTIONS` cho 5 chương; hiện có 40 câu cho chapter_01, 40 câu nháp cho chapter_03, 100 câu nháp cho chapter_04 và 60 câu nháp cho chapter_05.
+- questions.js khai báo `window.MS_QUESTIONS` cho 5 chương; hiện có 940 câu trên 14 topic, gồm 240 câu ban đầu và 700 câu bổ sung (50 câu/topic).
 - Nội dung chương, bài học và câu hỏi được lưu tự động trong LocalStorage với tiền tố `mathsmart:v1:content:`.
 - `lessons.js` cung cấp hàm `saveChapters`, `saveLessons`, `reload`.
 - `questions.js` cung cấp hàm `saveQuestions`, `reload`.
-- Bộ câu hỏi mới được soạn theo nội dung bài học do người dùng cung cấp; chưa dùng dữ liệu mẫu cũ.
+- 700 câu bổ sung được biên soạn theo mục tiêu và kiến thức của các bài hiện có theo yêu cầu đã xác nhận; cần tiếp tục duyệt chất lượng học thuật.
 - lessons.js cung cấp `window.MS_ChaptersUtils` và `window.MS_LessonsUtils`.
 - questions.js cung cấp `window.MS_QuestionsUtils`.
 - learning.js cung cấp `MS_validateData()` cùng API `getChapters`, `getLessons`, `getQuestions`.
@@ -54,11 +54,11 @@ Hai bản sao chỉ là tài liệu tham khảo và không được các trang t
 
 | Chapter | Dữ liệu hiện có | Trạng thái SPECC |
 |---|---|---|
-| chapter_01 | 2 bài; 40 câu nháp (20 câu/topic cho c01_t01 và c01_t02) | Đã có 4 câu mỗi cấp/topic; chờ kiểm thử làm bài |
-| chapter_02 | 2 bài: c02_l03, c02_l04 | Bài học đã nhập; chờ câu hỏi |
-| chapter_03 | 2 bài: c03_l05, c03_l06; 40 câu nháp cho c03_t05 và c03_t06 | Đã nhập bài học và câu hỏi; chờ duyệt/kiểm thử |
-| chapter_04 | 5 bài: c04_l07–c04_l11; 100 câu nháp cho c04_t07–c04_t11 | Đã nhập bài học và câu hỏi; chờ duyệt/kiểm thử |
-| chapter_05 | 3 bài: c05_l12–c05_l14; 60 câu nháp cho c05_t12–c05_t14 | Đã nhập bài học và câu hỏi; chờ duyệt/kiểm thử |
+| chapter_01 | 2 bài; 140 câu (40 ban đầu + 100 bổ sung) | 50 câu mới/topic; chờ duyệt nội dung |
+| chapter_02 | 2 bài; 100 câu bổ sung | 50 câu/topic; chờ duyệt nội dung |
+| chapter_03 | 2 bài; 140 câu (40 ban đầu + 100 bổ sung) | 50 câu mới/topic; chờ duyệt nội dung |
+| chapter_04 | 5 bài; 350 câu (100 ban đầu + 250 bổ sung) | 50 câu mới/topic; chờ duyệt nội dung |
+| chapter_05 | 3 bài; 210 câu (60 ban đầu + 150 bổ sung) | 50 câu mới/topic; chờ duyệt nội dung |
 
 ### Danh sách bài học đã nhập
 
@@ -135,12 +135,9 @@ Hai bản sao chỉ là tài liệu tham khảo và không được các trang t
 
 ### Topic và câu hỏi
 
-- `chapter_01` có 40 câu hỏi nháp: 20 câu cho `c01_t01` và 20 câu cho `c01_t02`; mỗi topic có 4 câu ở từng cấp độ 1–5.
-- Câu hỏi được soạn theo nội dung nguồn do chủ dự án cung cấp; cần kiểm thử làm bài và duyệt nội dung trước khi xem là chính thức.
-- `chapter_03` có 20 câu nháp cho mỗi topic `c03_t05` và `c03_t06`, mỗi topic gồm 4 câu ở từng cấp độ 1–5; cần duyệt nội dung và kiểm thử làm bài.
-- `chapter_04` có 20 câu nháp cho mỗi topic `c04_t07`–`c04_t11`, mỗi topic gồm 4 câu ở từng cấp độ 1–5; cần duyệt nội dung và kiểm thử làm bài.
-- `chapter_05` có 20 câu nháp cho mỗi topic `c05_t12`–`c05_t14`, gồm 4 câu ở từng cấp độ 1–5; cần duyệt nội dung và kiểm thử làm bài.
-- Hiện có 240 câu nháp cho 12 topic; `chapter_02` chưa có câu hỏi.
+- Mỗi topic trong 14 bài hiện có thêm 50 câu, chia 15 dễ, 20 trung bình và 15 khó; mỗi bộ gồm 30 trắc nghiệm, 10 đúng/sai và 10 điền đáp án.
+- 12 topic có ngân hàng ban đầu 20 câu nên hiện có 70 câu/topic; hai topic chapter_02 có 50 câu/topic.
+- Tổng cộng 940 câu trên 14 topic; các câu bổ sung cần được duyệt nội dung trước khi xem là chính thức.
 - Không ghi nhận dữ liệu mẫu cũ làm dữ liệu chính thức.
 
 ### Kết quả kiểm thử Giai đoạn 1

@@ -18,8 +18,11 @@ Trong VS Code, dùng Live Server trên `math-smart/index.html` (hoặc phục v�
 
 Chạy nội dung trong `math-smart/database/user_learning_progress.sql` một lần trên Supabase SQL Editor. Bảng này lưu tiến độ bài học, level và kết quả quiz riêng cho từng tài khoản, với quyền truy cập giới hạn bằng RLS. Khi đăng nhập, tiến độ trên Supabase được ưu tiên; khách vẫn lưu tiến độ bài học trên thiết bị.
 
+Streak được ghi vào `user_gamification` khi tài khoản đăng nhập mở bài học, bắt đầu quiz, ôn lỗi hoặc mở công cụ trong phòng thí nghiệm; mỗi ngày chỉ tăng một lần theo giờ Việt Nam. Với Supabase đã cài đặt trước đó, chạy `math-smart/database/user_streak.sql` trong SQL Editor để bật RPC streak theo ngày Việt Nam. Dữ liệu streak trên Supabase là nguồn chính; streak không đăng nhập không được lưu cục bộ.
+
 ## Thêm bài học hoặc câu hỏi
 
-1. Chỉ nhập nội dung theo tài liệu nguồn đã được cung cấp; thêm bài vào đúng chương trong `math-smart/data/lessons.js`, với ID duy nhất và `practiceTopic`.
-2. Thêm câu hỏi vào `math-smart/data/questions.js` cùng `chapterId` và `topic` trùng với bài học. Mỗi topic cần 20 câu, 4 câu cho mỗi cấp độ; mỗi câu có 4 đáp án và `answer` từ 0 đến 3.
-3. Mở `pages/hoc-toan.html`, chạy `MS_validateData()` trong Console và xử lý các lỗi được báo trước khi hoàn tất.
+1. Thêm bài vào đúng chương trong `math-smart/data/lessons.js`, với ID duy nhất và `practiceTopic`.
+2. Chỉ biên soạn câu hỏi bổ sung khi được yêu cầu; bám sát mục tiêu và kiến thức của bài. Câu hỏi trắc nghiệm có 4 lựa chọn, đúng/sai có 2 lựa chọn, còn điền đáp án dùng `type: "fill-blank"` cùng `correctAnswer`.
+3. Với bộ 50 câu bổ sung cho một topic, giữ phân bố 15 dễ, 20 trung bình, 15 khó; gắn `chapterId` và `topic` đúng với bài học.
+4. Mở `pages/hoc-toan.html`, chạy `MS_validateData()` trong Console và xử lý các lỗi được báo trước khi hoàn tất.

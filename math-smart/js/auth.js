@@ -27,6 +27,7 @@ const MS_Auth = {
     this.state.currentForm = 'login';
     this.bindLoginEvents(form);
     this.checkRedirect();
+    this.handleOAuthCallback();
   },
 
   /**
@@ -89,9 +90,9 @@ const MS_Auth = {
 
     // Social login
     const googleBtn = document.getElementById('googleLogin');
-    const githubBtn = document.getElementById('githubLogin');
+    const guestBtn = document.getElementById('guestLogin');
     if (googleBtn) googleBtn.addEventListener('click', () => this.handleOAuth('google'));
-    if (githubBtn) githubBtn.addEventListener('click', () => this.handleOAuth('github'));
+    if (guestBtn) guestBtn.addEventListener('click', () => this.handleGuestLogin(guestBtn));
 
     // Input validation on blur
     form.querySelectorAll('.input').forEach(input => {
@@ -399,15 +400,17 @@ const MS_Auth = {
     if (this.state.isLoading) return;
 
     try {
-      const supabase = MS_APP.supabase;
+      const supabase = await MS_Supabase.ready();
       if (!supabase) throw new Error('Supabase not initialized');
 
+      const remember = document.getElementById('remember')?.checked || false;
+      MS_Supabase.setRememberSession(remember);
       this.setLoading(true);
 
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/index.html`,
+          redirectTo: new URL('login.html', window.location.href).href,
           scopes: provider === 'google' ? 'email profile' : 'read:user user:email'
         }
       });
@@ -417,8 +420,94 @@ const MS_Auth = {
       // Redirect sẽ được xử lý bởi Supabase
     } catch (error) {
       console.error(`[Auth] ${provider} OAuth error:`, error);
-      MS_APP.ui.toast.error('Đăng nhập thất bại', error.message);
+      MS_APP.ui.toast.error('Đăng nhập thất bại', error.message || 'Vui lòng thử lại');
       this.setLoading(false);
+    }
+  },
+
+  async handleOAuthCallback() {
+    const params = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.slice(1));
+    const errorMessage = params.get('error_description')
+      || params.get('error')
+      || hashParams.get('error_description')
+      || params.get('error_code')
+      || hashParams.get('error')
+      || hashParams.get('error_code');
+
+    if (!params.has('code') && !errorMessage) return;
+
+    try {
+      if (errorMessage) throw new Error(errorMessage);
+
+      const supabase = await MS_Supabase.ready();
+      if (!supabase) throw new Error('Supabase not initialized');
+
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      if (!data.session?.user) throw new Error('Không thể tạo phiên đăng nhập. Vui lòng thử lại.');
+
+      const user = data.session.user;
+      const email = user.email || '';
+      const userSummary = {
+        id: user.id,
+        email,
+        name: user.user_metadata?.display_name
+          || user.user_metadata?.full_name
+          || user.user_metadata?.name
+          || email.split('@')[0],
+        createdAt: user.created_at
+      };
+      const remember = MS_Supabase.getRememberSession();
+      const userStorage = remember ? localStorage : sessionStorage;
+      const otherStorage = remember ? sessionStorage : localStorage;
+      otherStorage.removeItem('ms_user');
+      userStorage.setItem('ms_user', JSON.stringify(userSummary));
+
+      window.location.replace(this.getRedirectAfterLogin());
+    } catch (error) {
+      console.error('[Auth] OAuth callback error:', error);
+      window.history.replaceState(null, '', window.location.pathname);
+      MS_APP.ui.toast.error('Đăng nhập thất bại', error.message || 'Vui lòng thử lại');
+    }
+  },
+
+  async handleGuestLogin(button) {
+    if (this.state.isLoading) return;
+
+    this.state.isLoading = true;
+    const originalContent = button.innerHTML;
+    button.disabled = true;
+    button.textContent = 'Đang mở chế độ khách...';
+
+    try {
+      const supabase = window.MS_APP?.supabase;
+      if (supabase?.auth) {
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+
+        if (data.session) {
+          const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+          if (signOutError) throw signOutError;
+        }
+      }
+
+      localStorage.removeItem('ms_user');
+      sessionStorage.removeItem('ms_user');
+      localStorage.setItem('ms_user', JSON.stringify({
+        id: 'guest-user',
+        name: 'Khách',
+        role: 'student',
+        isGuest: true
+      }));
+
+      window.location.href = this.getRedirectAfterLogin();
+    } catch (error) {
+      console.error('[Auth] Guest session error:', error);
+      MS_APP.ui.toast.error('Không thể tiếp tục với tư cách khách', error.message || 'Vui lòng thử lại');
+      button.innerHTML = originalContent;
+      button.disabled = false;
+      this.state.isLoading = false;
     }
   },
 
@@ -601,6 +690,16 @@ const MS_Auth = {
   async isAuthenticated() {
     const session = await this.getSession();
     return !!session;
+  },
+
+  isGuest() {
+    try {
+      const storedUser = localStorage.getItem('ms_user') || sessionStorage.getItem('ms_user');
+      return storedUser ? JSON.parse(storedUser)?.isGuest === true : false;
+    } catch (error) {
+      console.error('[Auth] Could not read guest session:', error);
+      return false;
+    }
   },
 
   /**

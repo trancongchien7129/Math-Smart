@@ -61,7 +61,7 @@
           </div>
         </div>
         <div class="quiz-header-center">
-          <div class="quiz-timer" id="quizTimer" aria-live="polite" aria-label="Thời gian còn lại">
+        <div class="quiz-timer" id="quizTimer" role="timer" aria-live="off" aria-label="Thời gian còn lại">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span id="timerDisplay">30:00</span>
           </div>
@@ -84,7 +84,7 @@
           <div class="page-title-group">
             <p class="quiz-eyebrow">LUYỆN TẬP TOÁN 10</p>
             <h1 class="quiz-page-title" id="setupTitle">Chọn bài luyện tập</h1>
-            <p class="page-subtitle">Chọn chương, bài học và chế độ phù hợp với bạn.</p>
+            <p class="page-subtitle">Chọn chương, bài học và thiết lập phiên luyện hoặc thi thử có giới hạn thời gian.</p>
           </div>
         </header>
 
@@ -117,7 +117,21 @@
         </section>
 
         <details class="quiz-options">
-          <summary>Tùy chọn phiên luyện</summary>
+          <summary>
+            <span class="quiz-options-summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 7h9m4 0h3M4 17h3m4 0h9M13 4v6M7 14v6" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="quiz-options-summary-copy">
+              <strong>Tùy chọn phiên luyện</strong>
+              <span>Điều chỉnh chế độ, số câu và thời gian</span>
+            </span>
+            <span class="quiz-options-summary-badge">3 tùy chọn</span>
+            <svg class="quiz-options-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </summary>
           <div class="quiz-options-grid">
             <div class="form-group">
               <label class="form-label" for="quizMode">Chế độ</label>
@@ -130,14 +144,33 @@
             <div class="form-group">
               <label class="form-label" for="quizQuestionCount">Số câu tối đa</label>
               <select id="quizQuestionCount" class="select">
+                <option value="5">5 câu</option>
                 <option value="10">10 câu</option>
+                <option value="15">15 câu</option>
                 <option value="20" selected>20 câu</option>
+                <option value="25">25 câu</option>
                 <option value="30">30 câu</option>
+                <option value="40">40 câu</option>
+                <option value="50">50 câu</option>
+                <option value="custom">Tự chọn số câu…</option>
               </select>
+              <div class="quiz-custom-count" id="quizCustomCount" hidden>
+                <label class="visually-hidden" for="quizQuestionCountCustom">Nhập số câu muốn luyện</label>
+                <input type="number" id="quizQuestionCountCustom" class="input" min="1" step="1" placeholder="Nhập số câu" inputmode="numeric">
+                <span>câu</span>
+              </div>
+              <p class="quiz-field-hint">Chọn nhanh số câu hoặc tự nhập số lượng bạn muốn.</p>
             </div>
-            <div class="form-group">
+            <div class="form-group quiz-time-limit-group hidden" id="quizTimeLimitGroup">
               <label class="form-label" for="quizTimeLimit">Thời gian thi thử (phút)</label>
-              <input type="number" id="quizTimeLimit" class="input" value="30" min="5" max="120" step="5">
+              <input type="number" id="quizTimeLimit" class="input" value="30" min="5" max="120" step="5" required>
+              <p class="quiz-field-hint">Chọn từ 5 đến 120 phút, theo bước 5 phút.</p>
+              <div class="quiz-exam-preview hidden" id="quizExamPreview" role="status" aria-live="polite">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span id="quizExamPreviewText">Đồng hồ sẽ đếm ngược từ 30:00 và tự nộp bài khi hết giờ.</span>
+              </div>
             </div>
           </div>
         </details>

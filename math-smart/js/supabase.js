@@ -38,6 +38,10 @@ function setRememberSession(remember) {
   localStorage.setItem(AUTH_REMEMBER_KEY, String(remember));
 }
 
+function getRememberSession() {
+  return localStorage.getItem(AUTH_REMEMBER_KEY) === 'true';
+}
+
 const isSupabaseConfigured = !SUPABASE_CONFIG.url.includes('YOUR_PROJECT_ID')
   && !SUPABASE_CONFIG.anonKey.includes('YOUR_ANON_KEY');
 
@@ -397,13 +401,31 @@ async function getUserBadges(userId) {
 /**
  * Update streak
  */
-async function updateStreak(userId) {
-  if (!supabaseClient) return { data: null, error: { message: 'Supabase not initialized' } };
+async function updateStreak() {
+  const client = await waitForSupabase();
+  if (!client) return { data: null, error: null };
 
-  const { data, error } = await supabaseClient
+  const { data: sessionData, error: sessionError } = await client.auth.getSession();
+  if (sessionError) return { data: null, error: sessionError };
+
+  const userId = sessionData.session?.user?.id;
+  if (!userId) return { data: null, error: null };
+
+  const { data, error } = await client
     .rpc('update_user_streak', { p_user_id: userId });
 
   return { data, error };
+}
+
+async function recordLearningActivity() {
+  try {
+    const { data, error } = await updateStreak();
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    console.error('[Streak] Failed to synchronize learning activity:', error);
+    return null;
+  }
 }
 
 async function getCurrentSessionUser() {
@@ -636,6 +658,7 @@ window.MS_Supabase = {
   isConfigured: isSupabaseConfigured,
   config: SUPABASE_CONFIG,
   setRememberSession,
+  getRememberSession,
   subscribeAuthState,
   notifyAuthState,
   // Database (RPC-based)
@@ -652,6 +675,7 @@ window.MS_Supabase = {
   getBadges,
   getUserBadges,
   updateStreak,
+  recordLearningActivity,
   getUserLearningProgress,
   getCurrentSessionUser,
   updateUserLearningProgress,
