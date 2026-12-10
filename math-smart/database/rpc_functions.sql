@@ -298,9 +298,14 @@ BEGIN
                 'passed', qr.passed,
                 'xpEarned', qr.xp_earned,
                 'createdAt', qr.created_at
-            ) ORDER BY qr.created_at DESC LIMIT 5)
-            FROM quiz_results qr
-            WHERE qr.user_id = p_user_id
+            ) ORDER BY qr.created_at DESC)
+            FROM (
+                SELECT id, chapter_id, level, score, passed, xp_earned, created_at
+                FROM quiz_results
+                WHERE user_id = p_user_id
+                ORDER BY created_at DESC
+                LIMIT 5
+            ) qr
         ), '[]'::jsonb),
         'mistakesSummary', COALESCE((
             SELECT jsonb_build_object(
@@ -325,10 +330,10 @@ $$;
 
 -- Get chapter lessons for learning page
 CREATE OR REPLACE FUNCTION get_chapter_lessons(p_chapter_id TEXT)
-RETURNS SETOF lessons LANGUAGE plpgsql SECURITY DEFINER AS $$
+RETURNS SETOF public.lessons LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
     RETURN QUERY
-    SELECT * FROM lessons
+    SELECT * FROM public.lessons
     WHERE chapter_id = p_chapter_id AND is_active = TRUE
     ORDER BY order_index;
 END;
@@ -336,10 +341,10 @@ $$;
 
 -- Get questions for a specific chapter and level
 CREATE OR REPLACE FUNCTION get_chapter_level_questions(p_chapter_id TEXT, p_level INTEGER, p_limit INTEGER DEFAULT 20)
-RETURNS SETOF questions LANGUAGE plpgsql SECURITY DEFINER AS $$
+RETURNS SETOF public.questions LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
     RETURN QUERY
-    SELECT * FROM questions
+    SELECT * FROM public.questions
     WHERE chapter_id = p_chapter_id AND level = p_level AND is_active = TRUE
     ORDER BY RANDOM()
     LIMIT p_limit;
@@ -367,6 +372,154 @@ BEGIN
 END;
 $$;
 
+-- Complete a lesson and award its XP in one idempotent, account-scoped transaction.
+CREATE TABLE IF NOT EXISTS public.user_lesson_xp_awards (
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    lesson_id TEXT NOT NULL,
+    xp_awarded INTEGER NOT NULL CHECK (xp_awarded IN (20, 40, 60)),
+    awarded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, lesson_id)
+);
+
+ALTER TABLE public.user_lesson_xp_awards ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "lesson_xp_awards_read_own" ON public.user_lesson_xp_awards;
+CREATE POLICY "lesson_xp_awards_read_own" ON public.user_lesson_xp_awards
+    FOR SELECT USING (auth.uid() = user_id);
+
+REVOKE ALL ON public.user_lesson_xp_awards FROM PUBLIC, anon;
+GRANT SELECT ON public.user_lesson_xp_awards TO authenticated;
+
+CREATE OR REPLACE FUNCTION complete_lesson(
+    p_user_id UUID,
+    p_lesson_id TEXT
+) RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_difficulty TEXT;
+    v_xp BIGINT;
+    v_progress JSONB;
+    v_lessons JSONB;
+    v_lesson JSONB;
+    v_xp_result JSONB;
+    v_total_xp BIGINT;
+    v_awarded_xp INTEGER;
+    v_awarded_rows INTEGER;
+BEGIN
+    IF auth.uid() IS NULL OR auth.uid() <> p_user_id THEN
+        RAISE EXCEPTION 'Cannot complete lessons for another user'
+            USING ERRCODE = '42501';
+    END IF;
+
+    v_difficulty := CASE p_lesson_id
+        WHEN 'c01_l01' THEN 'easy'
+        WHEN 'c01_l02' THEN 'medium'
+        WHEN 'c02_l03' THEN 'medium'
+        WHEN 'c02_l04' THEN 'hard'
+        WHEN 'c03_l05' THEN 'medium'
+        WHEN 'c03_l06' THEN 'hard'
+        WHEN 'c04_l07' THEN 'easy'
+        WHEN 'c04_l08' THEN 'medium'
+        WHEN 'c04_l09' THEN 'hard'
+        WHEN 'c04_l10' THEN 'hard'
+        WHEN 'c04_l11' THEN 'hard'
+        WHEN 'c05_l12' THEN 'easy'
+        WHEN 'c05_l13' THEN 'medium'
+        WHEN 'c05_l14' THEN 'hard'
+        ELSE NULL
+    END;
+
+    IF v_difficulty IS NULL THEN
+        RAISE EXCEPTION 'Unknown lesson ID: %', p_lesson_id
+            USING ERRCODE = '22023';
+    END IF;
+
+    v_xp := CASE v_difficulty
+        WHEN 'easy' THEN 20
+        WHEN 'medium' THEN 40
+        WHEN 'hard' THEN 60
+    END;
+
+    INSERT INTO public.user_learning_progress (user_id, progress)
+    VALUES (p_user_id, '{}'::jsonb)
+    ON CONFLICT (user_id) DO NOTHING;
+
+    SELECT progress INTO v_progress
+    FROM public.user_learning_progress
+    WHERE user_id = p_user_id
+    FOR UPDATE;
+
+    IF jsonb_typeof(v_progress) <> 'object' THEN
+        v_progress := '{}'::jsonb;
+    END IF;
+    v_lessons := CASE
+        WHEN jsonb_typeof(v_progress->'lessons') = 'object' THEN v_progress->'lessons'
+        ELSE '{}'::jsonb
+    END;
+    v_lesson := v_lessons->p_lesson_id;
+
+    IF COALESCE(v_lesson->'completed', 'false'::jsonb) = 'true'::jsonb THEN
+        SELECT COALESCE(total_xp, 0) INTO v_total_xp
+        FROM public.user_gamification
+        WHERE user_id = p_user_id;
+
+        RETURN jsonb_build_object(
+            'success', TRUE,
+            'alreadyCompleted', TRUE,
+            'xpEarned', 0,
+            'xpAwarded', COALESCE((v_lesson->>'xpAwarded')::INTEGER, 0),
+            'totalXP', COALESCE(v_total_xp, 0),
+            'progress', v_progress
+        );
+    END IF;
+
+    INSERT INTO public.user_lesson_xp_awards (user_id, lesson_id, xp_awarded)
+    VALUES (p_user_id, p_lesson_id, v_xp)
+    ON CONFLICT (user_id, lesson_id) DO NOTHING;
+    GET DIAGNOSTICS v_awarded_rows = ROW_COUNT;
+
+    SELECT xp_awarded INTO v_awarded_xp
+    FROM public.user_lesson_xp_awards
+    WHERE user_id = p_user_id AND lesson_id = p_lesson_id;
+
+    v_lesson := COALESCE(v_lesson, '{}'::jsonb) || jsonb_build_object(
+        'completed', TRUE,
+        'progress', 100,
+        'difficulty', v_difficulty,
+        'xpAwarded', v_awarded_xp,
+        'completedAt', NOW()
+    );
+    v_lessons := jsonb_set(v_lessons, ARRAY[p_lesson_id], v_lesson, TRUE);
+    v_progress := jsonb_set(v_progress, '{lessons}', v_lessons, TRUE);
+
+    UPDATE public.user_learning_progress
+    SET progress = v_progress,
+        updated_at = NOW()
+    WHERE user_id = p_user_id;
+
+    IF v_awarded_rows = 1 THEN
+        v_xp_result := public.add_user_xp(p_user_id, v_xp);
+        v_total_xp := (v_xp_result->>'totalXP')::BIGINT;
+    ELSE
+        SELECT COALESCE(total_xp, 0) INTO v_total_xp
+        FROM public.user_gamification
+        WHERE user_id = p_user_id;
+    END IF;
+
+    RETURN jsonb_build_object(
+        'success', TRUE,
+        'alreadyCompleted', v_awarded_rows = 0,
+        'xpEarned', CASE WHEN v_awarded_rows = 1 THEN v_xp ELSE 0 END,
+        'xpAwarded', v_awarded_xp,
+        'totalXP', COALESCE(v_total_xp, 0),
+        'progress', v_progress
+    );
+END;
+$$;
+
 -- Grant execute on new functions
 GRANT EXECUTE ON FUNCTION complete_practice(UUID, TEXT, INTEGER, INTEGER, INTEGER, INTEGER, INTEGER, JSONB) TO authenticated;
 GRANT EXECUTE ON FUNCTION check_and_award_badges(UUID, TEXT, INTEGER, INTEGER, BOOLEAN, BOOLEAN, INTEGER, JSONB) TO authenticated;
@@ -374,3 +527,5 @@ GRANT EXECUTE ON FUNCTION get_user_dashboard(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION get_chapter_lessons(TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION get_chapter_level_questions(TEXT, INTEGER, INTEGER) TO authenticated;
 GRANT EXECUTE ON FUNCTION get_leaderboard(INTEGER) TO authenticated;
+REVOKE ALL ON FUNCTION complete_lesson(UUID, TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION complete_lesson(UUID, TEXT) TO authenticated;
