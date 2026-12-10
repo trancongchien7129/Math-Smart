@@ -109,7 +109,7 @@ CREATE TABLE user_lesson_progress (
 );
 
 -- Account-level learning progress for content IDs maintained by the frontend
-CREATE TABLE user_learning_progress (
+CREATE TABLE IF NOT EXISTS user_learning_progress (
     user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     progress JSONB NOT NULL DEFAULT '{}'::jsonb,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -257,6 +257,7 @@ ALTER TABLE lessons ENABLE ROW LEVEL SECURITY;
 ALTER TABLE questions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_lesson_progress ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_learning_progress ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_level_progress ENABLE ROW LEVEL SECURITY;
 ALTER TABLE quiz_results ENABLE ROW LEVEL SECURITY;
 ALTER TABLE mistakes ENABLE ROW LEVEL SECURITY;
@@ -309,6 +310,7 @@ CREATE POLICY "profiles_admin_all" ON profiles
 CREATE POLICY "lesson_progress_own" ON user_lesson_progress
     FOR ALL USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "learning_progress_own" ON user_learning_progress;
 CREATE POLICY "learning_progress_own" ON user_learning_progress
     FOR ALL USING (auth.uid() = user_id)
     WITH CHECK (auth.uid() = user_id);

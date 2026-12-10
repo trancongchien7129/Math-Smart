@@ -473,7 +473,10 @@
 
           if (data?.profile && !error) {
             dashboardData = data;
-            userData = data.profile;
+            userData = {
+              ...data.profile,
+              xp: Number(data.gamification?.totalXP) || 0
+            };
             localStorage.setItem('ms_user', JSON.stringify(userData));
             return dashboardData;
           }

@@ -100,7 +100,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c01_t01",
-      xpReward: 125,
+      difficulty: "easy",
+      xpReward: 20,
       estimatedTime: 25
     },
     {
@@ -139,7 +140,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c01_t02",
-      xpReward: 125,
+      difficulty: "medium",
+      xpReward: 40,
       estimatedTime: 25
     }
   ],
@@ -180,7 +182,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c02_t03",
-      xpReward: 125,
+      difficulty: "medium",
+      xpReward: 40,
       estimatedTime: 25
     },
     {
@@ -215,7 +218,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c02_t04",
-      xpReward: 125,
+      difficulty: "hard",
+      xpReward: 60,
       estimatedTime: 25
     }
   ],
@@ -257,7 +261,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c03_t05",
-      xpReward: 125,
+      difficulty: "medium",
+      xpReward: 40,
       estimatedTime: 25
     },
     {
@@ -299,7 +304,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c03_t06",
-      xpReward: 125,
+      difficulty: "hard",
+      xpReward: 60,
       estimatedTime: 25
     }
   ],
@@ -339,7 +345,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c04_t07",
-      xpReward: 125,
+      difficulty: "easy",
+      xpReward: 20,
       estimatedTime: 25
     },
     {
@@ -380,7 +387,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c04_t08",
-      xpReward: 125,
+      difficulty: "medium",
+      xpReward: 40,
       estimatedTime: 25
     },
     {
@@ -421,7 +429,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c04_t09",
-      xpReward: 125,
+      difficulty: "hard",
+      xpReward: 60,
       estimatedTime: 25
     },
     {
@@ -464,7 +473,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c04_t10",
-      xpReward: 125,
+      difficulty: "hard",
+      xpReward: 60,
       estimatedTime: 25
     },
     {
@@ -504,7 +514,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c04_t11",
-      xpReward: 125,
+      difficulty: "hard",
+      xpReward: 60,
       estimatedTime: 25
     }
   ],
@@ -544,7 +555,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c05_t12",
-      xpReward: 125,
+      difficulty: "easy",
+      xpReward: 20,
       estimatedTime: 25
     },
     {
@@ -581,7 +593,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c05_t13",
-      xpReward: 125,
+      difficulty: "medium",
+      xpReward: 40,
       estimatedTime: 25
     },
     {
@@ -620,7 +633,8 @@ const DEFAULT_MS_LESSONS = {
         }
       ],
       practiceTopic: "c05_t14",
-      xpReward: 125,
+      difficulty: "hard",
+      xpReward: 60,
       estimatedTime: 25
     }
   ]

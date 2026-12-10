@@ -91,6 +91,22 @@ function initSupabase() {
   return null;
 }
 
+async function waitForSupabase() {
+  if (supabaseClient) return supabaseClient;
+  if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
+    return initSupabase();
+  }
+
+  if (!window.MS_SupabaseSDKReady) return null;
+  const sdkLoaded = await window.MS_SupabaseSDKReady;
+  if (!sdkLoaded) throw new Error('[Supabase] Could not load the client library.');
+
+  if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
+    return initSupabase();
+  }
+  throw new Error('[Supabase] Client library loaded without createClient.');
+}
+
 // =========================================
 // Auth State Management
 // =========================================
@@ -341,24 +357,33 @@ async function updateStreak(userId) {
   return { data, error };
 }
 
+async function getCurrentSessionUser() {
+  if (!supabaseClient) return { user: null, progress: null, error: null };
+
+  const { data: userData, error: userError } = await supabaseClient.auth.getSession();
+  if (userError) return { user: null, progress: null, error: userError };
+  return {
+    user: userData.session?.user || null,
+    progress: null,
+    error: null
+  };
+}
+
 /**
  * Load the signed-in user's learning progress snapshot.
  */
 async function getUserLearningProgress() {
-  if (!supabaseClient) return { user: null, progress: null, error: null };
-
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-  if (userError) return { user: null, progress: null, error: userError };
-  if (!userData.user) return { user: null, progress: null, error: null };
+  const sessionUser = await getCurrentSessionUser();
+  if (sessionUser.error || !sessionUser.user) return sessionUser;
 
   const { data, error } = await supabaseClient
     .from('user_learning_progress')
     .select('progress')
-    .eq('user_id', userData.user.id)
+    .eq('user_id', sessionUser.user.id)
     .maybeSingle();
 
   return {
-    user: userData.user,
+    user: sessionUser.user,
     progress: data?.progress || null,
     error
   };
@@ -399,6 +424,23 @@ async function updateUserLearningProgress(updates, expectedUserId = null) {
   });
 
   return saveUserLearningProgress(current.user, progress);
+}
+
+async function completeLesson(lessonId, expectedUserId = null) {
+  const current = await getCurrentSessionUser();
+  if (current.error || !current.user) {
+    return { ...current, data: null, error: current.error || { message: 'No authenticated user' } };
+  }
+  if (expectedUserId && current.user.id !== expectedUserId) {
+    return { user: current.user, data: null, error: { message: 'Authenticated user changed' } };
+  }
+
+  const { data, error } = await supabaseClient.rpc('complete_lesson', {
+    p_user_id: current.user.id,
+    p_lesson_id: lessonId
+  });
+
+  return { user: current.user, data, error };
 }
 
 async function recordUserQuizResult(result) {
@@ -530,7 +572,9 @@ function handleSupabaseError(error, context = '') {
 // =========================================
 document.addEventListener('DOMContentLoaded', () => {
   // Init Supabase client
-  initSupabase();
+  if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
+    initSupabase();
+  }
 });
 
 // =========================================
@@ -538,6 +582,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // =========================================
 window.MS_Supabase = {
   init: initSupabase,
+  ready: waitForSupabase,
   getClient: () => supabaseClient,
   config: SUPABASE_CONFIG,
   setRememberSession,
@@ -558,7 +603,9 @@ window.MS_Supabase = {
   getLeaderboard,
   updateStreak,
   getUserLearningProgress,
+  getCurrentSessionUser,
   updateUserLearningProgress,
+  completeLesson,
   recordUserQuizResult,
   // Realtime
   subscribeToTable,

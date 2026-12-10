@@ -9,7 +9,16 @@
   <link rel="stylesheet" href="../css/design-system.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/learning.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <script>
+    window.MS_SupabaseSDKReady = new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      script.async = true;
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.head.appendChild(script);
+    });
+  </script>
 </head>
 <body>
   <aside class="sidebar" id="sidebar" role="navigation" aria-label="Điều hướng chính"></aside>
@@ -159,10 +168,6 @@
   <nav class="bottom-nav" id="bottomNav" role="navigation" aria-label="Điều hướng nhanh"></nav>
 
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 
   <script src="../js/supabase.js"></script>
   <script src="../js/auth.js"></script>
