@@ -13,6 +13,8 @@
   let currentLessonId = null;
   let allLessons = [];
   let userProgress = {};
+  let accountUserId = null;
+  let isCompletingLesson = false;
 
   // =========================================
   // ELEMENTS
@@ -622,7 +624,7 @@
       return a.order - b.order;
     });
 
-    // Load user progress from localStorage
+    // Load local progress for guests.
     try {
       const stored = localStorage.getItem('ms_lesson_progress');
       if (stored) {
@@ -633,32 +635,17 @@
       userProgress = {};
     }
 
-    // Try to load from Supabase
-    if (window.MS_Supabase?.isConfigured) {
-      try {
-        const user = JSON.parse(localStorage.getItem('ms_user') || '{}');
-        if (user.id) {
-          const { data, error } = await window.MS_Supabase.client
-            .from('lesson_progress')
-            .select('*')
-            .eq('user_id', user.id);
+    const accountProgress = await window.MS_Supabase?.getUserLearningProgress?.();
+    if (accountProgress?.error) {
+      throw accountProgress.error;
+    }
 
-          if (data && !error) {
-            data.forEach(p => {
-              const previous = userProgress[p.lesson_id] || {};
-              userProgress[p.lesson_id] = {
-                ...previous,
-                completed: p.completed,
-                progress: p.progress,
-                completedAt: p.completed_at
-              };
-            });
-            saveUserProgress();
-          }
-        }
-      } catch (error) {
-        console.warn('[Learning] Không thể tải tiến độ từ Supabase; dùng tiến độ trên thiết bị.', error);
-      }
+    if (accountProgress?.user) {
+      accountUserId = accountProgress.user.id;
+      const lessons = accountProgress.progress?.lessons;
+      userProgress = lessons && typeof lessons === 'object' && !Array.isArray(lessons)
+        ? lessons
+        : {};
     }
   }
 
@@ -737,14 +724,30 @@
     return node.innerHTML;
   }
 
-  function saveUserProgress() {
+  function saveUserProgress(progress = userProgress) {
     try {
-      localStorage.setItem('ms_lesson_progress', JSON.stringify(userProgress));
+      localStorage.setItem('ms_lesson_progress', JSON.stringify(progress));
       return true;
     } catch (error) {
       console.error('[Learning] Không thể lưu tiến độ bài học:', error);
       return false;
     }
+  }
+
+  async function persistLessonProgress(progress) {
+    if (accountUserId) {
+      const result = await window.MS_Supabase.updateUserLearningProgress(
+        { lessons: progress },
+        accountUserId
+      );
+      if (result.error) throw result.error;
+      return true;
+    }
+
+    if (!saveUserProgress(progress)) {
+      throw new Error('Không thể lưu tiến độ bài học trên thiết bị.');
+    }
+    return true;
   }
 
   function getLessonProgress(lessonId) {
@@ -1095,28 +1098,39 @@
     scrollToLearningTop();
   }
 
-  function completeSelectedLesson(lessonId = currentLessonId) {
+  async function completeSelectedLesson(lessonId = currentLessonId) {
     const lesson = allLessons.find(item => item.id === lessonId);
-    if (!lesson) return false;
+    if (!lesson || isCompletingLesson) return false;
 
     const previous = getLessonProgress(lesson.id);
     if (previous.completed) return false;
 
     const reward = lesson.xpReward || 100;
-    userProgress[lesson.id] = {
-      ...previous,
-      completed: true,
-      progress: 100,
-      xpAwarded: reward,
-      completedAt: new Date().toISOString()
+    const nextProgress = {
+      ...userProgress,
+      [lesson.id]: {
+        ...previous,
+        completed: true,
+        progress: 100,
+        xpAwarded: reward,
+        completedAt: new Date().toISOString()
+      }
     };
 
-    if (!saveUserProgress()) {
-      userProgress[lesson.id] = previous;
+    isCompletingLesson = true;
+    if (elements.completeLessonBtn) elements.completeLessonBtn.disabled = true;
+    try {
+      await persistLessonProgress(nextProgress);
+    } catch (error) {
+      console.error('[Learning] Không thể lưu tiến độ bài học:', error);
       showToast('Không lưu được tiến độ. Chưa ghi nhận hoàn thành hoặc XP.', 'error');
       return false;
+    } finally {
+      isCompletingLesson = false;
+      if (elements.completeLessonBtn) elements.completeLessonBtn.disabled = false;
     }
 
+    userProgress = nextProgress;
     if (window.MS_Dashboard?.addXP) {
       window.MS_Dashboard.addXP(reward);
     } else if (typeof MS_Gamification !== 'undefined' && MS_Gamification.addXP) {

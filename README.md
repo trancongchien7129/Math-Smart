@@ -14,6 +14,10 @@ Website học Toán 10 dạng static, viết bằng HTML, CSS và JavaScript thu
 
 Trong VS Code, dùng Live Server trên `math-smart/index.html` (hoặc phục vụ thư mục `math-smart/` bằng một static server), rồi mở URL local được cung cấp. Trên Vercel, đặt `math-smart/` làm thư mục gốc. Đăng ký/đăng nhập Supabase cần URL và anon key trong `math-smart/js/supabase.js`; không đưa secret vào frontend.
 
+## Đồng bộ tiến độ học tập
+
+Chạy nội dung trong `math-smart/database/user_learning_progress.sql` một lần trên Supabase SQL Editor. Bảng này lưu tiến độ bài học, level và kết quả quiz riêng cho từng tài khoản, với quyền truy cập giới hạn bằng RLS. Khi đăng nhập, tiến độ trên Supabase được ưu tiên; khách vẫn lưu tiến độ bài học trên thiết bị.
+
 ## Thêm bài học hoặc câu hỏi
 
 1. Chỉ nhập nội dung theo tài liệu nguồn đã được cung cấp; thêm bài vào đúng chương trong `math-smart/data/lessons.js`, với ID duy nhất và `practiceTopic`.
