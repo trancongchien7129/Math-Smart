@@ -31,7 +31,7 @@ const MS_Progress = (function() {
   function loadFromStorage() {
     try {
       const progress = localStorage.getItem(STORAGE_KEYS.PROGRESS);
-      state.progress = progress ? JSON.parse(progress) : getDefaultProgress();
+      state.progress = progress ? sanitizeProgress(JSON.parse(progress)) : getDefaultProgress();
 
       const settings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
       state.settings = settings ? JSON.parse(settings) : getDefaultSettings();
@@ -40,6 +40,45 @@ const MS_Progress = (function() {
       state.progress = getDefaultProgress();
       state.settings = getDefaultSettings();
     }
+  }
+
+  function sanitizeProgress(progress) {
+    if (!progress || typeof progress !== 'object' || Array.isArray(progress)) {
+      throw new TypeError('Saved progress must be an object.');
+    }
+
+    const cleaned = { ...getDefaultProgress(), ...progress };
+    const savedStats = progress.stats && typeof progress.stats === 'object' && !Array.isArray(progress.stats)
+      ? progress.stats
+      : {};
+    cleaned.stats = { ...getDefaultProgress().stats, ...savedStats };
+    ['xp', 'totalXP', 'todayXP', 'xpEarned', 'xpAwarded', 'currentXP', 'xpToNextLevel'].forEach(key => {
+      delete cleaned.stats[key];
+    });
+
+    cleaned.lessons = Object.fromEntries(Object.entries(cleaned.lessons || {}).map(([lessonId, lesson]) => {
+      if (!lesson || typeof lesson !== 'object' || Array.isArray(lesson)) {
+        return [lessonId, lesson];
+      }
+
+      const sanitized = { ...lesson };
+      delete sanitized.xpAwarded;
+      return [lessonId, sanitized];
+    }));
+    Object.values(cleaned.chapters || {}).forEach(chapter => {
+      if (chapter && typeof chapter === 'object') delete chapter.xpEarned;
+    });
+    Object.values(cleaned.levels || {}).forEach(level => {
+      if (level && typeof level === 'object') delete level.xpEarned;
+    });
+    cleaned.quizHistory = Array.isArray(cleaned.quizHistory)
+      ? cleaned.quizHistory.map(result => {
+        const sanitized = { ...result };
+        delete sanitized.xpEarned;
+        return sanitized;
+      })
+      : [];
+    return cleaned;
   }
 
   // Default progress structure
@@ -54,7 +93,6 @@ const MS_Progress = (function() {
         totalQuestions: 0,
         correctQuestions: 0,
         totalTime: 0,
-        totalXP: 0,
         streak: 0,
         longestStreak: 0,
         lastActiveDate: null
@@ -91,7 +129,6 @@ const MS_Progress = (function() {
       startTime: Date.now(),
       questionsAnswered: 0,
       correctAnswers: 0,
-      xpEarned: 0,
       chaptersVisited: new Set(),
       levelsPlayed: new Set()
     };
@@ -154,7 +191,6 @@ const MS_Progress = (function() {
       lessonsCompleted: 0,
       totalLessons: 0,
       mastery: 0,
-      xpEarned: 0
     };
   }
 
@@ -179,10 +215,6 @@ const MS_Progress = (function() {
       const chapterProgress = getChapterProgress(chapterId);
       chapterProgress.lessonsCompleted++;
       updateChapterProgress(chapterId, chapterProgress);
-
-      // Update stats
-      state.progress.stats.totalXP += 50; // Lesson completion XP
-      saveToStorage();
 
       return true; // Newly completed
     }
@@ -220,22 +252,18 @@ const MS_Progress = (function() {
 
     state.progress.levels[key] = current;
 
-    // Update chapter XP
     const chapterProgress = getChapterProgress(chapterId);
-    chapterProgress.xpEarned += result.xpEarned;
     updateChapterProgress(chapterId, chapterProgress);
 
     // Update stats
     state.progress.stats.totalQuestions += result.total;
     state.progress.stats.correctQuestions += result.correct;
     state.progress.stats.totalTime += result.timeSpent;
-    state.progress.stats.totalXP += result.xpEarned;
 
     // Session stats
     if (state.currentSession) {
       state.currentSession.questionsAnswered += result.total;
       state.currentSession.correctAnswers += result.correct;
-      state.currentSession.xpEarned += result.xpEarned;
       state.currentSession.chaptersVisited.add(chapterId);
       state.currentSession.levelsPlayed.add(level);
     }
@@ -397,7 +425,7 @@ const MS_Progress = (function() {
     try {
       const data = JSON.parse(jsonString);
       if (data.progress) {
-        state.progress = { ...getDefaultProgress(), ...data.progress };
+        state.progress = sanitizeProgress(data.progress);
       }
       if (data.settings) {
         state.settings = { ...getDefaultSettings(), ...data.settings };

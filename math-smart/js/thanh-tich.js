@@ -11,38 +11,38 @@
   // =========================================
   const ACHIEVEMENTS = [
     // Learning Progress
-    { id: 'first_lesson', category: 'learning', name: 'Người mới bắt đầu', description: 'Hoàn thành bài học đầu tiên', icon: 'book-open', rarity: 'common', xp: 50, condition: { type: 'lessons_completed', value: 1 } },
-    { id: 'five_lessons', category: 'learning', name: 'Người khai phá', description: 'Hoàn thành 5 bài học', icon: 'book-open', rarity: 'common', xp: 100, condition: { type: 'lessons_completed', value: 5 } },
-    { id: 'ten_lessons', category: 'learning', name: 'Học tập chăm chỉ', description: 'Hoàn thành 10 bài học', icon: 'book-open', rarity: 'rare', xp: 200, condition: { type: 'lessons_completed', value: 10 } },
-    { id: 'all_lessons', category: 'learning', name: 'Chinh phục Toán 10', description: 'Hoàn thành tất cả 14 bài học', icon: 'trophy', rarity: 'legendary', xp: 500, condition: { type: 'lessons_completed', value: 14 } },
+    { id: 'first_lesson', category: 'learning', name: 'Người mới bắt đầu', description: 'Hoàn thành bài học đầu tiên', icon: 'book-open', rarity: 'common', condition: { type: 'lessons_completed', value: 1 } },
+    { id: 'five_lessons', category: 'learning', name: 'Người khai phá', description: 'Hoàn thành 5 bài học', icon: 'book-open', rarity: 'common', condition: { type: 'lessons_completed', value: 5 } },
+    { id: 'ten_lessons', category: 'learning', name: 'Học tập chăm chỉ', description: 'Hoàn thành 10 bài học', icon: 'book-open', rarity: 'rare', condition: { type: 'lessons_completed', value: 10 } },
+    { id: 'all_lessons', category: 'learning', name: 'Chinh phục Toán 10', description: 'Hoàn thành tất cả 14 bài học', icon: 'trophy', rarity: 'legendary', condition: { type: 'lessons_completed', value: 14 } },
 
     // Chapter Mastery
-    { id: 'chapter_1_master', category: 'mastery', name: 'Bậc thầy Mệnh đề và tập hợp', description: 'Hoàn thành Chương I: Mệnh đề và tập hợp', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 1 } },
-    { id: 'chapter_2_master', category: 'mastery', name: 'Bậc thầy Bất phương trình', description: 'Hoàn thành Chương II: Bất phương trình và hệ bất phương trình bậc nhất hai ẩn', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 2 } },
-    { id: 'chapter_3_master', category: 'mastery', name: 'Bậc thầy Hệ thức lượng', description: 'Hoàn thành Chương III: Hệ thức lượng trong tam giác', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 3 } },
-    { id: 'chapter_4_master', category: 'mastery', name: 'Bậc thầy Vectơ', description: 'Hoàn thành Chương IV: Vectơ', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 4 } },
-    { id: 'chapter_5_master', category: 'mastery', name: 'Bậc thầy Thống kê', description: 'Hoàn thành Chương V: Các số đặc trưng của mẫu số liệu không ghép nhóm', icon: 'target', rarity: 'rare', xp: 300, condition: { type: 'chapter_completed', chapter: 5 } },
+    { id: 'chapter_1_master', category: 'mastery', name: 'Bậc thầy Mệnh đề và tập hợp', description: 'Hoàn thành Chương I: Mệnh đề và tập hợp', icon: 'target', rarity: 'rare', condition: { type: 'chapter_completed', chapter: 1 } },
+    { id: 'chapter_2_master', category: 'mastery', name: 'Bậc thầy Bất phương trình', description: 'Hoàn thành Chương II: Bất phương trình và hệ bất phương trình bậc nhất hai ẩn', icon: 'target', rarity: 'rare', condition: { type: 'chapter_completed', chapter: 2 } },
+    { id: 'chapter_3_master', category: 'mastery', name: 'Bậc thầy Hệ thức lượng', description: 'Hoàn thành Chương III: Hệ thức lượng trong tam giác', icon: 'target', rarity: 'rare', condition: { type: 'chapter_completed', chapter: 3 } },
+    { id: 'chapter_4_master', category: 'mastery', name: 'Bậc thầy Vectơ', description: 'Hoàn thành Chương IV: Vectơ', icon: 'target', rarity: 'rare', condition: { type: 'chapter_completed', chapter: 4 } },
+    { id: 'chapter_5_master', category: 'mastery', name: 'Bậc thầy Thống kê', description: 'Hoàn thành Chương V: Các số đặc trưng của mẫu số liệu không ghép nhóm', icon: 'target', rarity: 'rare', condition: { type: 'chapter_completed', chapter: 5 } },
 
     // Streaks
-    { id: 'streak_3', category: 'streak', name: 'Khởi động', description: 'Học liên tục 3 ngày', icon: 'calendar', rarity: 'common', xp: 50, condition: { type: 'streak', value: 3 } },
-    { id: 'streak_7', category: 'streak', name: 'Tuần hoàn hảo', description: 'Học liên tục 7 ngày', icon: 'calendar', rarity: 'rare', xp: 150, condition: { type: 'streak', value: 7 } },
-    { id: 'streak_30', category: 'streak', name: 'Tháng kiên trì', description: 'Học liên tục 30 ngày', icon: 'calendar', rarity: 'epic', xp: 500, condition: { type: 'streak', value: 30 } },
-    { id: 'streak_100', category: 'streak', name: 'Thành tích huyền thoại', description: 'Học liên tục 100 ngày', icon: 'calendar', rarity: 'legendary', xp: 1000, condition: { type: 'streak', value: 100 } },
+    { id: 'streak_3', category: 'streak', name: 'Khởi động', description: 'Học liên tục 3 ngày', icon: 'calendar', rarity: 'common', condition: { type: 'streak', value: 3 } },
+    { id: 'streak_7', category: 'streak', name: 'Tuần hoàn hảo', description: 'Học liên tục 7 ngày', icon: 'calendar', rarity: 'rare', condition: { type: 'streak', value: 7 } },
+    { id: 'streak_30', category: 'streak', name: 'Tháng kiên trì', description: 'Học liên tục 30 ngày', icon: 'calendar', rarity: 'epic', condition: { type: 'streak', value: 30 } },
+    { id: 'streak_100', category: 'streak', name: 'Thành tích huyền thoại', description: 'Học liên tục 100 ngày', icon: 'calendar', rarity: 'legendary', condition: { type: 'streak', value: 100 } },
 
     // Quiz Performance
-    { id: 'quiz_first', category: 'quiz', name: 'Thử thách đầu tiên', description: 'Hoàn thành bài kiểm tra đầu tiên', icon: 'clipboard-check', rarity: 'common', xp: 50, condition: { type: 'quizzes_completed', value: 1 } },
-    { id: 'quiz_perfect', category: 'quiz', name: 'Hoàn hảo', description: 'Đạt 100% một bài kiểm tra', icon: 'target', rarity: 'rare', xp: 200, condition: { type: 'perfect_score', value: 1 } },
-    { id: 'quiz_master', category: 'quiz', name: 'Thám tử bài kiểm tra', description: 'Hoàn thành 20 bài kiểm tra', icon: 'clipboard-check', rarity: 'epic', xp: 300, condition: { type: 'quizzes_completed', value: 20 } },
+    { id: 'quiz_first', category: 'quiz', name: 'Thử thách đầu tiên', description: 'Hoàn thành bài kiểm tra đầu tiên', icon: 'clipboard-check', rarity: 'common', condition: { type: 'quizzes_completed', value: 1 } },
+    { id: 'quiz_perfect', category: 'quiz', name: 'Hoàn hảo', description: 'Đạt 100% một bài kiểm tra', icon: 'target', rarity: 'rare', condition: { type: 'perfect_score', value: 1 } },
+    { id: 'quiz_master', category: 'quiz', name: 'Thám tử bài kiểm tra', description: 'Hoàn thành 20 bài kiểm tra', icon: 'clipboard-check', rarity: 'epic', condition: { type: 'quizzes_completed', value: 20 } },
 
     // Mistake Correction
-    { id: 'mistake_fixer', category: 'mistakes', name: 'Người sửa lỗi', description: 'Khắc phục 5 lỗi sai', icon: 'alert-triangle', rarity: 'common', xp: 100, condition: { type: 'mistakes_resolved', value: 5 } },
-    { id: 'mistake_master', category: 'mistakes', name: 'Bậc thầy khắc phục', description: 'Khắc phục 20 lỗi sai', icon: 'alert-triangle', rarity: 'rare', xp: 300, condition: { type: 'mistakes_resolved', value: 20 } },
+    { id: 'mistake_fixer', category: 'mistakes', name: 'Người sửa lỗi', description: 'Khắc phục 5 lỗi sai', icon: 'alert-triangle', rarity: 'common', condition: { type: 'mistakes_resolved', value: 5 } },
+    { id: 'mistake_master', category: 'mistakes', name: 'Bậc thầy khắc phục', description: 'Khắc phục 20 lỗi sai', icon: 'alert-triangle', rarity: 'rare', condition: { type: 'mistakes_resolved', value: 20 } },
 
     // Special
-    { id: 'night_owl', category: 'special', name: 'Cú mèo đêm', description: 'Học sau 22h', icon: 'moon', rarity: 'common', xp: 50, condition: { type: 'night_study', value: 1 } },
-    { id: 'early_bird', category: 'special', name: 'Sáo sớm', description: 'Học trước 6h sáng', icon: 'sun', rarity: 'rare', xp: 100, condition: { type: 'morning_study', value: 1 } },
-    { id: 'weekend_warrior', category: 'special', name: 'Chiến binh cuối tuần', description: 'Học cả thứ 7 và chủ nhật', icon: 'calendar', rarity: 'rare', xp: 150, condition: { type: 'weekend_study', value: 1 } },
-    { id: 'speed_runner', category: 'special', name: 'Tốc độ ánh sáng', description: 'Hoàn thành bài kiểm tra trong 5 phút', icon: 'zap', rarity: 'epic', xp: 200, condition: { type: 'fast_quiz', value: 1 } }
+    { id: 'night_owl', category: 'special', name: 'Cú mèo đêm', description: 'Học sau 22h', icon: 'moon', rarity: 'common', condition: { type: 'night_study', value: 1 } },
+    { id: 'early_bird', category: 'special', name: 'Sáo sớm', description: 'Học trước 6h sáng', icon: 'sun', rarity: 'rare', condition: { type: 'morning_study', value: 1 } },
+    { id: 'weekend_warrior', category: 'special', name: 'Chiến binh cuối tuần', description: 'Học cả thứ 7 và chủ nhật', icon: 'calendar', rarity: 'rare', condition: { type: 'weekend_study', value: 1 } },
+    { id: 'speed_runner', category: 'special', name: 'Tốc độ ánh sáng', description: 'Hoàn thành bài kiểm tra trong 5 phút', icon: 'zap', rarity: 'epic', condition: { type: 'fast_quiz', value: 1 } }
   ];
 
   const ACHIEVEMENT_IMAGES = {
@@ -293,7 +293,6 @@
         </div>
         <div class="next-badge-meta">
           <span>Tiến độ: ${progress}%</span>
-          <span>${next.xp} XP khi mở khóa</span>
         </div>
       </div>
     `;
@@ -371,7 +370,6 @@
             </div>
             <span>${progress}%</span>
           </div>
-          <div class="achievement-xp">${achievement.xp} XP</div>
           <div class="achievement-status">
             ${unlocked ? `<span aria-hidden="true">${getIcon('check')}</span><span>Đã nhận</span>` : `<span aria-hidden="true">${getIcon('lock')}</span><span>Chưa mở khóa</span>`}
           </div>
@@ -388,16 +386,16 @@
 
     // Demo leaderboard data
     const leaderboard = [
-      { rank: 1, name: 'Nguyễn Văn An', xp: 12500, level: 11, avatar: null, badges: 18 },
-      { rank: 2, name: 'Trần Thị Bình', xp: 11800, level: 10, avatar: null, badges: 16 },
-      { rank: 3, name: 'Lê Minh Châu', xp: 10200, level: 10, avatar: null, badges: 15 },
-      { rank: 4, name: 'Phạm Đức Dũng', xp: 9500, level: 9, avatar: null, badges: 13 },
-      { rank: 5, name: 'Hoàng Thị Em', xp: 8900, level: 9, avatar: null, badges: 12 },
-      { rank: 6, name: 'Võ Văn Phúc', xp: 8200, level: 8, avatar: null, badges: 11 },
-      { rank: 7, name: 'Đặng Thị Giang', xp: 7800, level: 8, avatar: null, badges: 10 },
-      { rank: 8, name: 'Bùi Văn Hải', xp: 7100, level: 8, avatar: null, badges: 9 },
-      { rank: 9, name: 'Ngô Thị Khánh', xp: 6500, level: 7, avatar: null, badges: 8 },
-      { rank: 10, name: 'Dương Văn Long', xp: 6000, level: 7, avatar: null, badges: 7 }
+      { rank: 1, name: 'Nguyễn Văn An', badges: 18 },
+      { rank: 2, name: 'Trần Thị Bình', badges: 16 },
+      { rank: 3, name: 'Lê Minh Châu', badges: 15 },
+      { rank: 4, name: 'Phạm Đức Dũng', badges: 13 },
+      { rank: 5, name: 'Hoàng Thị Em', badges: 12 },
+      { rank: 6, name: 'Võ Văn Phúc', badges: 11 },
+      { rank: 7, name: 'Đặng Thị Giang', badges: 10 },
+      { rank: 8, name: 'Bùi Văn Hải', badges: 9 },
+      { rank: 9, name: 'Ngô Thị Khánh', badges: 8 },
+      { rank: 10, name: 'Dương Văn Long', badges: 7 }
     ];
 
     elements.leaderboardList.innerHTML = leaderboard.map((user, index) => `
@@ -411,11 +409,9 @@
         <div class="leaderboard-info">
           <div class="leaderboard-name">${user.name}</div>
           <div class="leaderboard-meta">
-            <span>Cấp ${user.level}</span>
             <span>${user.badges} huy hiệu</span>
           </div>
         </div>
-        <div class="leaderboard-xp">${user.xp.toLocaleString()} XP</div>
       </div>
     `).join('');
   }
@@ -424,12 +420,12 @@
     if (!elements.dailyChallengesGrid) return;
 
     const challenges = [
-      { id: 'daily_lesson', name: 'Học 1 bài', description: 'Hoàn thành 1 bài học bất kỳ', xp: 50, icon: 'book-open', progress: 0, target: 1 },
-      { id: 'daily_quiz', name: 'Làm 1 bài luyện tập', description: 'Hoàn thành 1 bài luyện tập', xp: 100, icon: 'clipboard-check', progress: 0, target: 1 },
-      { id: 'daily_review', name: 'Ôn tập 5 câu', description: 'Ôn tập 5 câu hỏi từ sổ tay lỗi sai', xp: 75, icon: 'alert-triangle', progress: 0, target: 5 },
-      { id: 'daily_streak', name: 'Duy trì streak', description: 'Học hôm nay để duy trì chuỗi ngày liên tục', xp: 25, icon: 'calendar', progress: 0, target: 1 },
-      { id: 'daily_perfect', name: 'Điểm hoàn hảo', description: 'Đạt 100% một bài kiểm tra', xp: 200, icon: 'target', progress: 0, target: 1 },
-      { id: 'daily_lab', name: 'Thử nghiệm', description: 'Sử dụng 1 công cụ phòng thí nghiệm', xp: 50, icon: 'flask-conical', progress: 0, target: 1 }
+      { id: 'daily_lesson', name: 'Học 1 bài', description: 'Hoàn thành 1 bài học bất kỳ', icon: 'book-open', progress: 0, target: 1 },
+      { id: 'daily_quiz', name: 'Làm 1 bài luyện tập', description: 'Hoàn thành 1 bài luyện tập', icon: 'clipboard-check', progress: 0, target: 1 },
+      { id: 'daily_review', name: 'Ôn tập 5 câu', description: 'Ôn tập 5 câu hỏi từ sổ tay lỗi sai', icon: 'alert-triangle', progress: 0, target: 5 },
+      { id: 'daily_streak', name: 'Duy trì streak', description: 'Học hôm nay để duy trì chuỗi ngày liên tục', icon: 'calendar', progress: 0, target: 1 },
+      { id: 'daily_perfect', name: 'Điểm hoàn hảo', description: 'Đạt 100% một bài kiểm tra', icon: 'target', progress: 0, target: 1 },
+      { id: 'daily_lab', name: 'Thử nghiệm', description: 'Sử dụng 1 công cụ phòng thí nghiệm', icon: 'flask-conical', progress: 0, target: 1 }
     ];
 
     // Load progress from localStorage
@@ -469,7 +465,7 @@
           </div>
           <div class="challenge-reward">
             <span class="challenge-progress-text">${challenge.progress}/${challenge.target}</span>
-            <span class="badge badge-${completed ? 'success' : 'accent'}">${challenge.xp} XP</span>
+            <span>${completed ? 'Hoàn thành' : 'Đang thực hiện'}</span>
           </div>
           ${completed ? `
             <div class="challenge-completed">
@@ -525,9 +521,6 @@
         localStorage.setItem('ms_achievements', JSON.stringify(userAchievements));
 
         const achievement = ACHIEVEMENTS.find(a => a.id === id);
-        if (achievement && window.MS_Dashboard) {
-          window.MS_Dashboard.addXP(achievement.xp);
-        }
         showToast(`Mở khóa huy hiệu: ${achievement?.name}`, 'success');
         renderStats();
         renderNextBadge();

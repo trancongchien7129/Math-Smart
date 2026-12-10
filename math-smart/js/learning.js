@@ -39,7 +39,7 @@
     lessonTitle: document.getElementById('lessonTitle'),
     lessonKicker: document.getElementById('lessonKicker'),
     lessonStatus: document.getElementById('lessonStatus'),
-    lessonXP: document.getElementById('lessonXP'),
+    lessonDifficulty: document.getElementById('lessonDifficulty'),
     lessonProgressValue: document.getElementById('lessonProgressValue'),
     lessonProgressTrack: document.getElementById('lessonProgressTrack'),
     lessonProgressFill: document.getElementById('lessonProgressFill'),
@@ -62,7 +62,6 @@
     'check': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`,
     'lock': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
     'clock': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-    'xp': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
     'formula': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 17H20"/><path d="M6.5 17H20"/><path d="M12 17v-5"/><path d="M9 14h6"/></svg>`,
     'example': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
     'practice': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>`
@@ -169,11 +168,8 @@
             errors.push(`Bài học ${lesson.id || `${chapterId}[${index}]`} thiếu trường ${field}.`);
           }
         });
-        const xpByDifficulty = { easy: 20, medium: 40, hard: 60 };
-        if (!Object.prototype.hasOwnProperty.call(xpByDifficulty, lesson.difficulty)) {
+        if (!['easy', 'medium', 'hard'].includes(lesson.difficulty)) {
           errors.push(`Bài học ${lesson.id || `${chapterId}[${index}]`} có độ khó không hợp lệ.`);
-        } else if (lesson.xpReward !== xpByDifficulty[lesson.difficulty]) {
-          errors.push(`XP bài học ${lesson.id || `${chapterId}[${index}]`} không khớp độ khó.`);
         }
 
         if (lesson.id) {
@@ -412,8 +408,7 @@
             <span>${formatTime(lesson.estimatedTime || 20)}</span>
           </span>
           <span class="lesson-meta-item">
-            ${getIcon('xp')}
-            <span>${getDifficultyLabel(lesson.difficulty)} · ${lesson.xpReward} XP</span>
+            <span>${getDifficultyLabel(lesson.difficulty)}</span>
           </span>
         </div>
         <div class="lesson-progress">
@@ -555,8 +550,7 @@
             <span>Thời gian ước tính: ${formatTime(lesson.estimatedTime || 20)}</span>
           </div>
           <div class="meta-item">
-            ${getIcon('xp')}
-            <span>Độ khó ${getDifficultyLabel(lesson.difficulty)} · Phần thưởng: ${lesson.xpReward} XP</span>
+            <span>Độ khó ${getDifficultyLabel(lesson.difficulty)}</span>
           </div>
           <div class="meta-item">
             ${getIcon('practice')}
@@ -660,6 +654,20 @@
     }
   }
 
+  function removeLegacyLessonRewards(progress) {
+    if (!progress || typeof progress !== 'object' || Array.isArray(progress)) return {};
+
+    return Object.fromEntries(Object.entries(progress).map(([lessonId, lessonProgress]) => {
+      if (!lessonProgress || typeof lessonProgress !== 'object' || Array.isArray(lessonProgress)) {
+        return [lessonId, lessonProgress];
+      }
+
+      const cleanProgress = { ...lessonProgress };
+      delete cleanProgress.xpAwarded;
+      return [lessonId, cleanProgress];
+    }));
+  }
+
   function refreshProgressViews() {
     renderLearningSummary();
     renderChapterCards();
@@ -680,10 +688,10 @@
       if (!session?.user) {
         accountUserId = null;
         try {
-          userProgress = JSON.parse(localStorage.getItem('ms_lesson_progress') || '{}');
+          userProgress = removeLegacyLessonRewards(JSON.parse(localStorage.getItem('ms_lesson_progress') || '{}'));
         } catch (error) {
           console.error('[Learning] Không thể đọc tiến độ đã lưu trên thiết bị:', error);
-          showToast('Không đọc được tiến độ đã lưu. Không thể xác minh XP đã nhận.', 'error');
+          showToast('Không đọc được tiến độ đã lưu.', 'error');
           return;
         }
         isProgressReady = true;
@@ -694,9 +702,7 @@
       accountUserId = session.user.id;
       const cachedProgress = readAccountProgressCache(accountUserId);
       const cachedLessons = cachedProgress?.lessons;
-      userProgress = cachedLessons && typeof cachedLessons === 'object' && !Array.isArray(cachedLessons)
-        ? cachedLessons
-        : {};
+      userProgress = removeLegacyLessonRewards(cachedLessons);
       refreshProgressViews();
 
       const accountProgress = await window.MS_Supabase.getUserLearningProgress();
@@ -704,12 +710,13 @@
       if (accountProgress.user?.id !== accountUserId) return;
 
       const cloudProgress = accountProgress.progress || {};
-      const lessons = cloudProgress.lessons;
-      userProgress = lessons && typeof lessons === 'object' && !Array.isArray(lessons)
-        ? lessons
-        : {};
+      const lessons = removeLegacyLessonRewards(cloudProgress.lessons);
+      userProgress = lessons;
       try {
-        localStorage.setItem(accountProgressCacheKey(accountUserId), JSON.stringify(cloudProgress));
+        localStorage.setItem(accountProgressCacheKey(accountUserId), JSON.stringify({
+          ...cloudProgress,
+          lessons
+        }));
       } catch (error) {
         console.error('[Learning] Không thể lưu bộ nhớ đệm tiến độ:', error);
       }
@@ -815,37 +822,6 @@
     }
   }
 
-  function updateStoredUserXP(totalXP, earnedXP, expectedUserId = null) {
-    [localStorage, sessionStorage].some(storage => {
-      let user;
-      try {
-        user = JSON.parse(storage.getItem('ms_user') || 'null');
-      } catch (error) {
-        console.error('[Learning] Không thể đọc hồ sơ người dùng để cập nhật XP:', error);
-        return false;
-      }
-
-      if (!user || (expectedUserId && user.id !== expectedUserId)) return false;
-
-      const currentXP = Number(user.xp) || 0;
-      user.xp = Number.isFinite(totalXP) ? totalXP : currentXP + earnedXP;
-      if (earnedXP > 0) user.todayXP = (Number(user.todayXP) || 0) + earnedXP;
-
-      try {
-        storage.setItem('ms_user', JSON.stringify(user));
-      } catch (error) {
-        console.error('[Learning] Không thể lưu XP vào hồ sơ người dùng:', error);
-      }
-      return true;
-    });
-
-    try {
-      window.Navigation?.updateUserInfo?.();
-    } catch (error) {
-      console.error('[Learning] Không thể làm mới XP trên thanh điều hướng:', error);
-    }
-  }
-
   async function persistLessonProgress(progress) {
     if (accountUserId) {
       const result = await window.MS_Supabase.updateUserLearningProgress(
@@ -903,19 +879,10 @@
     if (!elements.learningSummary) return;
 
     const completed = allLessons.filter(lesson => getLessonProgress(lesson.id).completed).length;
-    const earnedXP = allLessons.reduce((total, lesson) => {
-      return total + (Number(getLessonProgress(lesson.id).xpAwarded) || 0);
-    }, 0);
-
     elements.learningSummary.innerHTML = `
       <div class="learning-summary-item">
         <strong class="learning-summary-value">${completed}/${allLessons.length}</strong>
         <span class="learning-summary-label">bài hoàn thành</span>
-      </div>
-      <span class="learning-summary-divider" aria-hidden="true"></span>
-      <div class="learning-summary-item">
-        <strong class="learning-summary-value">${earnedXP}</strong>
-        <span class="learning-summary-label">XP bài học</span>
       </div>
     `;
   }
@@ -1123,11 +1090,9 @@
     const chapter = window.MS_ChaptersUtils?.getById(lesson.chapterId);
     const lessons = getSiblingLessons(lesson);
     const index = lessons.findIndex(item => item.id === lesson.id);
-    const reward = lesson.xpReward;
-
     elements.lessonKicker.textContent = `CHƯƠNG ${chapter?.numeral || chapter?.order || ''} · BÀI ${lesson.order}`;
     elements.lessonTitle.textContent = lesson.title;
-    elements.lessonXP.textContent = `Độ khó ${getDifficultyLabel(lesson.difficulty)} · Thưởng ${reward} XP`;
+    elements.lessonDifficulty.textContent = `Độ khó ${getDifficultyLabel(lesson.difficulty)}`;
     elements.practiceLessonLink.href = `lam-bai.html?chapterId=${encodeURIComponent(lesson.chapterId)}&topic=${encodeURIComponent(lesson.practiceTopic || '')}`;
     elements.previousLessonBtn.disabled = index <= 0;
     elements.nextLessonBtn.disabled = index < 0 || index >= lessons.length - 1;
@@ -1144,8 +1109,8 @@
     elements.lessonStatus.dataset.state = status.state;
     elements.lessonStatus.innerHTML = `<span class="learning-state-dot" aria-hidden="true"></span>${status.label}`;
     elements.completionMessage.textContent = progress.completed
-      ? `Bạn đã nhận ${Number(progress.xpAwarded) || 0} XP từ bài học này.`
-      : 'Hoàn thành bài để lưu tiến độ và nhận XP.';
+      ? 'Bài học đã được ghi nhận hoàn thành.'
+      : 'Hoàn thành bài để lưu tiến độ học tập.';
     elements.completeLessonBtn.disabled = Boolean(progress.completed);
     elements.completeLessonBtn.textContent = progress.completed ? 'Đã hoàn thành' : 'Đánh dấu hoàn thành';
     setProgressDisplay(elements.lessonProgressTrack, elements.lessonProgressFill, lessonProgress);
@@ -1238,7 +1203,6 @@
     const previous = getLessonProgress(lesson.id);
     if (previous.completed) return false;
 
-    let reward = lesson.xpReward;
     const completedAt = new Date().toISOString();
     const nextProgress = {
       ...userProgress,
@@ -1246,7 +1210,6 @@
         ...previous,
         completed: true,
         progress: 100,
-        xpAwarded: reward,
         completedAt
       }
     };
@@ -1267,19 +1230,16 @@
         }
         userProgress = savedLessons;
         saveUserProgress(userProgress);
-        reward = Number(result.data.xpEarned) || 0;
-        updateStoredUserXP(Number(result.data.totalXP), reward, accountUserId);
       } else {
         await persistLessonProgress(nextProgress);
         userProgress = nextProgress;
-        updateStoredUserXP(null, reward);
       }
     } catch (error) {
       console.error('[Learning] Không thể lưu tiến độ bài học:', error);
       const migrationMissing = ['PGRST202', '42P01'].includes(error?.code);
       const message = migrationMissing
-        ? 'Supabase chưa có RPC/bảng XP cần thiết. Chạy database/rpc_functions.sql sau schema.sql, rồi tải lại trang.'
-        : `Không lưu được tiến độ. Chưa ghi nhận hoàn thành hoặc XP. ${escapeHTML(error?.message || '')}`;
+        ? 'Supabase chưa có RPC/bảng tiến độ bài học cần thiết. Chạy database/rpc_functions.sql sau schema.sql, rồi tải lại trang.'
+        : `Không lưu được tiến độ. Chưa ghi nhận hoàn thành. ${escapeHTML(error?.message || '')}`;
       showToast(message, 'error');
       return false;
     } finally {
@@ -1291,10 +1251,7 @@
     renderChapterCards();
     renderChapterLessons(lesson.chapterId);
     renderLessonReader(lesson);
-    showToast(reward > 0
-      ? `Hoàn thành bài học · +${reward} XP`
-      : 'Bài học đã hoàn thành trước đó · Không cộng XP lần nữa',
-    reward > 0 ? 'success' : 'info');
+    showToast('Hoàn thành bài học.', 'success');
     return true;
   }
 

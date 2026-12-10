@@ -79,16 +79,10 @@
   height: var(--space-6);
 }
 
-.auth-visual-badge-level {
+.auth-visual-badge-book {
   color: var(--text-inverse);
   background: var(--primary);
   transform: rotate(-8deg);
-}
-
-.auth-visual-badge-xp {
-  color: var(--text-on-reward);
-  background: var(--reward);
-  transform: translateY(calc(var(--space-3) * -1));
 }
 
 .auth-visual-badge-streak {

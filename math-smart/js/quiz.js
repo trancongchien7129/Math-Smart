@@ -61,8 +61,6 @@
     resultScore: document.getElementById('resultScore'),
     resultSubtitle: document.getElementById('resultSubtitle'),
     resultCorrect: document.getElementById('resultCorrect'),
-    resultXP: document.getElementById('resultXP'),
-    resultXPLabel: document.getElementById('resultXPLabel'),
     resultTime: document.getElementById('resultTime'),
     resultStatus: document.getElementById('resultStatus'),
     resultBadges: document.getElementById('resultBadges'),
@@ -303,7 +301,10 @@
       .filter(question => !topic || question.topic === topic)
       .map(q => ({
         id: q.id,
+        chapterId: q.chapterId,
         topic: q.topic,
+        difficulty: q.difficulty || 'medium',
+        tags: q.tags || [],
         question: q.question,
         options: [...q.options],
         correct_answer: q.answer,
@@ -336,7 +337,7 @@
           <span class="question-feedback-icon" aria-hidden="true">${isCorrect ? ICONS.check : ICONS.x}</span>
           <div>
             <strong>${isCorrect ? 'Chính xác!' : 'Chưa chính xác'}</strong>
-            <p>${isCorrect ? 'XP sẽ hiển thị sau khi máy chủ xác nhận kết quả.' : `Đáp án đúng: ${getCorrectAnswerText(q)}`}</p>
+            <p>${isCorrect ? 'Hãy tiếp tục phát huy!' : `Đáp án đúng: ${getCorrectAnswerText(q)}`}</p>
           </div>
         </div>`;
     elements.quizQuestions.innerHTML = `
@@ -581,9 +582,15 @@
       answersForRpc.push({
         questionId: q.id,
         userAnswer: userAnswer,
-        correctAnswer: q.correctAnswer,
+        correctAnswer: q.type === 'fill-blank' ? q.correctAnswer : q.answer,
         isCorrect: isCorrect,
-        timeSpent: 0 // Could track per-question time
+        timeSpent: 0,
+        questionContent: q.question,
+        topic: q.topic || quizConfig.topic,
+        difficulty: q.difficulty || 'medium',
+        options: q.shuffledOptions || q.options || [],
+        explanation: q.explanation || '',
+        tags: q.tags || []
       });
     });
 
@@ -615,6 +622,31 @@
         }
       }
 
+      const hasWrongAnswers = answersForRpc.some(
+        answer => !answer.isCorrect && answer.userAnswer !== null && answer.userAnswer !== undefined
+      );
+      if (hasWrongAnswers && (!window.MS_Supabase?.isConfigured || !window.MS_Supabase?.recordQuizMistakes)) {
+        showToast('Sổ tay lỗi chưa được kết nối nên câu sai chưa được lưu.', 'warning');
+      } else if (hasWrongAnswers) {
+        const sessionUser = await window.MS_Supabase.getCurrentSessionUser();
+        if (sessionUser.error) {
+          console.error('[Quiz] Không thể xác thực phiên để lưu sổ tay lỗi:', sessionUser.error);
+          showToast('Không thể kiểm tra tài khoản để lưu câu sai.', 'warning');
+        } else if (sessionUser.user) {
+          const { error } = await window.MS_Supabase.recordQuizMistakes({
+            chapterId: quizConfig.chapterId,
+            level: quizConfig.levelId,
+            answers: answersForRpc
+          });
+          if (error) {
+            console.error('[Quiz] Không thể lưu sổ tay lỗi sai:', error);
+            showToast('Không thể lưu câu sai vào sổ tay. Hãy thử lại sau.', 'warning');
+          }
+        } else {
+          showToast('Đăng nhập để lưu câu sai vào sổ tay lỗi.', 'warning');
+        }
+      }
+
       let rpcResult = null;
 
       // Call RPC if configured
@@ -634,7 +666,8 @@
           rpcResult = data;
         } else if (error) {
           console.error('[Quiz] RPC error:', error);
-          showToast('Lưu kết quả thất bại, nhưng bài đã được chấm', 'warning');
+          const errorCode = error.code ? ` (${error.code})` : '';
+          showToast(`Lưu kết quả thất bại${errorCode}, nhưng bài đã được chấm`, 'warning');
         }
       }
 
@@ -681,11 +714,6 @@
     elements.resultScore.textContent = `${percentage}%`;
     elements.resultCorrect.textContent = `${correct}/${quizQuestions.length}`;
     elements.resultTime.textContent = formatTime(timeSpent);
-    const xpEarned = rpcResult?.success ? Number(rpcResult.xpEarned) || 0 : 0;
-    if (elements.resultXP) elements.resultXP.textContent = `+${xpEarned}`;
-    if (elements.resultXPLabel) {
-      elements.resultXPLabel.textContent = rpcResult?.success ? 'XP nhận được' : 'XP chưa ghi nhận';
-    }
     elements.resultStatus.innerHTML = `${passed ? ICONS.check : ICONS.x}<span>${passed ? 'Hoàn thành!' : 'Chưa đạt'}</span>`;
     elements.resultStatus.className = `stat-trend ${passed ? 'up' : 'down'}`;
     if (elements.resultBadges) {
@@ -706,9 +734,6 @@
       : `Cần đạt ${getPassScore(quizConfig.levelId)}% để hoàn thành. Hãy ôn tập thêm nhé!`;
 
     if (rpcResult) {
-      if (rpcResult.leveledUp) {
-        subtitle += ` 🎉 Lên cấp ${rpcResult.newLevel}!`;
-      }
       if (rpcResult.badgesAwarded && rpcResult.badgesAwarded.length > 0) {
         subtitle += ` 🏆 ${rpcResult.badgesAwarded.length} huy hiệu mới!`;
       }

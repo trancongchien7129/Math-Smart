@@ -466,10 +466,6 @@
   min-width: 0;
 }
 
-.achievement-grid .achievement-xp {
-  border-radius: var(--radius-full);
-}
-
 .achievement-grid .achievement-status {
   padding-top: var(--space-2);
   font-size: var(--font-size-label);
@@ -697,14 +693,6 @@
   gap: 0 var(--space-2);
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
-}
-
-.leaderboard-xp {
-  flex: 0 0 auto;
-  color: var(--primary);
-  font-size: var(--font-size-label);
-  font-weight: 800;
-  white-space: nowrap;
 }
 
 .daily-challenges-section {

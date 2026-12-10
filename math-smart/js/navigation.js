@@ -229,8 +229,6 @@
 
   function renderSidebarFooter() {
     const user = getCurrentUser();
-    const xp = getUserXP();
-    const level = calculateLevel(xp);
 
     return `
       <div class="sidebar-footer">
@@ -240,7 +238,6 @@
           </div>
           <div class="user-info">
             <div class="user-name">${user?.name || 'Học sinh'}</div>
-            <div class="user-xp">XP: ${formatNumber(xp)} • Cấp ${level}</div>
           </div>
         </div>
       </div>
@@ -627,15 +624,6 @@
     return user?.role || 'student';
   }
 
-  function getUserXP() {
-    const user = getCurrentUser();
-    return user?.xp || 0;
-  }
-
-  function calculateLevel(xp) {
-    return Math.floor(Math.sqrt(xp / 100)) + 1;
-  }
-
   function getNotificationCount() {
     // TODO: Fetch from Supabase
     return 0;
@@ -655,15 +643,10 @@
     const user = getCurrentUser();
     if (!user) return;
 
-    const xp = getUserXP();
-    const level = calculateLevel(xp);
-
     const nameEl = document.querySelector('.user-name');
-    const xpEl = document.querySelector('.user-xp');
     const avatarEl = document.querySelector('.user-avatar');
 
     if (nameEl) nameEl.textContent = user.name || 'Học sinh';
-    if (xpEl) xpEl.textContent = `XP: ${formatNumber(xp)} • Cấp ${level}`;
     if (avatarEl && !avatarEl.querySelector('img')) {
       avatarEl.textContent = user.name?.charAt(0).toUpperCase() || 'U';
     }

@@ -56,7 +56,6 @@
     autoShowExplanation: document.getElementById('autoShowExplanation'),
     autoNextQuestion: document.getElementById('autoNextQuestion'),
     confirmSubmit: document.getElementById('confirmSubmit'),
-    dailyGoal: document.getElementById('dailyGoal'),
     weeklyGoal: document.getElementById('weeklyGoal'),
     mathKeyboard: document.getElementById('mathKeyboard'),
     voiceInput: document.getElementById('voiceInput'),
@@ -109,7 +108,6 @@
     autoShowExplanation: true,
     autoNextQuestion: false,
     confirmSubmit: true,
-    dailyGoal: '100',
     weeklyGoal: '2',
     mathKeyboard: true,
     voiceInput: false,
@@ -137,6 +135,7 @@
       if (stored) {
         const savedSettings = JSON.parse(stored);
         state.settings = { ...DEFAULT_SETTINGS, ...savedSettings };
+        delete state.settings.dailyGoal;
         if (!['light', 'dark', 'system'].includes(savedSettings.theme)) {
           const legacyTheme = localStorage.getItem('ms_theme');
           if (['light', 'dark'].includes(legacyTheme)) state.settings.theme = legacyTheme;
@@ -229,6 +228,10 @@
       const stored = localStorage.getItem('ms_user') || sessionStorage.getItem('ms_user');
       if (stored) {
         state.user = JSON.parse(stored);
+        if (state.user && typeof state.user === 'object') {
+          delete state.user.xp;
+          delete state.user.todayXP;
+        }
       }
     } catch (e) {
       state.user = null;
@@ -335,7 +338,6 @@
     // Selects
     if (elements.quietStart) elements.quietStart.value = s.quietStart;
     if (elements.quietEnd) elements.quietEnd.value = s.quietEnd;
-    if (elements.dailyGoal) elements.dailyGoal.value = s.dailyGoal;
     if (elements.weeklyGoal) elements.weeklyGoal.value = s.weeklyGoal;
   }
 
@@ -365,7 +367,6 @@
     // Selects
     if (elements.quietStart) state.settings.quietStart = elements.quietStart.value;
     if (elements.quietEnd) state.settings.quietEnd = elements.quietEnd.value;
-    if (elements.dailyGoal) state.settings.dailyGoal = elements.dailyGoal.value;
     if (elements.weeklyGoal) state.settings.weeklyGoal = elements.weeklyGoal.value;
   }
 
@@ -446,7 +447,7 @@
     });
 
     // Select changes
-    [elements.quietStart, elements.quietEnd, elements.dailyGoal, elements.weeklyGoal].forEach(el => {
+    [elements.quietStart, elements.quietEnd, elements.weeklyGoal].forEach(el => {
       if (el) {
         el.addEventListener('change', () => {
           updateSettingsFromUI();
@@ -594,8 +595,6 @@
     if (elements.exportProgressBtn) {
       elements.exportProgressBtn.addEventListener('click', () => {
         const progress = {
-          xp: parseInt(localStorage.getItem('ms_xp') || '0'),
-          level: parseInt(localStorage.getItem('ms_level') || '1'),
           streak: parseInt(localStorage.getItem('ms_streak') || '0'),
           achievements: JSON.parse(localStorage.getItem('ms_achievements') || '{}'),
           settings: state.settings,
@@ -665,8 +664,6 @@
         const allData = {
           user: state.user,
           progress: {
-            xp: parseInt(localStorage.getItem('ms_xp') || '0'),
-            level: parseInt(localStorage.getItem('ms_level') || '1'),
             streak: parseInt(localStorage.getItem('ms_streak') || '0'),
           },
           achievements: JSON.parse(localStorage.getItem('ms_achievements') || '{}'),

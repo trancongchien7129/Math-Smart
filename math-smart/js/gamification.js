@@ -1,62 +1,52 @@
 /* =========================================
    Math Smart - gamification.js
-   XP, Levels, Badges, Streaks, Achievements
+   Badges, Streaks, Achievements
    ========================================= */
 
 const MS_Gamification = (function() {
   'use strict';
 
-  // XP Table - XP required for each level
-  const XP_TABLE = [0];
-  for (let i = 1; i <= 100; i++) {
-    XP_TABLE[i] = XP_TABLE[i - 1] + Math.floor(100 * Math.pow(1.15, i - 1));
-  }
-
   // Badges Definition
   const BADGES = {
     // Chapter completion
-    chapter_1_complete: { id: 'chapter_1_complete', name: 'Chinh phục Chương 1', icon: '📐', desc: 'Hoàn thành 100% Chương 1: Hàm số bậc hai', xp: 500, rarity: 'epic' },
-    chapter_2_complete: { id: 'chapter_2_complete', name: 'Thần lượng giác', icon: '📐', desc: 'Hoàn thành 100% Chương 2: Lượng giác', xp: 500, rarity: 'epic' },
-    chapter_3_complete: { id: 'chapter_3_complete', name: 'Bậc thầy mũ & Log', icon: '📈', desc: 'Hoàn thành 100% Chương 3: Hàm số mũ & Logarit', xp: 500, rarity: 'epic' },
-    chapter_4_complete: { id: 'chapter_4_complete', name: 'Chuyên gia tổ hợp', icon: '🔢', desc: 'Hoàn thành 100% Chương 4: Tổ hợp & Xác suất', xp: 500, rarity: 'epic' },
-    chapter_5_complete: { id: 'chapter_5_complete', name: 'Người khai phá giới hạn', icon: '∞', desc: 'Hoàn thành 100% Chương 5: Giới hạn', xp: 500, rarity: 'legendary' },
-    chapter_6_complete: { id: 'chapter_6_complete', name: 'Nhà toán học đạo hàm', icon: '📊', desc: 'Hoàn thành 100% Chương 6: Đạo hàm', xp: 500, rarity: 'legendary' },
+    chapter_1_complete: { id: 'chapter_1_complete', name: 'Chinh phục Chương 1', icon: '📐', desc: 'Hoàn thành 100% Chương 1: Hàm số bậc hai', rarity: 'epic' },
+    chapter_2_complete: { id: 'chapter_2_complete', name: 'Thần lượng giác', icon: '📐', desc: 'Hoàn thành 100% Chương 2: Lượng giác', rarity: 'epic' },
+    chapter_3_complete: { id: 'chapter_3_complete', name: 'Bậc thầy mũ & Log', icon: '📈', desc: 'Hoàn thành 100% Chương 3: Hàm số mũ & Logarit', rarity: 'epic' },
+    chapter_4_complete: { id: 'chapter_4_complete', name: 'Chuyên gia tổ hợp', icon: '🔢', desc: 'Hoàn thành 100% Chương 4: Tổ hợp & Xác suất', rarity: 'epic' },
+    chapter_5_complete: { id: 'chapter_5_complete', name: 'Người khai phá giới hạn', icon: '∞', desc: 'Hoàn thành 100% Chương 5: Giới hạn', rarity: 'legendary' },
+    chapter_6_complete: { id: 'chapter_6_complete', name: 'Nhà toán học đạo hàm', icon: '📊', desc: 'Hoàn thành 100% Chương 6: Đạo hàm', rarity: 'legendary' },
 
     // Streaks
-    streak_3: { id: 'streak_3', name: 'Khởi động', icon: '🔥', desc: 'Học liên tục 3 ngày', xp: 100, rarity: 'common' },
-    streak_7: { id: 'streak_7', name: 'Kiên trì', icon: '🔥', desc: 'Học liên tục 7 ngày', xp: 300, rarity: 'rare' },
-    streak_14: { id: 'streak_14', name: 'Thói quen', icon: '🔥', desc: 'Học liên tục 14 ngày', xp: 500, rarity: 'epic' },
-    streak_30: { id: 'streak_30', name: 'Chiến binh', icon: '🔥', desc: 'Học liên tục 30 ngày', xp: 1000, rarity: 'legendary' },
+    streak_3: { id: 'streak_3', name: 'Khởi động', icon: '🔥', desc: 'Học liên tục 3 ngày', rarity: 'common' },
+    streak_7: { id: 'streak_7', name: 'Kiên trì', icon: '🔥', desc: 'Học liên tục 7 ngày', rarity: 'rare' },
+    streak_14: { id: 'streak_14', name: 'Thói quen', icon: '🔥', desc: 'Học liên tục 14 ngày', rarity: 'epic' },
+    streak_30: { id: 'streak_30', name: 'Chiến binh', icon: '🔥', desc: 'Học liên tục 30 ngày', rarity: 'legendary' },
 
     // Questions
-    questions_10: { id: 'questions_10', name: 'Làm quen', icon: '✏️', desc: 'Trả lời 10 câu hỏi', xp: 50, rarity: 'common' },
-    questions_50: { id: 'questions_50', name: 'Cầu thủ', icon: '✏️', desc: 'Trả lời 50 câu hỏi', xp: 200, rarity: 'rare' },
-    questions_100: { id: 'questions_100', name: 'Chuyên gia', icon: '✏️', desc: 'Trả lời 100 câu hỏi', xp: 500, rarity: 'epic' },
-    questions_500: { id: 'questions_500', name: 'Máy móc', icon: '🤖', desc: 'Trả lời 500 câu hỏi', xp: 1000, rarity: 'legendary' },
+    questions_10: { id: 'questions_10', name: 'Làm quen', icon: '✏️', desc: 'Trả lời 10 câu hỏi', rarity: 'common' },
+    questions_50: { id: 'questions_50', name: 'Cầu thủ', icon: '✏️', desc: 'Trả lời 50 câu hỏi', rarity: 'rare' },
+    questions_100: { id: 'questions_100', name: 'Chuyên gia', icon: '✏️', desc: 'Trả lời 100 câu hỏi', rarity: 'epic' },
+    questions_500: { id: 'questions_500', name: 'Máy móc', icon: '🤖', desc: 'Trả lời 500 câu hỏi', rarity: 'legendary' },
 
     // Accuracy
-    accuracy_80: { id: 'accuracy_80', name: 'Sniper', icon: '🎯', desc: 'Độ chính xác 80% trên 50 câu', xp: 300, rarity: 'rare' },
-    accuracy_90: { id: 'accuracy_90', name: 'Perfect', icon: '💯', desc: 'Độ chính xác 90% trên 100 câu', xp: 500, rarity: 'epic' },
+    accuracy_80: { id: 'accuracy_80', name: 'Sniper', icon: '🎯', desc: 'Độ chính xác 80% trên 50 câu', rarity: 'rare' },
+    accuracy_90: { id: 'accuracy_90', name: 'Perfect', icon: '💯', desc: 'Độ chính xác 90% trên 100 câu', rarity: 'epic' },
 
     // Mistakes
-    mistake_learner: { id: 'mistake_learner', name: 'Học từ sai lầm', icon: '📝', desc: 'Ôn tập 10 lỗi sai', xp: 200, rarity: 'rare' },
-    mistake_master: { id: 'mistake_master', name: 'Thầy giáo lỗi sai', icon: '📚', desc: 'Ôn tập 50 lỗi sai', xp: 500, rarity: 'epic' },
+    mistake_learner: { id: 'mistake_learner', name: 'Học từ sai lầm', icon: '📝', desc: 'Ôn tập 10 lỗi sai', rarity: 'rare' },
+    mistake_master: { id: 'mistake_master', name: 'Thầy giáo lỗi sai', icon: '📚', desc: 'Ôn tập 50 lỗi sai', rarity: 'epic' },
 
     // Special
-    first_quiz: { id: 'first_quiz', name: 'Bước đầu', icon: '👶', desc: 'Hoàn thành bài quiz đầu tiên', xp: 50, rarity: 'common' },
-    night_owl: { id: 'night_owl', name: 'Cú mèo', icon: '🦉', desc: 'Học sau 23h', xp: 100, rarity: 'rare' },
-    early_bird: { id: 'early_bird', name: 'Sớm mai', icon: '🌅', desc: 'Học trước 6h sáng', xp: 100, rarity: 'rare' },
-    weekend_warrior: { id: 'weekend_warrior', name: 'Cuối tuần hăng say', icon: '🏰', desc: 'Học cả thứ 7 và CN', xp: 200, rarity: 'rare' }
+    first_quiz: { id: 'first_quiz', name: 'Bước đầu', icon: '👶', desc: 'Hoàn thành bài quiz đầu tiên', rarity: 'common' },
+    night_owl: { id: 'night_owl', name: 'Cú mèo', icon: '🦉', desc: 'Học sau 23h', rarity: 'rare' },
+    early_bird: { id: 'early_bird', name: 'Sớm mai', icon: '🌅', desc: 'Học trước 6h sáng', rarity: 'rare' },
+    weekend_warrior: { id: 'weekend_warrior', name: 'Cuối tuần hăng say', icon: '🏰', desc: 'Học cả thứ 7 và CN', rarity: 'rare' }
   };
 
   // State
   let state = {
     userId: null,
     profile: {
-      level: 1,
-      totalXP: 0,
-      currentXP: 0,
-      xpToNextLevel: XP_TABLE[2] - XP_TABLE[1],
       streak: 0,
       longestStreak: 0,
       badges: [],
@@ -72,6 +62,16 @@ const MS_Gamification = (function() {
     pendingRewards: [],
     listeners: []
   };
+
+  function removeLegacyXP(stats) {
+    const cleaned = stats && typeof stats === 'object' && !Array.isArray(stats)
+      ? { ...stats }
+      : {};
+    ['xp', 'totalXP', 'todayXP', 'xpEarned', 'xpAwarded', 'currentXP', 'xpToNextLevel'].forEach(key => {
+      delete cleaned[key];
+    });
+    return cleaned;
+  }
 
   // Initialize
   async function init() {
@@ -89,12 +89,18 @@ const MS_Gamification = (function() {
           state.userId = user.id;
           const { data, error } = await window.MS_Supabase.client
             .from('user_gamification')
-            .select('*')
+            .select('user_id, streak, longest_streak, badges, stats, last_active_date, updated_at')
             .eq('user_id', user.id)
             .single();
 
           if (!error && data) {
-            state.profile = { ...state.profile, ...data };
+            state.profile = {
+              ...state.profile,
+              streak: data.streak || 0,
+              longestStreak: data.longest_streak || 0,
+              badges: Array.isArray(data.badges) ? data.badges : [],
+              stats: { ...state.profile.stats, ...removeLegacyXP(data.stats) }
+            };
             return;
           }
         }
@@ -107,7 +113,14 @@ const MS_Gamification = (function() {
     try {
       const saved = localStorage.getItem('mathsmart_gamification');
       if (saved) {
-        state.profile = { ...state.profile, ...JSON.parse(saved) };
+        const profile = JSON.parse(saved);
+        state.profile = {
+          ...state.profile,
+          streak: Number(profile.streak) || 0,
+          longestStreak: Number(profile.longestStreak) || 0,
+          badges: Array.isArray(profile.badges) ? profile.badges : [],
+          stats: { ...state.profile.stats, ...removeLegacyXP(profile.stats) }
+        };
       }
     } catch (e) {}
   }
@@ -131,60 +144,6 @@ const MS_Gamification = (function() {
     try {
       localStorage.setItem('mathsmart_gamification', JSON.stringify(profile));
     } catch (e) {}
-  }
-
-  // ============ XP & LEVEL ============
-  function addXP(amount, source = 'unknown') {
-    if (amount <= 0) return;
-
-    state.profile.totalXP += amount;
-    state.profile.currentXP += amount;
-
-    // Check level up
-    let leveledUp = false;
-    let oldLevel = state.profile.level;
-
-    while (state.profile.currentXP >= state.profile.xpToNextLevel && state.profile.level < 100) {
-      state.profile.currentXP -= state.profile.xpToNextLevel;
-      state.profile.level++;
-      state.profile.xpToNextLevel = XP_TABLE[state.profile.level + 1] - XP_TABLE[state.profile.level];
-      leveledUp = true;
-    }
-
-    // Add pending reward notification
-    state.pendingRewards.push({
-      type: 'xp',
-      amount,
-      source,
-      timestamp: Date.now()
-    });
-
-    if (leveledUp) {
-      state.pendingRewards.push({
-        type: 'levelup',
-        oldLevel,
-        newLevel: state.profile.level,
-        timestamp: Date.now()
-      });
-      notify('levelup', { oldLevel, newLevel: state.profile.level });
-    }
-
-    saveProfile();
-    notify('xp', { amount, totalXP: state.profile.totalXP, level: state.profile.level });
-
-    return { leveledUp, oldLevel, newLevel: state.profile.level };
-  }
-
-  function getXPForNextLevel() {
-    return state.profile.xpToNextLevel;
-  }
-
-  function getXPProgress() {
-    const currentLevelXP = XP_TABLE[state.profile.level];
-    const nextLevelXP = XP_TABLE[state.profile.level + 1];
-    const progress = state.profile.totalXP - currentLevelXP;
-    const needed = nextLevelXP - currentLevelXP;
-    return { progress, needed, percent: Math.round((progress / needed) * 100) };
   }
 
   // ============ STREAK ============
@@ -234,9 +193,6 @@ const MS_Gamification = (function() {
       badge,
       timestamp: Date.now()
     });
-
-    // Award badge XP
-    addXP(badge.xp, `badge:${badgeId}`);
 
     saveProfile();
     notify('badge', { badgeId, badge });
@@ -363,32 +319,9 @@ const MS_Gamification = (function() {
     }
   }
 
-  // ============ LEVEL UP CHECK ============
-  function checkLevelUp(xpAdded) {
-    // This is called after addXP to check if leveled up
-    // The actual level up is handled in addXP
-    return state.pendingRewards.some(r => r.type === 'levelup');
-  }
-
   // ============ PROFILE GETTERS ============
   function getProfile() {
     return { ...state.profile };
-  }
-
-  function getLevel() {
-    return state.profile.level;
-  }
-
-  function getTotalXP() {
-    return state.profile.totalXP;
-  }
-
-  function getCurrentXP() {
-    return state.profile.currentXP;
-  }
-
-  function getXPToNextLevel() {
-    return state.profile.xpToNextLevel;
   }
 
   function getStats() {
@@ -433,10 +366,6 @@ const MS_Gamification = (function() {
   // ============ PUBLIC API ============
   return {
     init,
-    // XP
-    addXP,
-    getXPForNextLevel,
-    getXPProgress,
     // Streak
     updateStreak,
     getStreak,
@@ -451,14 +380,8 @@ const MS_Gamification = (function() {
     recordQuizResult,
     recordMistakeReviewed,
     recordChapterCompleted,
-    // Level up
-    checkLevelUp,
     // Profile
     getProfile,
-    getLevel,
-    getTotalXP,
-    getCurrentXP,
-    getXPToNextLevel,
     getStats,
     // Events
     on,

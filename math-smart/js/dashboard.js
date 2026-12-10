@@ -1,6 +1,6 @@
 /**
  * Math Smart - dashboard.js
- * Dashboard page logic - XP, Stats, Chapters, Subsystems, Activity
+ * Dashboard page logic - Progress, Chapters, Subsystems, Activity
  */
 
 (function() {
@@ -19,25 +19,13 @@
   // =========================================
   const elements = {
     welcomeName: document.getElementById('welcomeName'),
-    // XP & Level
-    levelBadge: document.getElementById('levelBadge'),
-    levelLabel: document.getElementById('levelLabel'),
-    xpText: document.getElementById('xpText'),
-    xpFill: document.getElementById('xpFill'),
-    xpTrack: document.getElementById('xpTrack'),
-    xpRemaining: document.getElementById('xpRemaining'),
-    todayXP: document.getElementById('todayXP'),
     streakDays: document.getElementById('streakDays'),
     longestStreak: document.getElementById('longestStreak'),
 
     // Stats
-    statXP: document.getElementById('statXP'),
-    statLevel: document.getElementById('statLevel'),
     statStreak: document.getElementById('statStreak'),
     statLessons: document.getElementById('statLessons'),
     statBadges: document.getElementById('statBadges'),
-    xpTrend: document.getElementById('xpTrend'),
-    levelTrend: document.getElementById('levelTrend'),
     streakTrend: document.getElementById('streakTrend'),
     lessonsTrend: document.getElementById('lessonsTrend'),
 
@@ -165,30 +153,8 @@
   // =========================================
   // RENDER FUNCTIONS
   // =========================================
-  function renderXPBar() {
+  function renderStreak() {
     const g = dashboardData?.gamification || {};
-    const level = g.level || 1;
-    const currentXP = g.currentXP || 0;
-    const xpToNextLevel = g.xpToNextLevel || 115;
-    const percent = Math.min(100, Math.max(0, (currentXP / xpToNextLevel) * 100));
-
-    if (elements.levelBadge) {
-      elements.levelBadge.textContent = level;
-      elements.levelBadge.setAttribute('aria-label', `Cấp ${level}`);
-    }
-    if (elements.levelLabel) elements.levelLabel.textContent = `Cấp ${level}`;
-    if (elements.xpText) elements.xpText.textContent = `${formatNumber(currentXP)} / ${formatNumber(xpToNextLevel)} XP`;
-    if (elements.xpFill) {
-      elements.xpFill.style.width = `${percent}%`;
-    }
-    if (elements.xpTrack) elements.xpTrack.setAttribute('aria-valuenow', Math.round(percent));
-    if (elements.xpRemaining) elements.xpRemaining.textContent = `${formatNumber(Math.max(0, xpToNextLevel - currentXP))} XP`;
-    document.querySelectorAll('.xp-milestone[data-milestone]').forEach(milestone => {
-      const target = Number(milestone.dataset.milestone);
-      milestone.classList.toggle('reached', percent >= target);
-      milestone.classList.toggle('current', percent < target && percent >= target - 25);
-    });
-    if (elements.todayXP) elements.todayXP.textContent = formatNumber(g.stats?.todayXP || 0);
     if (elements.streakDays) elements.streakDays.textContent = g.streak || 0;
     if (elements.longestStreak) elements.longestStreak.textContent = `${g.longestStreak || 0} ngày`;
   }
@@ -196,13 +162,9 @@
   function renderStats() {
     const g = dashboardData?.gamification || {};
     const chapters = getDashboardChapters();
-    const xp = g.totalXP || 0;
-    const level = g.level || 1;
     const streak = g.streak || 0;
     const earnedBadgeIds = getEarnedBadgeIds(g);
 
-    if (elements.statXP) elements.statXP.textContent = formatNumber(xp);
-    if (elements.statLevel) elements.statLevel.textContent = level;
     if (elements.statStreak) elements.statStreak.textContent = streak;
     if (elements.statBadges) elements.statBadges.textContent = formatNumber(earnedBadgeIds.length);
 
@@ -219,11 +181,6 @@
     if (elements.statLessons) elements.statLessons.textContent = completedLessons;
 
     // Trends
-    if (elements.xpTrend) elements.xpTrend.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="stat-trend-icon"><polyline points="23 6 13.5 15.5 8.5 10.5"/></svg>+${formatNumber(g.stats?.todayXP || 0)} hôm nay`;
-    if (elements.levelTrend) {
-      const needed = Math.max(0, (g.xpToNextLevel || 115) - (g.currentXP || 0));
-      elements.levelTrend.textContent = `Cần ${formatNumber(needed)} XP để lên cấp ${level + 1}`;
-    }
     if (elements.streakTrend) elements.streakTrend.textContent = `${streak} ngày liên tục`;
     if (elements.lessonsTrend) elements.lessonsTrend.textContent = `${completedLessons}/${totalLessons} bài`;
   }
@@ -409,7 +366,7 @@
         </div>
         <div class="activity-content">
           <p class="activity-title">${q.passed ? 'Đạt' : 'Chưa đạt'} bài luyện tập</p>
-          <p class="activity-meta">Điểm: ${q.score}/100 • ${q.xpEarned} XP</p>
+          <p class="activity-meta">Điểm: ${q.score}/100</p>
         </div>
         <span class="activity-time">${new Date(q.createdAt).toLocaleString('vi-VN')}</span>
       </article>
@@ -474,8 +431,7 @@
           if (data?.profile && !error) {
             dashboardData = data;
             userData = {
-              ...data.profile,
-              xp: Number(data.gamification?.totalXP) || 0
+              ...data.profile
             };
             localStorage.setItem('ms_user', JSON.stringify(userData));
             return dashboardData;
@@ -503,7 +459,7 @@
 
     // Render all sections
     renderWelcome();
-    renderXPBar();
+    renderStreak();
     renderContinueLearning();
     renderAchievements();
     renderSubsystems();
@@ -540,21 +496,11 @@
     refresh: async () => {
       await loadDashboardData();
       renderWelcome();
-      renderXPBar();
+      renderStreak();
       renderContinueLearning();
       renderAchievements();
       renderSubsystems();
       renderUserAvatar();
-    },
-    addXP: (amount) => {
-      if (userData) {
-        userData.xp = (userData.xp || 0) + amount;
-        userData.todayXP = (userData.todayXP || 0) + amount;
-        localStorage.setItem('ms_user', JSON.stringify(userData));
-        renderXPBar();
-        renderWelcome();
-        showToast(`+${amount} XP`, 'success');
-      }
     },
     getUserData: () => userData,
     getDashboardData: () => dashboardData
