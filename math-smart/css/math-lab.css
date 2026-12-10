@@ -24,6 +24,7 @@
   margin: 0;
   padding: var(--space-5);
   color: var(--text-primary);
+  font-family: inherit;
   text-align: left;
   background: var(--bg-card);
   border: var(--border-width) solid var(--border);

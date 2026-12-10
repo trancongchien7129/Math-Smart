@@ -1,6 +1,6 @@
 /**
  * Math Smart - ban-do-nang-luc.js
- * Bản đồ năng lực theo bài học và dữ liệu luyện tập trên thiết bị.
+ * Bản đồ năng lực theo bài học và kết quả luyện tập của người dùng.
  */
 
 (function() {
@@ -54,14 +54,75 @@
 
   function loadMapData() {
     loadErrorMessage = '';
+    topicStats = {};
+    lessonProgress = {};
+    return loadUserMapData();
+  }
+
+  function summarizeQuizResults(results) {
+    const stats = {};
+    (results || []).forEach(result => {
+      if (!result || typeof result !== 'object') return;
+      const topicsInQuiz = new Map();
+      (Array.isArray(result.answers) ? result.answers : []).forEach(answer => {
+        if (!answer || typeof answer !== 'object') return;
+        const topicId = typeof answer.topic === 'string' ? answer.topic : '';
+        if (!topicId || answer.userAnswer === null || answer.userAnswer === undefined) return;
+
+        const topicResult = topicsInQuiz.get(topicId) || { answered: 0, correct: 0 };
+        topicResult.answered++;
+        if (answer.isCorrect === true) topicResult.correct++;
+        topicsInQuiz.set(topicId, topicResult);
+      });
+
+      topicsInQuiz.forEach((topicResult, topicId) => {
+        const current = stats[topicId] || { sessions: 0, answered: 0, correct: 0 };
+        current.sessions++;
+        current.answered += topicResult.answered;
+        current.correct += topicResult.correct;
+        stats[topicId] = current;
+      });
+    });
+    return stats;
+  }
+
+  async function loadUserMapData() {
     try {
+      if (!window.MS_Auth?.isGuest()) {
+        await window.MS_Supabase?.ready?.();
+        const session = await window.MS_Supabase?.getCurrentSessionUser?.();
+        if (session?.error) throw session.error;
+
+        if (session?.user) {
+          const progressResult = await window.MS_Supabase.getUserLearningProgress();
+          if (progressResult.error) throw progressResult.error;
+          if (progressResult.user?.id !== session.user.id) {
+            throw new Error('Tài khoản đã thay đổi trong khi tải tiến độ.');
+          }
+
+          const client = window.MS_Supabase.getClient();
+          if (!client) throw new Error('Chưa kết nối được cơ sở dữ liệu.');
+          const { data: quizResults, error } = await client
+            .from('quiz_results')
+            .select('answers')
+            .eq('user_id', session.user.id);
+          if (error) throw error;
+
+          const progress = progressResult.progress || {};
+          lessonProgress = progress.lessons && typeof progress.lessons === 'object'
+            && !Array.isArray(progress.lessons)
+            ? progress.lessons
+            : {};
+          topicStats = summarizeQuizResults(quizResults);
+          return;
+        }
+      }
+
       topicStats = readStoredObject(TOPIC_PRACTICE_KEY);
       lessonProgress = readStoredObject(LESSON_PROGRESS_KEY);
     } catch (error) {
-      console.error('[CompetencyMap] Không thể đọc dữ liệu trên thiết bị:', error);
-      topicStats = {};
-      lessonProgress = {};
-      loadErrorMessage = 'Không thể đọc dữ liệu tiến độ đã lưu trên thiết bị. Hãy kiểm tra bộ nhớ trình duyệt rồi thử làm mới.';
+      console.error('[CompetencyMap] Không thể tải tiến độ người dùng:', error);
+      loadErrorMessage = 'Không thể tải tiến độ của bạn. Hãy kiểm tra kết nối rồi thử làm mới.';
     }
   }
 
@@ -337,13 +398,13 @@
         : null;
       if (button) showTopicDetail(button.dataset.topicId, button);
     });
-    elements.refreshMapBtn.addEventListener('click', () => {
-      loadMapData();
+    elements.refreshMapBtn.addEventListener('click', async () => {
+      await loadMapData();
       renderView();
     });
   }
 
-  function init() {
+  async function init() {
     try {
       if (!window.MS_ChaptersUtils || !window.MS_LessonsUtils) {
         throw new Error('Không tải được danh mục chương và bài học.');
@@ -360,8 +421,8 @@
           }))
       );
       renderChapterOptions();
-      loadMapData();
       bindEvents();
+      await loadMapData();
       renderView();
     } catch (error) {
       console.error('[CompetencyMap] Không thể khởi tạo bản đồ:', error);
@@ -374,8 +435,8 @@
 
   window.MS_CompetencyMap = {
     init,
-    refresh: () => {
-      loadMapData();
+    refresh: async () => {
+      await loadMapData();
       renderView();
     },
     getCompetencies: () => topics,
