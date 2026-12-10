@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/pages/hoc-toan.html",
+      "permanent": false
+    }
+  ]
+}
