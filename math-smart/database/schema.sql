@@ -108,6 +108,13 @@ CREATE TABLE user_lesson_progress (
     PRIMARY KEY (user_id, lesson_id)
 );
 
+-- Account-level learning progress for content IDs maintained by the frontend
+CREATE TABLE user_learning_progress (
+    user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    progress JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- User Level Progress (per chapter per level)
 CREATE TABLE user_level_progress (
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -301,6 +308,10 @@ CREATE POLICY "profiles_admin_all" ON profiles
 -- User Lesson Progress: Users manage own
 CREATE POLICY "lesson_progress_own" ON user_lesson_progress
     FOR ALL USING (auth.uid() = user_id);
+
+CREATE POLICY "learning_progress_own" ON user_learning_progress
+    FOR ALL USING (auth.uid() = user_id)
+    WITH CHECK (auth.uid() = user_id);
 
 -- User Level Progress: Users manage own
 CREATE POLICY "level_progress_own" ON user_level_progress
@@ -681,7 +692,7 @@ GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT ON chapters, lessons, questions, badges TO anon, authenticated;
 
 -- Grant all on user tables to authenticated
-GRANT ALL ON profiles, user_lesson_progress, user_level_progress, quiz_results, mistakes, user_gamification, user_badges TO authenticated;
+GRANT ALL ON profiles, user_lesson_progress, user_learning_progress, user_level_progress, quiz_results, mistakes, user_gamification, user_badges TO authenticated;
 
 -- Grant execute on functions
 GRANT EXECUTE ON FUNCTION get_user_progress_summary(UUID) TO authenticated;

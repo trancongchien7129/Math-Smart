@@ -638,6 +638,22 @@
         }
       }
 
+      if (userId && window.MS_Supabase?.recordUserQuizResult) {
+        const { error } = await window.MS_Supabase.recordUserQuizResult({
+          chapterId: quizConfig.chapterId,
+          level: quizConfig.levelId,
+          score: percentage,
+          correctCount: correct,
+          totalQuestions: quizQuestions.length,
+          timeSpent,
+          passed
+        });
+        if (error) {
+          console.error('[Quiz] Không thể lưu tiến độ quiz lên tài khoản:', error);
+          showToast('Không thể đồng bộ kết quả quiz lên tài khoản.', 'warning');
+        }
+      }
+
       // Show result with RPC data if available
       showResult(percentage, correct, passed, timeSpent, rpcResult);
 

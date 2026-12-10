@@ -341,6 +341,112 @@ async function updateStreak(userId) {
   return { data, error };
 }
 
+/**
+ * Load the signed-in user's learning progress snapshot.
+ */
+async function getUserLearningProgress() {
+  if (!supabaseClient) return { user: null, progress: null, error: null };
+
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError) return { user: null, progress: null, error: userError };
+  if (!userData.user) return { user: null, progress: null, error: null };
+
+  const { data, error } = await supabaseClient
+    .from('user_learning_progress')
+    .select('progress')
+    .eq('user_id', userData.user.id)
+    .maybeSingle();
+
+  return {
+    user: userData.user,
+    progress: data?.progress || null,
+    error
+  };
+}
+
+async function saveUserLearningProgress(user, progress) {
+  const { data, error } = await supabaseClient
+    .from('user_learning_progress')
+    .upsert({
+      user_id: user.id,
+      progress,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' })
+    .select('progress')
+    .single();
+
+  return { user, progress: data?.progress || null, error };
+}
+
+/**
+ * Update selected parts of the signed-in user's learning progress.
+ */
+async function updateUserLearningProgress(updates, expectedUserId = null) {
+  const current = await getUserLearningProgress();
+  if (current.error) return { ...current, error: current.error };
+  if (!current.user) {
+    return { ...current, error: { message: 'No authenticated user' } };
+  }
+  if (expectedUserId && current.user.id !== expectedUserId) {
+    return { ...current, error: { message: 'Authenticated user changed' } };
+  }
+
+  const progress = { ...(current.progress || {}), ...updates };
+  ['lessons', 'levels'].forEach(key => {
+    if (updates[key] && typeof updates[key] === 'object' && !Array.isArray(updates[key])) {
+      progress[key] = { ...(current.progress?.[key] || {}), ...updates[key] };
+    }
+  });
+
+  return saveUserLearningProgress(current.user, progress);
+}
+
+async function recordUserQuizResult(result) {
+  const current = await getUserLearningProgress();
+  if (current.error || !current.user) return current;
+
+  const previous = current.progress || {};
+  const quizResult = {
+    chapterId: result.chapterId,
+    level: result.level,
+    score: result.score,
+    correctCount: result.correctCount,
+    totalQuestions: result.totalQuestions,
+    timeSpent: result.timeSpent,
+    passed: result.passed,
+    completedAt: new Date().toISOString()
+  };
+  const savedQuizResults = Array.isArray(previous.quizResults) ? previous.quizResults : [];
+  const quizResults = [...savedQuizResults, quizResult].slice(-100);
+  const levelKey = `${result.chapterId}-${result.level}`;
+  const oldLevel = previous.levels?.[levelKey] || {};
+  const bestCorrect = Math.max(oldLevel.completed || 0, result.correctCount);
+  const bestMastery = Math.max(
+    oldLevel.mastery || 0,
+    result.totalQuestions
+      ? Math.round((result.correctCount / result.totalQuestions) * 100)
+      : 0
+  );
+  const levels = {
+    [levelKey]: {
+      ...oldLevel,
+      completed: bestCorrect,
+      total: Math.max(oldLevel.total || 0, result.totalQuestions),
+      bestScore: Math.max(oldLevel.bestScore || 0, result.score),
+      attempts: (oldLevel.attempts || 0) + 1,
+      mastery: bestMastery,
+      lastAttempt: quizResult.completedAt
+    }
+  };
+  const progress = {
+    ...previous,
+    quizResults,
+    levels: { ...(previous.levels || {}), ...levels }
+  };
+
+  return saveUserLearningProgress(current.user, progress);
+}
+
 // =========================================
 // Real-time Subscriptions
 // =========================================
@@ -451,6 +557,9 @@ window.MS_Supabase = {
   getUserBadges,
   getLeaderboard,
   updateStreak,
+  getUserLearningProgress,
+  updateUserLearningProgress,
+  recordUserQuizResult,
   // Realtime
   subscribeToTable,
   unsubscribeFromTable,
