@@ -2,7 +2,7 @@
   "redirects": [
     {
       "source": "/",
-      "destination": "/pages/hoc-toan.html",
+      "destination": "/login.html",
       "permanent": false
     }
   ]
