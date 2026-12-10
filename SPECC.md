@@ -592,15 +592,15 @@ Ràng buộc: practiceTopic của bài học phải trùng topic của câu hỏ
 
 Mỗi topic luyện tập có 20 câu (mỗi cấp 4 câu). Tổng số câu của chương bằng 20 nhân với số `practiceTopic` có bài học. Ví dụ chương 1 hiện có hai topic nên có 40 câu, 8 câu mỗi cấp và 4 câu mỗi cấp cho từng topic. Chương chưa có tài liệu hiển thị "Sắp có nội dung" ở giao diện, không tạo dữ liệu giả.
 
-Ngưỡng mở khóa: "đạt ít nhất 70%" được tính trong phạm vi một topic và cấp độ; với 4 câu mỗi topic/cấp cần đúng tối thiểu 3 câu.
+Ngưỡng mở khóa: "đạt ít nhất 70%" được tính trong phạm vi một topic và cấp độ; số câu đúng tối thiểu được tính theo 70% số câu hiện có, không giả định mỗi cấp luôn có đúng 4 câu.
 
 ### Nguồn nội dung và quy tắc chuyển đổi
 
-- Nội dung bài học và câu hỏi do chủ dự án cung cấp (văn bản hoặc ảnh từ sách). Agent chỉ CHUYỂN ĐỊNH DẠNG vào đúng cấu trúc, giữ nguyên nội dung, không thêm, không sửa, không hoàn thiện chỗ thiếu.
+- Nội dung bài học và câu hỏi thường do chủ dự án cung cấp (văn bản hoặc ảnh từ sách). Khi chủ dự án yêu cầu rõ ràng, có thể biên soạn câu hỏi bổ sung dựa trên mục tiêu và kiến thức bài học hiện có; cần ghi nhận là nội dung cần duyệt.
 - Công thức chuyển sang KaTeX.
 - Trường mà nguồn không có thì để chuỗi rỗng và ghi chú "// TODO(nguồn): ..." thay vì tự điền.
 - Câu hỏi thiếu cấp độ hoặc đáp án đúng thì dừng và hỏi chủ dự án, không tự đoán.
-- window.MS_validateData() (trong js/learning.js) dùng trong Console để kiểm tra: ID trùng, topic hợp lệ, 20 câu mỗi topic, 4 câu mỗi cấp trong từng topic, số đáp án khác 4, answer ngoài 0–3 và level ngoài 1–5.
+- `window.MS_validateData()` (trong `js/learning.js`) dùng trong Console để kiểm tra ID trùng, topic hợp lệ, tối thiểu 20 câu mỗi topic, ít nhất 4 câu mỗi level, cấu trúc lựa chọn theo loại câu hỏi, đáp án hợp lệ và level 1–5.
 
 ## 6.1. Cấu trúc
 
@@ -678,9 +678,12 @@ Câu hỏi được tải trực tiếp từ dữ liệu nội bộ theo chươn
 
 File: data/questions.js.
 
-Mỗi `practiceTopic` có 20 câu (mỗi cấp 4 câu). Các câu được gắn `topic` tương ứng để bài luyện tập theo bài học chỉ lấy đúng ngân hàng câu hỏi của topic đó.
+Ngân hàng gốc dùng 20 câu/topic; có thể bổ sung thêm khi được yêu cầu. Mỗi câu phải mang `topic` đúng để bài luyện tập chỉ lấy đúng ngân hàng của bài đó. Bộ 50 câu bổ sung hiện có cho mỗi bài gồm 15 câu dễ, 20 trung bình và 15 khó; level 1–2 là dễ, level 3 là trung bình, level 4–5 là khó.
 
-Mỗi câu có 4 đáp án.
+Loại câu hỏi được hỗ trợ:
+- Trắc nghiệm: 4 lựa chọn, `answer` là chỉ số 0–3.
+- Đúng/sai: 2 lựa chọn `["Đúng", "Sai"]`, `answer` là chỉ số 0–1.
+- Điền đáp án: `type: "fill-blank"`, `options: []`, `answer` và `correctAnswer` là chuỗi đáp án.
 Không xáo thứ tự đáp án.
 Xáo thứ tự câu hỏi.
 
@@ -1162,7 +1165,7 @@ Không làm: giao diện luyện tập, XP, database. Sau khi xong, báo cáo th
 
 # 17. CÔNG VIỆC TẠM HOÃN (DEFERRED WORK)
 
-Ngày cập nhật: 07/12/2026
+Ngày cập nhật: 10/12/2026
 
 ## Supabase Backend & Authentication
 **Lý do:** Ưu tiên hoàn thiện Frontend trước, Backend sẽ tích hợp sau khi có môi trường Supabase production.
@@ -1173,10 +1176,11 @@ Ngày cập nhật: 07/12/2026
 - `js/supabase.js` - Client config (cần điền anon key thật tại line 14)
 - `js/auth.js` - Auth UI logic (signup/login/logout/reset password)
 - Frontend pages: `login.html`, `register.html` - Hoàn thiện UI
+- Trang `login.html`: tạm ẩn nút Google; phương thức tiếp tục với tư cách khách hiển thị một cột và toàn chiều rộng. Giữ luồng OAuth để bật lại sau khi hoàn tất cấu hình.
 
 ### Cần làm khi tích hợp:
 1. **Deploy Supabase**: Tạo project, chạy `schema.sql` + `rpc_functions.sql` trong SQL Editor
-2. **Cấu hình Auth**: Enable email/password, cấu hình redirect URLs
+2. **Cấu hình Auth**: Enable email/password. Khi bật lại nút Google, enable Google provider và tạo OAuth client; cấu hình client ID/secret trong Supabase, dùng `https://szhmogdzphmtztaoufup.supabase.co/auth/v1/callback` làm callback URL trong Google Cloud, rồi thêm URL trang `login.html` của môi trường local và production vào Supabase Auth → URL Configuration → Redirect URLs.
 3. **Anon key**: Cập nhật `js/supabase.js:14` với key từ Supabase Dashboard
 4. **Trigger verification**: Test `on_auth_user_created` tạo `profiles` + `user_gamification` tự động (Tên bảng trong SPEC là user_stats; schema.sql đang dùng user_gamification — cần thống nhất khi triển khai Giai đoạn 2.)
 5. **RPC integration**: Thay thế localStorage calls trong:

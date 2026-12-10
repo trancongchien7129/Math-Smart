@@ -2752,6 +2752,41 @@
   font-weight: 700;
 }
 
+.guest-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  color: var(--text-primary);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-lg);
+}
+
+.guest-notice-copy {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.guest-notice-copy strong {
+  color: var(--warning);
+}
+
+.guest-notice .btn {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 639px) {
+  .guest-notice {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .page-title-icon {
   width: 1.5rem;
   height: 1.5rem;

@@ -23,7 +23,9 @@
   let currentQuestionIndex = 0;
   let quizStartTime = null;
   let timerInterval = null;
+  let timerDeadline = 0;
   let timeRemaining = 0;
+  let timerExpired = false;
   let quizSubmitted = false;
 
   // =========================================
@@ -35,9 +37,15 @@
     quizChapter: document.getElementById('quizChapter'),
     quizTopic: document.getElementById('quizTopic'),
     quizSetupStatus: document.getElementById('quizSetupStatus'),
+    quizOptions: document.querySelector('.quiz-options'),
     quizMode: document.getElementById('quizMode'),
     quizQuestionCount: document.getElementById('quizQuestionCount'),
+    quizCustomCount: document.getElementById('quizCustomCount'),
+    quizQuestionCountCustom: document.getElementById('quizQuestionCountCustom'),
     quizTimeLimit: document.getElementById('quizTimeLimit'),
+    quizTimeLimitGroup: document.getElementById('quizTimeLimitGroup'),
+    quizExamPreview: document.getElementById('quizExamPreview'),
+    quizExamPreviewText: document.getElementById('quizExamPreviewText'),
 
     // Quiz Header
     quizHeader: document.getElementById('quizHeader'),
@@ -105,6 +113,7 @@
   function getQuestionTypeLabel(type) {
     const labels = {
       'multiple-choice': 'Trắc nghiệm',
+      'true-false': 'Đúng / Sai',
       'fill-blank': 'Điền khuyết',
       'drag-drop': 'Kéo thả',
       'ordering': 'Sắp xếp'
@@ -134,6 +143,30 @@
         ],
         throwOnError: false
       });
+    }
+  }
+
+  function scrollToPagePosition(top) {
+    const root = document.documentElement;
+    const previousBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, top);
+    root.style.scrollBehavior = previousBehavior;
+  }
+
+  function keepQuestionVisible() {
+    const questionCard = elements.quizQuestions?.querySelector('.question-card');
+    if (!questionCard) return;
+
+    const siteHeaderBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
+    const quizHeaderBottom = elements.quizHeader && !elements.quizHeader.classList.contains('hidden')
+      ? elements.quizHeader.getBoundingClientRect().bottom
+      : 0;
+    const visibleTop = Math.max(siteHeaderBottom, quizHeaderBottom) + 16;
+    const questionTop = questionCard.getBoundingClientRect().top;
+
+    if (questionTop < visibleTop) {
+      scrollToPagePosition(window.scrollY + questionTop - visibleTop);
     }
   }
 
@@ -342,7 +375,7 @@
         </div>`;
     elements.quizQuestions.innerHTML = `
       <article class="question-card ${answered ? (isCorrect ? 'answered-correct' : 'answered-incorrect') : ''}" data-index="${currentQuestionIndex}">
-        <header class="question-header">
+        <header class="question-header" tabindex="-1">
           <span class="question-number">Câu ${currentQuestionIndex + 1}/${quizQuestions.length}</span>
           <span class="question-type">${getQuestionTypeLabel(q.type)}</span>
           ${answered ? `<span class="question-result ${isCorrect ? 'correct' : 'incorrect'}">${isCorrect ? 'Đúng' : 'Sai'}</span>` : ''}
@@ -395,6 +428,35 @@
                ${answered ? 'readonly' : ''}
                aria-label="Đáp án">
       `;
+    }
+
+    if (question.type === 'true-false') {
+      const options = question.shuffledOptions || question.options;
+      let html = '<div class="true-false-options" role="group" aria-label="Chọn Đúng hoặc Sai">';
+      options.forEach((option, optIndex) => {
+        const isSelected = answer === optIndex;
+        const isCorrectOption = optIndex === question.answer;
+        const state = answered
+          ? isCorrectOption ? 'correct' : isSelected ? 'incorrect' : ''
+          : isSelected ? 'selected' : '';
+        const feedback = answered
+          ? isCorrectOption
+            ? `<span class="option-state correct">${isSelected ? 'Đã chọn đúng' : 'Đáp án đúng'}</span>`
+            : isSelected
+              ? '<span class="option-state incorrect">Bạn đã chọn</span>'
+              : ''
+          : isSelected
+            ? '<span class="option-state selected">Đã chọn</span>'
+            : '';
+        html += `
+          <button type="button" class="option-item true-false-option ${state}" data-option="${optIndex}"
+                  aria-pressed="${isSelected}" ${answered ? 'disabled' : ''}>
+            <span class="true-false-label">${option}</span>
+            ${feedback}
+          </button>
+        `;
+      });
+      return `${html}</div>`;
     }
 
     // Multiple choice
@@ -488,7 +550,8 @@
     userAnswers[questionIndex] = answer;
     renderQuestions();
     updateQuestionDisplay();
-    elements.nextQuestionBtn?.focus();
+    keepQuestionVisible();
+    elements.quizQuestions.querySelector('.question-header')?.focus({ preventScroll: true });
   }
 
   function nextQuestion() {
@@ -499,6 +562,7 @@
     currentQuestionIndex++;
     renderQuestions();
     updateQuestionDisplay();
+    keepQuestionVisible();
   }
 
   function skipQuestion() {
@@ -509,12 +573,14 @@
     currentQuestionIndex++;
     renderQuestions();
     updateQuestionDisplay();
+    keepQuestionVisible();
   }
 
   // =========================================
   // TIMER
   // =========================================
   function startTimer() {
+    stopTimer();
     if (quizConfig.mode !== 'exam' || quizConfig.timeLimit <= 0) {
       elements.quizTimer.style.display = 'none';
       return;
@@ -523,21 +589,26 @@
     elements.quizTimer.style.display = '';
     elements.quizTimer.classList.remove('warning', 'caution');
     timeRemaining = quizConfig.timeLimit * 60;
+    timerDeadline = Date.now() + timeRemaining * 1000;
     updateTimerDisplay();
 
     timerInterval = setInterval(() => {
-      timeRemaining--;
-      updateTimerDisplay();
+      const remaining = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+      if (remaining !== timeRemaining) {
+        timeRemaining = remaining;
+        updateTimerDisplay();
+      }
 
-      if (timeRemaining <= 0) {
-        clearInterval(timerInterval);
+      if (timeRemaining === 0) {
+        timerExpired = true;
+        stopTimer();
         submitQuiz();
       } else if (timeRemaining <= 60) {
         elements.quizTimer.classList.add('warning');
       } else if (timeRemaining <= 300) {
         elements.quizTimer.classList.add('caution');
       }
-    }, 1000);
+    }, 250);
   }
 
   function updateTimerDisplay() {
@@ -551,6 +622,7 @@
       clearInterval(timerInterval);
       timerInterval = null;
     }
+    timerDeadline = 0;
   }
 
   // =========================================
@@ -596,7 +668,10 @@
 
     const percentage = Math.round((correct / quizQuestions.length) * 100);
     const passed = percentage >= 70; // SPECC: 70% threshold
-    const timeSpent = quizStartTime ? Math.floor((Date.now() - quizStartTime) / 1000) : 0;
+    const elapsedTime = quizStartTime ? Math.floor((Date.now() - quizStartTime) / 1000) : 0;
+    const timeSpent = timerExpired && quizConfig.mode === 'exam'
+      ? quizConfig.timeLimit * 60
+      : elapsedTime;
     recordTopicPractice();
 
     // Show submitting state
@@ -805,13 +880,70 @@
 
     populateChapterSelect();
 
+    function updateCustomCountVisibility() {
+      const isCustomCount = elements.quizQuestionCount.value === 'custom';
+      elements.quizCustomCount.hidden = !isCustomCount;
+      if (!isCustomCount) {
+        elements.quizQuestionCountCustom.setCustomValidity('');
+      }
+    }
+
+    elements.quizQuestionCount.addEventListener('change', updateCustomCountVisibility);
+    updateCustomCountVisibility();
+
+    function updateExamDurationVisibility() {
+      const isExam = elements.quizMode.value === 'exam';
+      if (isExam) {
+        elements.quizOptions.open = true;
+      }
+      elements.quizTimeLimitGroup.classList.toggle('hidden', !isExam);
+      elements.quizExamPreview.classList.toggle('hidden', !isExam);
+      if (isExam) {
+        const minutes = Number(elements.quizTimeLimit.value);
+        elements.quizExamPreviewText.textContent = Number.isInteger(minutes) && minutes > 0
+          ? `Đồng hồ sẽ đếm ngược từ ${formatTime(minutes * 60)} và tự nộp bài khi hết giờ.`
+          : 'Nhập thời lượng để xem đồng hồ thi thử.';
+      }
+    }
+
+    elements.quizMode.addEventListener('change', updateExamDurationVisibility);
+    elements.quizTimeLimit.addEventListener('input', updateExamDurationVisibility);
+    updateExamDurationVisibility();
+
     async function beginQuiz() {
+      const isCustomCount = elements.quizQuestionCount.value === 'custom';
+      const questionCount = isCustomCount
+        ? Number(elements.quizQuestionCountCustom.value)
+        : Number(elements.quizQuestionCount.value);
+
+      if (!Number.isSafeInteger(questionCount) || questionCount < 1) {
+        setSetupStatus('Nhập số câu hợp lệ (ít nhất 1 câu).', 'error');
+        elements.quizQuestionCountCustom.setCustomValidity('Nhập số nguyên lớn hơn 0.');
+        elements.quizQuestionCountCustom.focus();
+        return;
+      }
+
+      const mode = elements.quizMode.value;
+      const timeLimit = Number(elements.quizTimeLimit.value);
+      if (mode === 'exam' && (
+        !Number.isInteger(timeLimit) ||
+        timeLimit < 5 ||
+        timeLimit > 120 ||
+        !elements.quizTimeLimit.checkValidity()
+      )) {
+        setSetupStatus('Thời lượng thi thử cần từ 5 đến 120 phút và theo bước 5 phút.', 'error');
+        elements.quizTimeLimit.reportValidity();
+        elements.quizTimeLimit.focus();
+        return;
+      }
+
+      elements.quizQuestionCountCustom.setCustomValidity('');
       quizConfig.chapterId = elements.quizChapter?.value || null;
       quizConfig.topic = elements.quizTopic?.value || null;
       quizConfig.levelId = 1;
-      quizConfig.mode = elements.quizMode.value;
-      quizConfig.questionCount = Number(elements.quizQuestionCount.value);
-      quizConfig.timeLimit = Number(elements.quizTimeLimit.value) || 0;
+      quizConfig.mode = mode;
+      quizConfig.questionCount = questionCount;
+      quizConfig.timeLimit = mode === 'exam' ? timeLimit : 0;
 
       renderPracticeCards();
       const loaded = await loadQuizQuestions();
@@ -819,13 +951,16 @@
         return;
       }
 
+      window.MS_Supabase?.recordLearningActivity?.();
       quizStartTime = Date.now();
       currentQuestionIndex = 0;
       userAnswers = new Array(quizQuestions.length).fill(null);
+      timerExpired = false;
       quizSubmitted = false;
 
       showScreen(elements.quizScreen);
       elements.quizHeader?.classList.remove('hidden');
+      scrollToPagePosition(0);
       renderQuestions();
       updateQuestionDisplay();
       startTimer();
@@ -839,7 +974,10 @@
         elements.quizTitle.textContent = `${chapter?.title || 'Toán 10'}${lesson ? ` · ${lesson.title}` : ''}`;
       }
       if (elements.quizSubtitle) {
-        elements.quizSubtitle.textContent = `${quizQuestions.length} câu · ${quizConfig.mode === 'exam' ? 'Thi thử' : quizConfig.mode === 'review' ? 'Ôn tập sai' : 'Luyện tập'}`;
+        const modeLabel = quizConfig.mode === 'exam'
+          ? `Thi thử · ${quizConfig.timeLimit} phút`
+          : quizConfig.mode === 'review' ? 'Ôn tập sai' : 'Luyện tập';
+        elements.quizSubtitle.textContent = `${quizQuestions.length} câu · ${modeLabel}`;
       }
       setSetupStatus('');
     }

@@ -28,6 +28,7 @@
     lessonList: document.getElementById('lessonList'),
     lessonReader: document.getElementById('lessonReader'),
     learningSummary: document.getElementById('learningSummary'),
+    guestNotice: document.getElementById('guestNotice'),
     chapterKicker: document.getElementById('chapterKicker'),
     chapterLessonsTitle: document.getElementById('chapterLessonsTitle'),
     chapterDescription: document.getElementById('chapterDescription'),
@@ -229,25 +230,18 @@
       const chapterTopics = [...new Set(chapterLessons
         .map(lesson => lesson && lesson.practiceTopic)
         .filter(Boolean))];
-      if (chapterQuestions.length > 0) {
-        const expectedCount = chapterTopics.length * 20;
-        if (chapterQuestions.length !== expectedCount) {
-          errors.push(`Chương ${chapterId} có ${chapterQuestions.length}/${expectedCount} câu hỏi theo ${chapterTopics.length} topic.`);
+      chapterTopics.forEach(topic => {
+        const topicQuestions = chapterQuestions.filter(question => question.topic === topic);
+        if (topicQuestions.length < 20) {
+          errors.push(`Topic ${topic} cần có ít nhất 20 câu hỏi; hiện có ${topicQuestions.length}.`);
         }
-
-        chapterTopics.forEach(topic => {
-          const topicQuestions = chapterQuestions.filter(question => question.topic === topic);
-          if (topicQuestions.length !== 20) {
-            errors.push(`Topic ${topic} có ${topicQuestions.length}/20 câu hỏi.`);
+        for (let level = 1; level <= 5; level += 1) {
+          const levelCount = topicQuestions.filter(question => question.level === level).length;
+          if (levelCount < 4) {
+            errors.push(`Topic ${topic} cấp ${level} cần có ít nhất 4 câu hỏi; hiện có ${levelCount}.`);
           }
-          for (let level = 1; level <= 5; level += 1) {
-            const levelCount = topicQuestions.filter(question => question.level === level).length;
-            if (levelCount !== 4) {
-              errors.push(`Topic ${topic} cấp ${level} có ${levelCount}/4 câu hỏi.`);
-            }
-          }
-        });
-      }
+        }
+      });
 
       chapterQuestions.forEach((question, index) => {
         ["id", "chapterId", "level", "topic", "question", "options", "answer", "explanation", "commonMistake"].forEach(field => {
@@ -266,11 +260,29 @@
         if (!Number.isInteger(question.level) || question.level < 1 || question.level > 5) {
           errors.push(`Level của câu hỏi ${question.id || index} không hợp lệ.`);
         }
-        if (!Array.isArray(question.options) || question.options.length !== 4) {
-          errors.push(`Câu hỏi ${question.id || index} phải có đúng 4 đáp án.`);
-        }
-        if (!Number.isInteger(question.answer) || question.answer < 0 || question.answer > 3) {
-          errors.push(`Answer của câu hỏi ${question.id || index} không hợp lệ.`);
+        const questionType = question.type || "multiple-choice";
+        if (!Array.isArray(question.options)) {
+          errors.push(`Options của câu hỏi ${question.id || index} phải là mảng.`);
+        } else if (questionType === "multiple-choice") {
+          if (question.options.length !== 4) {
+            errors.push(`Câu hỏi trắc nghiệm ${question.id || index} phải có đúng 4 đáp án.`);
+          }
+          if (!Number.isInteger(question.answer) || question.answer < 0 || question.answer > 3) {
+            errors.push(`Answer của câu hỏi ${question.id || index} không hợp lệ.`);
+          }
+        } else if (questionType === "true-false") {
+          if (question.options.length !== 2 || question.options[0] !== "Đúng" || question.options[1] !== "Sai") {
+            errors.push(`Câu hỏi đúng/sai ${question.id || index} phải có hai lựa chọn Đúng/Sai.`);
+          }
+          if (!Number.isInteger(question.answer) || question.answer < 0 || question.answer > 1) {
+            errors.push(`Answer của câu hỏi ${question.id || index} không hợp lệ.`);
+          }
+        } else if (questionType === "fill-blank") {
+          if (question.options.length !== 0 || typeof question.correctAnswer !== "string" || question.answer !== question.correctAnswer) {
+            errors.push(`Câu hỏi điền đáp án ${question.id || index} cần correctAnswer dạng chuỗi và options rỗng.`);
+          }
+        } else {
+          errors.push(`Loại câu hỏi ${questionType} của ${question.id || index} không được hỗ trợ.`);
         }
         if (question.topic && validTopics.size > 0 && !validTopics.has(question.topic)) {
           errors.push(`Topic ${question.topic} của câu hỏi ${question.id || index} không tồn tại trong bài học.`);
@@ -681,8 +693,9 @@
 
   async function loadSavedProgress() {
     try {
-      await window.MS_Supabase?.ready?.();
-      const session = await window.MS_Supabase?.getCurrentSessionUser?.();
+      const isGuest = window.MS_Auth?.isGuest();
+      if (!isGuest) await window.MS_Supabase?.ready?.();
+      const session = isGuest ? null : await window.MS_Supabase?.getCurrentSessionUser?.();
       if (session?.error) throw session.error;
 
       if (!session?.user) {
@@ -734,6 +747,7 @@
   // =========================================
   async function init() {
     console.log('[Learning] Initializing...');
+    elements.guestNotice?.classList.toggle('hidden', !window.MS_Auth?.isGuest());
 
     try {
       await loadData();
@@ -1159,6 +1173,7 @@
     const lessonId = params.get('lesson');
     const lesson = lessonId && allLessons.find(item => item.id === lessonId && item.chapterId === chapter.id);
     if (lesson) {
+      window.MS_Supabase?.recordLearningActivity?.();
       currentLessonId = lesson.id;
       if (!getLessonProgress(lesson.id).startedAt && !getLessonProgress(lesson.id).completed) {
         userProgress[lesson.id] = { ...getLessonProgress(lesson.id), startedAt: new Date().toISOString() };

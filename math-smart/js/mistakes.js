@@ -393,6 +393,7 @@
     const mistake = mistakes.find(m => m.id === mistakeId);
     if (!mistake) return;
 
+    window.MS_Supabase?.recordLearningActivity?.();
     // Navigate to learning page for this topic
     window.location.href = `hoc-toan.html?chapter=${mistake.chapterId}`;
   }
@@ -401,6 +402,7 @@
     const mistake = mistakes.find(m => m.id === mistakeId);
     if (!mistake) return;
 
+    window.MS_Supabase?.recordLearningActivity?.();
     const chapter = window.MS_ChaptersUtils.getById(mistake.chapterId);
     const options = Array.isArray(mistake.options) ? mistake.options : [];
     const statusLabels = {

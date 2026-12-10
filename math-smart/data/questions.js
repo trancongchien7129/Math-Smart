@@ -1,7 +1,6 @@
 /**
  * Math Smart - data/questions.js
- * Bo cau hoi theo tung chuong theo SPECC.
- * Du lieu chi duoc nhap sau khi chu du an cung cap tai lieu nguon.
+ * Bo cau hoi theo tung chuong, bo sung theo noi dung bai hoc khi duoc yeu cau.
  */
 
 const DEFAULT_MS_QUESTIONS = {
@@ -2795,6 +2794,418 @@ const DEFAULT_MS_QUESTIONS = {
     }
   ]
 };
+
+function buildAdditionalMathQuestions() {
+  const toSet = (values) => `{${values.join("; ")}}`;
+  const median = (values) => {
+    const sorted = [...values].sort((a, b) => a - b);
+    const middle = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  };
+  const makeItem = (question, answer, wrongAnswers, explanation) => ({
+    question,
+    answer: String(answer),
+    wrongAnswers: wrongAnswers.map(String),
+    explanation
+  });
+
+  const generators = [
+    {
+      chapterId: "chapter_01", topic: "c01_t01", prefix: "c01_extra_t01",
+      generate(seed, operation) {
+        const n = [12, 15, 17, 18, 21, 22, 25, 27, 28, 33][seed];
+        const divisor = [3, 5, 2, 4, 7][seed % 5];
+        switch (operation) {
+          case 0: {
+            const answer = n % divisor === 0 ? "Đúng" : "Sai";
+            return makeItem(`Mệnh đề “${n} chia hết cho ${divisor}” là đúng hay sai?`, answer, [answer === "Đúng" ? "Sai" : "Đúng", "Không xác định"], `Xét phép chia ${n} cho ${divisor}: mệnh đề đã cho là ${answer.toLowerCase()}.`);
+          }
+          case 1:
+            return makeItem(`Phủ định của mệnh đề “${n} là số chẵn” là gì?`, `${n} không là số chẵn`, [`${n} là số chẵn`, `${n} là số âm`, `${n} bằng 0`], `Phủ định trực tiếp của “${n} là số chẵn” là “${n} không là số chẵn”.`);
+          case 2: {
+            const square = n * n;
+            const answer = square > 500 ? "Đúng" : "Sai";
+            return makeItem(`Với P(x): “x² > 500”, mệnh đề P(${n}) đúng hay sai?`, answer, [answer === "Đúng" ? "Sai" : "Đúng", "Không xác định"], `Thay x=${n}, ta được ${square} ${square > 500 ? ">" : "≤"} 500.`);
+          }
+          case 3: {
+            const p = n % divisor === 0;
+            const q = n % 2 === 0;
+            const answer = !p || q ? "Đúng" : "Sai";
+            return makeItem(`Mệnh đề “Nếu ${n} chia hết cho ${divisor} thì ${n} chia hết cho 2” đúng hay sai?`, answer, [answer === "Đúng" ? "Sai" : "Đúng", "Không xác định"], `Mệnh đề kéo theo chỉ sai khi giả thiết đúng và kết luận sai; ở đây P=${p ? "đúng" : "sai"}, Q=${q ? "đúng" : "sai"}.`);
+          }
+          default:
+            return makeItem(`Phủ định của “Tồn tại số nguyên n sao cho n = ${n}” là gì?`, `Với mọi số nguyên n, n khác ${n}`, [`Tồn tại số nguyên n, n khác ${n}`, `Với mọi số nguyên n, n = ${n}`, `Không tồn tại số nguyên n`], `Phủ định của “tồn tại” là “với mọi”, đồng thời phủ định điều kiện n=${n}.`);
+        }
+      }
+    },
+    {
+      chapterId: "chapter_01", topic: "c01_t02", prefix: "c01_extra_t02",
+      generate(seed, operation) {
+        const start = seed + 1;
+        const a = [start, start + 1, start + 2];
+        const b = [start + 2, start + 3, start + 4];
+        const intersection = [start + 2];
+        const union = [start, start + 1, start + 2, start + 3, start + 4];
+        const difference = [start, start + 1];
+        switch (operation) {
+          case 0:
+            return makeItem(`Cho A=${toSet(a)}, B=${toSet(b)}. Tìm A∩B.`, toSet(intersection), [toSet([start + 1, start + 2]), toSet([start + 2, start + 3]), toSet(union)], `Giao gồm các phần tử thuộc đồng thời A và B; ở đây chỉ có ${start + 2}.`);
+          case 1:
+            return makeItem(`Cho A=${toSet(a)}, B=${toSet(b)}. Tìm A∪B.`, toSet(union), [toSet([...a, start + 3]), toSet([...b, start + 1]), toSet([start, start + 2, start + 4])], `Hợp gồm mọi phần tử xuất hiện trong A hoặc B, không lặp phần tử.`);
+          case 2:
+            return makeItem(`Cho A=${toSet(a)}, B=${toSet(b)}. Tìm A\\B.`, toSet(difference), [toSet(intersection), toSet([start + 3, start + 4]), toSet(a)], `A\\B gồm phần tử thuộc A nhưng không thuộc B.`);
+          case 3:
+            return makeItem(`Cho A=${toSet(a)}, B=${toSet(b)}. Tìm B\\A.`, toSet([start + 3, start + 4]), [toSet(difference), toSet(intersection), toSet(b)], `B\\A gồm phần tử thuộc B nhưng không thuộc A.`);
+          default:
+            return makeItem(`Cho A=${toSet(a)}, B=${toSet(b)}. Số phần tử của A∪B là bao nhiêu?`, "5", ["4", "6", "3"], `A∪B có 3+3−1=5 phần tử vì hai tập có chung một phần tử.`);
+        }
+      }
+    },
+    {
+      chapterId: "chapter_02", topic: "c02_t03", prefix: "c02_extra_t03",
+      generate(seed, operation) {
+        const a = seed + 1;
+        const b = seed % 4 + 1;
+        const c = 2 * a * b;
+        const x = seed + 1;
+        const y = seed % 3 + 1;
+        switch (operation) {
+          case 0: {
+            const lhs = a * x + b * y;
+            const answer = lhs <= c ? "Có" : "Không";
+            return makeItem(`Điểm (${x}; ${y}) có thuộc miền nghiệm của ${a}x+${b}y≤${c} không?`, answer, [answer === "Có" ? "Không" : "Có", "Chỉ khi x=y"], `Thay tọa độ vào vế trái được ${lhs}; so sánh với ${c} cho kết luận ${answer.toLowerCase()}.`);
+          }
+          case 1:
+            return makeItem(`Đường thẳng bờ của bất phương trình ${a}x+${b}y≤${c} có phương trình nào?`, `${a}x+${b}y=${c}`, [`${a}x+${b}y≤${c}`, `${a}x-${b}y=${c}`, `${a}x+${b}y=0`], `Đường thẳng bờ thu được khi thay dấu bất đẳng thức bằng dấu bằng.`);
+          case 2:
+            return makeItem(`Giao điểm của ${a}x+${b}y=${c} với trục Ox có hoành độ bao nhiêu?`, String(2 * b), [String(b), String(3 * b), String(c)], `Trên Ox có y=0, nên x=${c}/${a}=${2 * b}.`);
+          case 3:
+            return makeItem(`Giao điểm của ${a}x+${b}y=${c} với trục Oy có tung độ bao nhiêu?`, String(2 * a), [String(a), String(3 * a), String(c)], `Trên Oy có x=0, nên y=${c}/${b}=${2 * a}.`);
+          default: {
+            const originInside = 0 <= c;
+            return makeItem(`Miền nghiệm của ${a}x+${b}y≤${c} có chứa gốc tọa độ O(0;0) không?`, originInside ? "Có" : "Không", [originInside ? "Không" : "Có", "Không thể kết luận"], `Thay (0;0) vào bất phương trình được 0≤${c}, là mệnh đề ${originInside ? "đúng" : "sai"}.`);
+          }
+        }
+      }
+    },
+    {
+      chapterId: "chapter_02", topic: "c02_t04", prefix: "c02_extra_t04",
+      generate(seed, operation) {
+        const n = seed + 3;
+        const x = seed % (n + 1);
+        const y = (seed * 2) % (n + 1);
+        const feasible = x >= 0 && y >= 0 && x + y <= n;
+        switch (operation) {
+          case 0:
+            return makeItem(`Hệ x≥0, y≥0, x+y≤${n} có nhận điểm (${x};${y}) làm nghiệm không?`, feasible ? "Có" : "Không", [feasible ? "Không" : "Có", "Chỉ khi x=y"], `Một nghiệm phải thỏa đồng thời cả ba bất phương trình; ở đây x+y=${x + y} và ${n} nên kết luận là ${feasible ? "có" : "không"}.`);
+          case 1:
+            return makeItem(`Miền nghiệm của x≥0, y≥0, x+y≤${n} có đỉnh nào trên trục Ox ngoài O?`, `(${n};0)`, [`(0;${n})`, `(${n};${n})`, `(0;0)`], `Trên Ox thì y=0; đường biên x+y=${n} cắt Ox tại (${n};0).`);
+          case 2:
+            return makeItem(`Giá trị lớn nhất của F=x+y trên miền x≥0, y≥0, x+y≤${n} là bao nhiêu?`, String(n), [String(n - 1), String(n + 1), String(2 * n)], `Từ điều kiện x+y≤${n}, suy ra F≤${n}; dấu bằng đạt được trên đoạn biên x+y=${n}.`);
+          case 3:
+            return makeItem(`Trong hệ x≥0, y≥0, x+y≤${n}, điểm (0;${n}) có phải là nghiệm không?`, "Có", ["Không", "Chỉ khi n=0", "Không xác định"], `Điểm này có tọa độ không âm và 0+${n}=${n}, nên thỏa cả ba điều kiện.`);
+          default:
+            return makeItem(`Giao điểm của hai đường thẳng x=0 và x+y=${n} là điểm nào?`, `(0;${n})`, [`(${n};0)`, `(0;0)`, `(${n};${n})`], `Thay x=0 vào x+y=${n} được y=${n}.`);
+        }
+      }
+    },
+    {
+      chapterId: "chapter_03", topic: "c03_t05", prefix: "c03_extra_t05",
+      generate(seed, operation) {
+        const angles = [30, 45, 60, 120, 135, 150, 0, 90, 180, 15];
+        const angle = angles[seed];
+        const table = {
+          0: { sin: "0", cos: "1", tan: "0" },
+          30: { sin: "1/2", cos: "√3/2", tan: "√3/3" },
+          45: { sin: "√2/2", cos: "√2/2", tan: "1" },
+          60: { sin: "√3/2", cos: "1/2", tan: "√3" },
+          90: { sin: "1", cos: "0", tan: "không xác định" },
+          120: { sin: "√3/2", cos: "-1/2", tan: "-√3" },
+          135: { sin: "√2/2", cos: "-√2/2", tan: "-1" },
+          150: { sin: "1/2", cos: "-√3/2", tan: "-√3/3" },
+          180: { sin: "0", cos: "-1", tan: "0" },
+          15: { sin: "(√6−√2)/4", cos: "(√6+√2)/4", tan: "2−√3" }
+        };
+        switch (operation) {
+          case 0: {
+            const answer = table[angle].sin;
+            return makeItem(`Tính sin(${angle}°).`, answer, ["0", "1/2", "√3/2", "-1"].filter(value => value !== answer).slice(0, 3), `Dựa vào bảng giá trị lượng giác các góc đặc biệt, sin(${angle}°)=${answer}.`);
+          }
+          case 1: {
+            const answer = table[angle].cos;
+            return makeItem(`Tính cos(${angle}°).`, answer, ["0", "1/2", "√3/2", "-1"].filter(value => value !== answer).slice(0, 3), `Dựa vào bảng giá trị lượng giác các góc đặc biệt, cos(${angle}°)=${answer}.`);
+          }
+          case 2: {
+            const answer = table[angle].tan;
+            return makeItem(`Tính tan(${angle}°).`, answer, ["0", "1", "√3", "không xác định"].filter(value => value !== answer).slice(0, 3), `tan(${angle}°)=sin(${angle}°)/cos(${angle}°); tại 90° giá trị này không xác định.`);
+          }
+          case 3: {
+            const supplementary = 180 - angle;
+            return makeItem(`Hai góc ${angle}° và ${supplementary}° bù nhau. Giá trị sin của chúng có quan hệ thế nào?`, "Bằng nhau", ["Đối nhau", "Tích bằng 1", "Không liên hệ"], `Với hai góc bù nhau, sin(180°−α)=sinα.`);
+          }
+          default: {
+            return makeItem(`Giá trị sin²(${angle}°)+cos²(${angle}°) bằng bao nhiêu?`, "Bằng 1", ["Bằng 0", "Bằng -1", "Phụ thuộc góc"], `Theo hệ thức cơ bản sin²α+cos²α=1 với mọi α.`);
+          }
+        }
+      }
+    },
+    {
+      chapterId: "chapter_03", topic: "c03_t06", prefix: "c03_extra_t06",
+      generate(seed, operation) {
+        const a = seed + 3;
+        const b = seed + 4;
+        const c = Math.sqrt(a * a + b * b);
+        const anglePairs = [[30, 60], [45, 45], [20, 70], [25, 65], [35, 55], [40, 50], [15, 75], [10, 80], [55, 35], [65, 25]];
+        const [angleA, angleB] = anglePairs[seed];
+        switch (operation) {
+          case 0:
+            return makeItem(`Tam giác vuông có hai cạnh góc vuông ${a} và ${b}. Cạnh huyền xấp xỉ bao nhiêu?`, c.toFixed(2), [(c + 1).toFixed(2), (c - 1).toFixed(2), String(a + b)], `Theo định lí Pythagore, cạnh huyền là √(${a}²+${b}²)≈${c.toFixed(2)}.`);
+          case 1:
+            return makeItem(`Tính diện tích tam giác vuông có hai cạnh góc vuông ${a} và ${b}.`, String(a * b / 2), [String(a * b), String(a + b), String((a + b) / 2)], `Diện tích bằng ${a}×${b}/2=${a * b / 2}.`);
+          case 2:
+            return makeItem(`Trong tam giác ABC, a=${a}, A=30°. Theo định lí sin, bán kính đường tròn ngoại tiếp R bằng bao nhiêu?`, String(a), [String(a / 2), String(2 * a), String(a * 2 / Math.sqrt(3))], `a/sin A=2R nên R=a/(2sin30°)=${a}.`);
+          case 3:
+            return makeItem(`Tam giác có hai góc ${angleA}° và ${angleB}°. Góc thứ ba bằng bao nhiêu?`, "90°", ["60°", "120°", "45°"], `Tổng ba góc trong tam giác bằng 180°; góc còn lại là 180°−${angleA}°−${angleB}°=90°.`);
+          default:
+            return makeItem(`Tam giác vuông có hai cạnh góc vuông ${a} và ${b}. Nửa chu vi của tam giác xấp xỉ bao nhiêu?`, ((a + b + c) / 2).toFixed(2), [((a + b + c + 2) / 2).toFixed(2), ((a + b - c) / 2).toFixed(2), String(a + b)], `Nửa chu vi p=(a+b+c)/2≈${((a + b + c) / 2).toFixed(2)}.`);
+        }
+      }
+    },
+    {
+      chapterId: "chapter_04", topic: "c04_t07", prefix: "c04_extra_t07",
+      generate(seed, operation) {
+        const length = seed + 2;
+        const point = String.fromCharCode(65 + seed);
+        const nextPoint = String.fromCharCode(65 + ((seed + 1) % 26));
+        switch (operation) {
+          case 0:
+            return makeItem(`Hai vectơ có cùng hướng và cùng độ dài ${length}. Kết luận nào đúng?`, "Hai vectơ bằng nhau", ["Hai vectơ đối nhau", "Hai vectơ vuông góc", "Một vectơ phải bằng vectơ-không"], `Hai vectơ bằng nhau khi chúng cùng hướng và cùng độ dài.`);
+          case 1:
+            return makeItem(`Vectơ ${point}${point}, có điểm đầu và điểm cuối cùng là ${point}, được gọi là gì?`, "Vectơ-không", ["Vectơ đơn vị", "Vectơ đối", "Vectơ cùng hướng"], `Vectơ có điểm đầu và điểm cuối trùng nhau có độ dài bằng 0, gọi là vectơ-không.`);
+          case 2:
+            return makeItem(`Độ dài của vectơ có điểm đầu A, điểm cuối B và AB=${length} là bao nhiêu?`, String(length), ["0", String(length + 1), String(length * 2)], `Độ dài vectơ AB bằng độ dài đoạn thẳng AB.`);
+          case 3:
+            return makeItem(`Cho u=(${length};0), v=(−${length};0). Hai vectơ u và v có hướng thế nào?`, "Ngược hướng", ["Cùng hướng", "Bằng nhau", "Vuông góc"], `Hai vectơ có độ dài bằng nhau nhưng các tọa độ trái dấu nên chúng ngược hướng.`);
+          default:
+            return makeItem(`Giá của vectơ ${point}${nextPoint} là đường nào?`, `Đường thẳng đi qua ${point} và ${nextPoint}`, ["Đường tròn tâm " + point, `Đoạn thẳng bất kỳ qua ${nextPoint}`, `Đường thẳng vuông góc ${point}${nextPoint}`], `Giá của vectơ là đường thẳng chứa đoạn thẳng có hướng biểu diễn vectơ đó.`);
+        }
+      }
+    },
+    {
+      chapterId: "chapter_04", topic: "c04_t08", prefix: "c04_extra_t08",
+      generate(seed, operation) {
+        const u = [seed + 1, 2 - seed];
+        const v = [3, seed - 1];
+        const add = [u[0] + v[0], u[1] + v[1]];
+        const sub = [u[0] - v[0], u[1] - v[1]];
+        const fmt = (vector) => `(${vector[0]};${vector[1]})`;
+        switch (operation) {
+          case 0:
+            return makeItem(`Cho u=${fmt(u)}, v=${fmt(v)}. Tọa độ u+v là gì?`, fmt(add), [fmt([add[0] + 1, add[1]]), fmt(sub), fmt([add[0], add[1] - 1])], `Cộng các tọa độ tương ứng: u+v=(${u[0]}+${v[0]};${u[1]}+${v[1]})=${fmt(add)}.`);
+          case 1:
+            return makeItem(`Cho u=${fmt(u)}, v=${fmt(v)}. Tọa độ u−v là gì?`, fmt(sub), [fmt(add), fmt([sub[0] + 1, sub[1]]), fmt([sub[0], sub[1] + 1])], `Trừ các tọa độ tương ứng: u−v=(${u[0]}−${v[0]};${u[1]}−${v[1]})=${fmt(sub)}.`);
+          case 2:
+            return makeItem(`Cho u=${fmt(u)}. Tọa độ vectơ đối −u là gì?`, fmt([-u[0], -u[1]]), [fmt(u), fmt([u[0], -u[1]]), fmt([-u[0], u[1]])], `Vectơ đối đổi dấu cả hai tọa độ.`);
+          case 3:
+            return makeItem(`Cho u=${fmt(u)}. Tọa độ 2u là gì?`, fmt([2 * u[0], 2 * u[1]]), [fmt([u[0] + 2, u[1] + 2]), fmt([-2 * u[0], -2 * u[1]]), fmt(u)], `Nhân từng tọa độ của u với 2.`);
+          default:
+            return makeItem(`Cho u=(${seed + 1};2). Tọa độ u+(−u) là gì?`, "(0;0)", [`(${seed + 1};2)`, "(0;4)", `(${-seed - 1};-2)`], `Vectơ đối của u là (−${seed + 1};−2); cộng hai vectơ được (0;0).`);
+        }
+      }
+    },
+    {
+      chapterId: "chapter_04", topic: "c04_t09", prefix: "c04_extra_t09",
+      generate(seed, operation) {
+        const k = seed - 4;
+        const length = seed + 2;
+        switch (operation) {
+          case 0:
+            return makeItem(`Nếu |u|=${length}, độ dài của ${k}u bằng bao nhiêu?`, String(Math.abs(k) * length), [String(Math.abs(k) * length + 1), String(Math.abs(k) * length + 2), String(Math.abs(k) * length === 0 ? -1 : Math.abs(k) * length - 1)], `|ku|=|k||u|=${Math.abs(k)}×${length}=${Math.abs(k) * length}.`);
+          case 1: {
+            const direction = k > 0 ? "Cùng hướng" : k < 0 ? "Ngược hướng" : "Vectơ-không";
+            return makeItem(`Với u khác vectơ-không, vectơ ${k}u có hướng nào so với u?`, direction, ["Cùng hướng", "Ngược hướng", "Vuông góc"].filter(value => value !== direction).slice(0, 3), `Dấu của hệ số k quyết định hướng; nếu k=0 thì tích là vectơ-không.`);
+          }
+          case 2:
+            return makeItem(`Rút gọn ${k}(${seed + 1}u).`, `${k * (seed + 1)}u`, [`${k + seed + 1}u`, `${seed + 1 - k}u`, `${k}u`], `k(tu)=(kt)u, do đó hệ số là ${k}×${seed + 1}=${k * (seed + 1)}.`);
+          case 3:
+            return makeItem(`Khai triển ${k}(${seed + 1}u+v).`, `${k * (seed + 1)}u+${k}v`, [`${k}u+v`, `${seed + 1}u+${k}v`, `${k * (seed + 1)}u−${k}v`], `Phép nhân vectơ với số có tính phân phối: ${k}(${seed + 1}u+v)=${k * (seed + 1)}u+${k}v.`);
+          default:
+            return makeItem(`Với k=${seed + 1}, tích k·0u bằng vectơ nào?`, "Vectơ-không", ["u", "−u", "Không xác định"], `Vì 0u là vectơ-không nên k·0u vẫn là vectơ-không.`);
+        }
+      }
+    },
+    {
+      chapterId: "chapter_04", topic: "c04_t10", prefix: "c04_extra_t10",
+      generate(seed, operation) {
+        const ax = seed;
+        const ay = seed + 1;
+        const bx = seed + 3;
+        const by = seed - 3;
+        const dx = bx - ax;
+        const dy = by - ay;
+        const fmt = (x, y) => `(${x};${y})`.replace(/\./g, ",");
+        switch (operation) {
+          case 0:
+            return makeItem(`Cho A(${ax};${ay}), B(${bx};${by}). Tọa độ vectơ AB là gì?`, fmt(dx, dy), [fmt(bx + ax, by + ay), fmt(-dx, -dy), fmt(dx, -dy)], `AB=(xB−xA;yB−yA)=(${bx}−${ax};${by}−${ay})=${fmt(dx, dy)}.`);
+          case 1:
+            return makeItem(`Cho A(${ax};${ay}), B(${bx};${by}). Độ dài AB bằng bao nhiêu?`, "5", ["4", "6", "√13"], `AB=√((${dx})²+(${dy})²)=√(9+16)=5.`);
+          case 2:
+            return makeItem(`Trung điểm của A(${ax};${ay}) và B(${bx};${by}) có tọa độ nào?`, fmt((ax + bx) / 2, (ay + by) / 2), [fmt(ax + bx, ay + by), fmt((bx - ax) / 2, (by - ay) / 2), fmt((ax + bx) / 2, (by - ay) / 2)], `Trung điểm có tọa độ trung bình cộng các tọa độ tương ứng của hai đầu mút.`);
+          case 3:
+            return makeItem(`Cho u=(${ax};${ay}). Tọa độ 2u là gì?`, fmt(2 * ax, 2 * ay), [fmt(ax + 2, ay + 2), fmt(-2 * ax, -2 * ay), fmt(ax, ay)], `Nhân từng tọa độ của vectơ với 2.`);
+          default:
+            return makeItem(`Cho u=(${seed + 1};${seed + 2}). Độ dài của u xấp xỉ bao nhiêu?`, Math.sqrt((seed + 1) ** 2 + (seed + 2) ** 2).toFixed(2), [String(seed + 1), String(seed + 2), String(seed + 3)], `|u|=√((${seed + 1})²+(${seed + 2})²)≈${Math.sqrt((seed + 1) ** 2 + (seed + 2) ** 2).toFixed(2)}.`);
+        }
+      }
+    },
+    {
+      chapterId: "chapter_04", topic: "c04_t11", prefix: "c04_extra_t11",
+      generate(seed, operation) {
+        const k = seed + 1;
+        const u = [k, 1];
+        const v = [1, -k];
+        const dot = u[0] * v[0] + u[1] * v[1];
+        switch (operation) {
+          case 0:
+            return makeItem(`Tính tích vô hướng của u=(${u[0]};${u[1]}) và v=(${v[0]};${v[1]}).`, String(dot), [String(dot + 1), String(dot - 1), String(k * 2)], `u·v=${u[0]}×${v[0]}+${u[1]}×${v[1]}=${dot}.`);
+          case 1:
+            return makeItem(`Hai vectơ u=(${u[0]};1), v=(1;−${k}) có vuông góc không?`, "Có", ["Không", "Chỉ khi k=1", "Không xác định"], `Tích vô hướng bằng ${u[0]}×1+1×(−${k})=0, nên hai vectơ vuông góc.`);
+          case 2:
+            return makeItem(`Nếu u·v=${-k}, góc giữa hai vectơ khác vectơ-không lớn hay nhỏ hơn 90°?`, "Lớn hơn 90°", ["Nhỏ hơn 90°", "Bằng 90°", "Bằng 0°"], `u·v=${-k}<0 nên cosθ<0 và góc θ lớn hơn 90°.`);
+          case 3:
+            return makeItem(`Cho u=(${k};0). Tích vô hướng u·u bằng bao nhiêu?`, String(k * k), [String(k + 1), String(2 * k + 2), String(-k * k)], `u·u=|u|²=${k}²=${k * k}.`);
+          default:
+            return makeItem(`Cho u=(${k};0), v=(0;${k}). Tính u·v.`, "0", [String(k), String(-k), String(k * k + 1)], `u·v=${k}×0+0×${k}=0; các vectơ vuông góc.`);
+        }
+      }
+    },
+    {
+      chapterId: "chapter_05", topic: "c05_t12", prefix: "c05_extra_t12",
+      generate(seed, operation) {
+        const exact = 20 + seed * 5;
+        const approximate = exact + 0.2;
+        switch (operation) {
+          case 0:
+            return makeItem(`Số đúng là ${exact}, số gần đúng là ${approximate.toFixed(1)}. Sai số tuyệt đối bằng bao nhiêu?`, "0.2", ["0.1", "0.5", "1.2"], `Sai số tuyệt đối là |${exact}−${approximate.toFixed(1)}|=0,2.`);
+          case 1:
+            return makeItem(`Nếu số gần đúng ${exact} có độ chính xác 0,5 thì số đúng nằm trong khoảng nào?`, `[${exact - 0.5};${exact + 0.5}]`, [`[${exact - 1};${exact + 1}]`, `[${exact};${exact + 0.5}]`, `[${exact - 0.5};${exact}]`], `Từ a±d suy ra a−d≤số đúng≤a+d.`);
+          case 2:
+            return makeItem(`Số gần đúng ${exact} với độ chính xác 0,5 được viết gọn thế nào?`, `${exact}±0.5`, [`${exact}±1`, `${exact + 0.5}±${exact}`, `${exact}±0.05`], `Kí hiệu a±d biểu thị độ chính xác d của số gần đúng a.`);
+          case 3:
+            return makeItem(`Một phép đo có sai số tuyệt đối tối đa 0,2 trên giá trị gần đúng ${exact}. Sai số tương đối tối đa xấp xỉ bao nhiêu phần trăm?`, `${(0.2 / exact * 100).toFixed(2)}%`.replace(".", ","), [`${(0.2 * exact * 100).toFixed(2)}%`, `${(0.2 / (exact + 1) * 100).toFixed(2)}%`, "20%"], `Sai số tương đối tối đa không vượt quá 0,2/${exact}×100%=${(0.2 / exact * 100).toFixed(2)}%.`);
+          default:
+            return makeItem(`Làm tròn ${exact + 0.46} đến hàng đơn vị được số nào?`, String(exact), [String(exact + 1), String(exact - 1), (exact + 0.5).toFixed(1)], `Chữ số hàng phần mười là 4 nên làm tròn xuống ${exact}.`);
+        }
+      }
+    },
+    {
+      chapterId: "chapter_05", topic: "c05_t13", prefix: "c05_extra_t13",
+      generate(seed, operation) {
+        const base = seed + 1;
+        const data = [base, base + 2, base + 2, base + 4, base + 6];
+        const mean = data.reduce((sum, value) => sum + value, 0) / data.length;
+        const q1 = median(data.slice(0, 2));
+        const q3 = median(data.slice(3));
+        switch (operation) {
+          case 0:
+            return makeItem(`Tính số trung bình của mẫu ${toSet(data)}.`, mean.toFixed(1), [(mean + 1).toFixed(1), (mean - 1).toFixed(1), String(data[2])], `Tổng các giá trị là ${data.reduce((sum, value) => sum + value, 0)}; chia cho 5 được ${mean.toFixed(1)}.`);
+          case 1:
+            return makeItem(`Tìm trung vị của mẫu ${toSet(data)}.`, String(median(data)), [String(data[1]), String(data[3]), String(data[0])], `Mẫu đã sắp xếp có 5 giá trị nên trung vị là giá trị thứ ba.`);
+          case 2:
+            return makeItem(`Mốt của mẫu ${toSet(data)} là giá trị nào?`, String(base + 2), [String(base), String(base + 4), String(base + 6)], `${base + 2} xuất hiện hai lần; các giá trị còn lại chỉ xuất hiện một lần.`);
+          case 3:
+            return makeItem(`Tứ phân vị thứ nhất Q₁ của mẫu ${toSet(data)} là bao nhiêu?`, String(q1), [String(base), String(base + 2), String(q3)], `Nửa dưới là ${base} và ${base + 2}, có trung vị ${q1}.`);
+          default:
+            return makeItem(`Tứ phân vị thứ ba Q₃ của mẫu ${toSet(data)} là bao nhiêu?`, String(q3), [String(base + 4), String(base + 6), String(q1)], `Nửa trên là ${base + 4} và ${base + 6}, có trung vị ${q3}.`);
+        }
+      }
+    },
+    {
+      chapterId: "chapter_05", topic: "c05_t14", prefix: "c05_extra_t14",
+      generate(seed, operation) {
+        const center = seed + 5;
+        const data = [center - 2, center - 1, center, center + 1, center + 2];
+        const mean = data.reduce((sum, value) => sum + value, 0) / data.length;
+        const variance = data.reduce((sum, value) => sum + (value - mean) ** 2, 0) / data.length;
+        switch (operation) {
+          case 0:
+            return makeItem(`Khoảng biến thiên của mẫu ${toSet(data)} bằng bao nhiêu?`, "4", ["3", "5", "2"], `R=xmax−xmin=${center + 2}−${center - 2}=4.`);
+          case 1:
+            return makeItem(`Phương sai của mẫu ${toSet(data)} bằng bao nhiêu?`, String(variance), [String(variance + 1), String(variance - 1), "4"], `Số trung bình là ${center}; trung bình các bình phương độ lệch là 2.`);
+          case 2:
+            return makeItem(`Độ lệch chuẩn của mẫu ${toSet(data)} bằng bao nhiêu?`, "√2", ["2", "4", "√5"], `Độ lệch chuẩn là căn bậc hai của phương sai: √2.`);
+          case 3:
+            return makeItem(`Khoảng tứ phân vị của mẫu ${toSet(data)} bằng bao nhiêu?`, "3", ["2", "4", "1"], `Q₁=${center - 1.5}, Q₃=${center + 1.5}; do đó ΔQ=Q₃−Q₁=3.`);
+          default:
+            return makeItem(`Với mẫu ${toSet(data)}, ngưỡng trên để nhận biết giá trị ngoại lệ theo quy tắc 1,5ΔQ là bao nhiêu?`, String(center + 6), [String(center + 4.5), String(center + 3), String(center + 7)], `Ngưỡng trên là Q₃+1,5ΔQ=${center + 1.5}+1,5×3=${center + 6}.`);
+        }
+      }
+    }
+  ];
+
+  return generators.map(({ chapterId, topic, prefix, generate }) =>
+    Array.from({ length: 50 }, (_, index) => {
+      const seed = Math.floor(index / 5);
+      const item = generate(seed, index % 5);
+      const level = index < 15 ? (index % 2) + 1 : index < 35 ? 3 : 4 + (index % 2);
+      const difficulty = index < 15 ? "easy" : index < 35 ? "medium" : "hard";
+      const format = index % 5;
+
+      if (format === 0) {
+        const claimIsTrue = seed % 2 === 0;
+        const claim = claimIsTrue ? item.answer : item.wrongAnswers[0];
+        const answer = claimIsTrue ? 0 : 1;
+        return {
+          id: `${prefix}_${String(index + 1).padStart(3, "0")}`,
+          chapterId, topic, level, difficulty, type: "true-false",
+          question: `Kết quả của yêu cầu “${item.question}” là ${claim}. Nhận định này đúng hay sai?`,
+          options: ["Đúng", "Sai"],
+          answer,
+          explanation: claimIsTrue ? item.explanation : `Kết quả nêu trong nhận định không đúng. ${item.explanation}`,
+          commonMistake: "Đọc lướt kết quả được nêu mà không tự kiểm tra phép tính."
+        };
+      }
+
+      if (format === 2) {
+        return {
+          id: `${prefix}_${String(index + 1).padStart(3, "0")}`,
+          chapterId, topic, level, difficulty, type: "fill-blank",
+          question: item.question,
+          options: [],
+          answer: item.answer,
+          correctAnswer: item.answer,
+          explanation: item.explanation,
+          commonMistake: "Bỏ qua bước kiểm tra lại kết quả sau khi tính."
+        };
+      }
+
+      const options = [item.answer, ...item.wrongAnswers]
+        .filter((value, position, values) => values.indexOf(value) === position)
+        .slice(0, 4);
+      const fallbackOptions = ["Không đủ dữ kiện", "Không có đáp án nào đúng", "Không thể kết luận"];
+      while (options.length < 4) {
+        const fallback = fallbackOptions.find((value) => !options.includes(value));
+        if (!fallback) break;
+        options.push(fallback);
+      }
+      const correctIndex = seed % options.length;
+      [options[0], options[correctIndex]] = [options[correctIndex], options[0]];
+      return {
+        id: `${prefix}_${String(index + 1).padStart(3, "0")}`,
+        chapterId, topic, level, difficulty, type: "multiple-choice",
+        question: item.question,
+        options,
+        answer: correctIndex,
+        explanation: item.explanation,
+        commonMistake: "Bỏ qua bước kiểm tra lại kết quả sau khi tính."
+      };
+    })
+  ).flat();
+}
+
+buildAdditionalMathQuestions().forEach((question) => {
+  DEFAULT_MS_QUESTIONS[question.chapterId].push(question);
+});
 
 function readLocalQuestions() {
   try {
