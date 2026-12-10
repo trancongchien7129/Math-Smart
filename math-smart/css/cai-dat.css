@@ -76,40 +76,6 @@ body.sidebar-collapsed .main-content,
   height: 20px;
 }
 
-.xp-bar-container {
-  min-width: 180px;
-}
-
-.xp-bar {
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: var(--bg-secondary);
-  overflow: hidden;
-}
-
-.xp-bar-fill {
-  height: 100%;
-  width: 0;
-  border-radius: inherit;
-  background: var(--primary);
-  transition: width var(--motion-duration-slow) var(--motion-ease-out);
-}
-
-.xp-bar-labels {
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-  margin-top: 4px;
-  color: var(--text-secondary);
-  font-size: var(--font-size-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.xp-level {
-  margin-left: auto;
-  color: var(--text-primary);
-  font-weight: 700;
-}
 
 .user-menu {
   position: relative;
@@ -752,9 +718,6 @@ body.sidebar-collapsed .main-content,
     font-size: var(--font-size-lg);
   }
 
-  .top-xp-bar {
-    display: none;
-  }
 
   .top-bar-actions {
     gap: var(--space-1);
@@ -884,7 +847,6 @@ body.sidebar-collapsed .main-content,
 
 @media (prefers-reduced-motion: reduce) {
   .main-content,
-  .xp-bar-fill,
   .settings-section.active,
   .settings-confirm-card {
     transition: none;

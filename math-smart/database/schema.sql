@@ -45,7 +45,6 @@ CREATE TABLE lessons (
     examples JSONB, -- Array of {question, solution}
     content TEXT, -- Full lesson content (markdown/HTML)
     estimated_time INTEGER, -- Minutes
-    xp_reward INTEGER DEFAULT 50,
     order_index INTEGER NOT NULL,
     is_active BOOLEAN DEFAULT true,
     created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -65,7 +64,6 @@ CREATE TABLE questions (
     tags TEXT[],
     difficulty question_difficulty DEFAULT 'medium',
     estimated_time INTEGER DEFAULT 60, -- Seconds
-    xp_reward INTEGER DEFAULT 10,
     order_index INTEGER NOT NULL,
     is_active BOOLEAN DEFAULT true,
     created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -141,7 +139,6 @@ CREATE TABLE quiz_results (
     correct_count INTEGER NOT NULL,
     total_questions INTEGER NOT NULL,
     time_spent INTEGER NOT NULL, -- Milliseconds
-    xp_earned INTEGER NOT NULL,
     answers JSONB NOT NULL, -- Array of {questionId, userAnswer, correctAnswer, isCorrect, timeSpent}
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -154,10 +151,16 @@ CREATE TABLE mistakes (
     level INTEGER NOT NULL CHECK (level BETWEEN 1 AND 5),
     question_id TEXT NOT NULL,
     question_content TEXT NOT NULL,
-    user_answer INTEGER NOT NULL,
-    correct_answer INTEGER NOT NULL,
+    topic TEXT,
+    difficulty TEXT NOT NULL DEFAULT 'medium',
+    options JSONB NOT NULL DEFAULT '[]'::jsonb,
+    user_answer JSONB NOT NULL,
+    correct_answer JSONB NOT NULL,
     explanation TEXT NOT NULL,
     tags TEXT[],
+    error_count INTEGER NOT NULL DEFAULT 1,
+    last_wrong_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     resolved BOOLEAN DEFAULT FALSE,
     reviewed_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW()
@@ -170,10 +173,6 @@ CREATE TABLE mistakes (
 -- User Gamification Profile
 CREATE TABLE user_gamification (
     user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-    level INTEGER DEFAULT 1,
-    total_xp BIGINT DEFAULT 0,
-    current_xp BIGINT DEFAULT 0,
-    xp_to_next_level BIGINT DEFAULT 115,
     streak INTEGER DEFAULT 0,
     longest_streak INTEGER DEFAULT 0,
     badges TEXT[] DEFAULT '{}',
@@ -196,7 +195,6 @@ CREATE TABLE badges (
     name TEXT NOT NULL,
     icon TEXT,
     description TEXT,
-    xp_reward INTEGER DEFAULT 0,
     rarity badge_rarity DEFAULT 'common',
     category TEXT,
     criteria JSONB, -- Conditions to earn
@@ -209,7 +207,6 @@ CREATE TABLE user_badges (
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     badge_id TEXT NOT NULL REFERENCES badges(id) ON DELETE CASCADE,
     earned_at TIMESTAMPTZ DEFAULT NOW(),
-    xp_awarded INTEGER DEFAULT 0,
     PRIMARY KEY (user_id, badge_id)
 );
 
@@ -241,9 +238,9 @@ CREATE INDEX idx_mistakes_user ON mistakes(user_id);
 CREATE INDEX idx_mistakes_chapter ON mistakes(user_id, chapter_id);
 CREATE INDEX idx_mistakes_resolved ON mistakes(user_id, resolved) WHERE resolved = false;
 CREATE INDEX idx_mistakes_created ON mistakes(created_at DESC);
+CREATE UNIQUE INDEX idx_mistakes_user_question_unique ON mistakes(user_id, question_id);
 
 -- Gamification
-CREATE INDEX idx_gamification_level ON user_gamification(level);
 CREATE INDEX idx_gamification_streak ON user_gamification(streak);
 CREATE INDEX idx_user_badges_user ON user_badges(user_id);
 
@@ -406,8 +403,6 @@ DECLARE
 BEGIN
     SELECT jsonb_build_object(
         'overview', jsonb_build_object(
-            'totalXP', COALESCE(g.total_xp, 0),
-            'level', COALESCE(g.level, 1),
             'streak', COALESCE(g.streak, 0),
             'longestStreak', COALESCE(g.longest_streak, 0),
             'badges', COALESCE(g.badges, '{}')
@@ -415,7 +410,6 @@ BEGIN
         'chapterDetails', COALESCE((
             SELECT jsonb_object_agg(chapter_id, jsonb_build_object(
                 'masteryPercent', lp.mastery,
-                'xpEarned', 0,
                 'questionsAttempted', lp.total_questions,
                 'correctCount', 0,
                 'timeSpent', 0,
@@ -451,12 +445,13 @@ CREATE OR REPLACE FUNCTION get_user_mistakes(
     p_resolved BOOLEAN DEFAULT NULL,
     p_limit INTEGER DEFAULT 50
 )
-RETURNS SETOF mistakes LANGUAGE plpgsql SECURITY DEFINER AS $$
+RETURNS SETOF mistakes LANGUAGE plpgsql SECURITY INVOKER AS $$
 BEGIN
     RETURN QUERY
     SELECT m.*
     FROM mistakes m
-    WHERE m.user_id = p_user_id
+    WHERE m.user_id = auth.uid()
+    AND m.user_id = p_user_id
     AND (p_chapter_id IS NULL OR m.chapter_id = p_chapter_id)
     AND (p_level IS NULL OR m.level = p_level)
     AND (p_resolved IS NULL OR m.resolved = p_resolved)
@@ -490,63 +485,6 @@ BEGIN
         END,
         last_attempt = NOW(),
         updated_at = NOW();
-END;
-$$;
-
--- Add XP and check level up
-CREATE OR REPLACE FUNCTION add_user_xp(p_user_id UUID, p_xp BIGINT)
-RETURNS JSONB LANGUAGE plpgsql SECURITY DEFINER AS $$
-DECLARE
-    v_profile user_gamification%ROWTYPE;
-    v_old_level INTEGER;
-    v_new_level INTEGER;
-    v_leveled_up BOOLEAN := FALSE;
-BEGIN
-    -- Lock row for update
-    SELECT * INTO v_profile
-    FROM user_gamification
-    WHERE user_id = p_user_id
-    FOR UPDATE;
-
-    IF NOT FOUND THEN
-        INSERT INTO user_gamification (user_id) VALUES (p_user_id)
-        RETURNING * INTO v_profile;
-    END IF;
-
-    v_old_level := v_profile.level;
-    v_profile.total_xp := v_profile.total_xp + p_xp;
-    v_profile.current_xp := v_profile.current_xp + p_xp;
-
-    -- Check level up
-    WHILE v_profile.current_xp >= v_profile.xp_to_next_level AND v_profile.level < 100 LOOP
-        v_profile.current_xp := v_profile.current_xp - v_profile.xp_to_next_level;
-        v_profile.level := v_profile.level + 1;
-        v_profile.xp_to_next_level := (SELECT xp_to_next_level FROM (
-            SELECT 115 + (level - 1) * 100 * POWER(1.15, level - 1) AS xp_to_next_level
-            FROM generate_series(1, 100) AS level
-        ) t WHERE level = v_profile.level + 1 LIMIT 1)::BIGINT;
-        v_leveled_up := TRUE;
-    END LOOP;
-
-    v_new_level := v_profile.level;
-    v_profile.updated_at := NOW();
-
-    UPDATE user_gamification SET
-        total_xp = v_profile.total_xp,
-        current_xp = v_profile.current_xp,
-        level = v_profile.level,
-        xp_to_next_level = v_profile.xp_to_next_level,
-        updated_at = v_profile.updated_at
-    WHERE user_id = p_user_id;
-
-    RETURN jsonb_build_object(
-        'leveledUp', v_leveled_up,
-        'oldLevel', v_old_level,
-        'newLevel', v_new_level,
-        'totalXP', v_profile.total_xp,
-        'currentXP', v_profile.current_xp,
-        'xpToNextLevel', v_profile.xp_to_next_level
-    );
 END;
 $$;
 
@@ -623,29 +561,29 @@ INSERT INTO chapters (id, number, title, short_desc, description, topics, total_
 ON CONFLICT (id) DO NOTHING;
 
 -- Insert badges
-INSERT INTO badges (id, name, icon, description, xp_reward, rarity, category, criteria) VALUES
-('chapter_1_complete', 'Chinh phục Chương 1', '📐', 'Hoàn thành 100% Chương 1: Hàm số bậc hai', 500, 'epic', 'chapter', '{"chapter": "chapter-1", "mastery": 100}'),
-('chapter_2_complete', 'Thần lượng giác', '📐', 'Hoàn thành 100% Chương 2: Lượng giác', 500, 'epic', 'chapter', '{"chapter": "chapter-2", "mastery": 100}'),
-('chapter_3_complete', 'Bậc thầy mũ & Log', '📈', 'Hoàn thành 100% Chương 3: Hàm số mũ & Logarit', 500, 'epic', 'chapter', '{"chapter": "chapter-3", "mastery": 100}'),
-('chapter_4_complete', 'Chuyên gia tổ hợp', '🔢', 'Hoàn thành 100% Chương 4: Tổ hợp & Xác suất', 500, 'epic', 'chapter', '{"chapter": "chapter-4", "mastery": 100}'),
-('chapter_5_complete', 'Người khai phá giới hạn', '∞', 'Hoàn thành 100% Chương 5: Giới hạn', 500, 'legendary', 'chapter', '{"chapter": "chapter-5", "mastery": 100}'),
-('chapter_6_complete', 'Nhà toán học đạo hàm', '📊', 'Hoàn thành 100% Chương 6: Đạo hàm', 500, 'legendary', 'chapter', '{"chapter": "chapter-6", "mastery": 100}'),
-('streak_3', 'Khởi động', '🔥', 'Học liên tục 3 ngày', 100, 'common', 'streak', '{"streak": 3}'),
-('streak_7', 'Kiên trì', '🔥', 'Học liên tục 7 ngày', 300, 'rare', 'streak', '{"streak": 7}'),
-('streak_14', 'Thói quen', '🔥', 'Học liên tục 14 ngày', 500, 'epic', 'streak', '{"streak": 14}'),
-('streak_30', 'Chiến binh', '🔥', 'Học liên tục 30 ngày', 1000, 'legendary', 'streak', '{"streak": 30}'),
-('questions_10', 'Làm quen', '✏️', 'Trả lời 10 câu hỏi', 50, 'common', 'questions', '{"count": 10}'),
-('questions_50', 'Cầu thủ', '✏️', 'Trả lời 50 câu hỏi', 200, 'rare', 'questions', '{"count": 50}'),
-('questions_100', 'Chuyên gia', '✏️', 'Trả lời 100 câu hỏi', 500, 'epic', 'questions', '{"count": 100}'),
-('questions_500', 'Máy móc', '🤖', 'Trả lời 500 câu hỏi', 1000, 'legendary', 'questions', '{"count": 500}'),
-('accuracy_80', 'Sniper', '🎯', 'Độ chính xác 80% trên 50 câu', 300, 'rare', 'accuracy', '{"minQuestions": 50, "accuracy": 80}'),
-('accuracy_90', 'Perfect', '💯', 'Độ chính xác 90% trên 100 câu', 500, 'epic', 'accuracy', '{"minQuestions": 100, "accuracy": 90}'),
-('mistake_learner', 'Học từ sai lầm', '📝', 'Ôn tập 10 lỗi sai', 200, 'rare', 'mistakes', '{"count": 10}'),
-('mistake_master', 'Thầy giáo lỗi sai', '📚', 'Ôn tập 50 lỗi sai', 500, 'epic', 'mistakes', '{"count": 50}'),
-('first_quiz', 'Bước đầu', '👶', 'Hoàn thành bài quiz đầu tiên', 50, 'common', 'milestone', '{"firstQuiz": true}'),
-('night_owl', 'Cú mèo', '🦉', 'Học sau 23h', 100, 'rare', 'time', '{"hour": 23}'),
-('early_bird', 'Sớm mai', '🌅', 'Học trước 6h sáng', 100, 'rare', 'time', '{"hour": 6}'),
-('weekend_warrior', 'Cuối tuần hăng say', '🏰', 'Học cả thứ 7 và CN', 200, 'rare', 'time', '{"weekend": true}')
+INSERT INTO badges (id, name, icon, description, rarity, category, criteria) VALUES
+('chapter_1_complete', 'Chinh phục Chương 1', '📐', 'Hoàn thành 100% Chương 1: Hàm số bậc hai', 'epic', 'chapter', '{"chapter": "chapter-1", "mastery": 100}'),
+('chapter_2_complete', 'Thần lượng giác', '📐', 'Hoàn thành 100% Chương 2: Lượng giác', 'epic', 'chapter', '{"chapter": "chapter-2", "mastery": 100}'),
+('chapter_3_complete', 'Bậc thầy mũ & Log', '📈', 'Hoàn thành 100% Chương 3: Hàm số mũ & Logarit', 'epic', 'chapter', '{"chapter": "chapter-3", "mastery": 100}'),
+('chapter_4_complete', 'Chuyên gia tổ hợp', '🔢', 'Hoàn thành 100% Chương 4: Tổ hợp & Xác suất', 'epic', 'chapter', '{"chapter": "chapter-4", "mastery": 100}'),
+('chapter_5_complete', 'Người khai phá giới hạn', '∞', 'Hoàn thành 100% Chương 5: Giới hạn', 'legendary', 'chapter', '{"chapter": "chapter-5", "mastery": 100}'),
+('chapter_6_complete', 'Nhà toán học đạo hàm', '📊', 'Hoàn thành 100% Chương 6: Đạo hàm', 'legendary', 'chapter', '{"chapter": "chapter-6", "mastery": 100}'),
+('streak_3', 'Khởi động', '🔥', 'Học liên tục 3 ngày', 'common', 'streak', '{"streak": 3}'),
+('streak_7', 'Kiên trì', '🔥', 'Học liên tục 7 ngày', 'rare', 'streak', '{"streak": 7}'),
+('streak_14', 'Thói quen', '🔥', 'Học liên tục 14 ngày', 'epic', 'streak', '{"streak": 14}'),
+('streak_30', 'Chiến binh', '🔥', 'Học liên tục 30 ngày', 'legendary', 'streak', '{"streak": 30}'),
+('questions_10', 'Làm quen', '✏️', 'Trả lời 10 câu hỏi', 'common', 'questions', '{"count": 10}'),
+('questions_50', 'Cầu thủ', '✏️', 'Trả lời 50 câu hỏi', 'rare', 'questions', '{"count": 50}'),
+('questions_100', 'Chuyên gia', '✏️', 'Trả lời 100 câu hỏi', 'epic', 'questions', '{"count": 100}'),
+('questions_500', 'Máy móc', '🤖', 'Trả lời 500 câu hỏi', 'legendary', 'questions', '{"count": 500}'),
+('accuracy_80', 'Sniper', '🎯', 'Độ chính xác 80% trên 50 câu', 'rare', 'accuracy', '{"minQuestions": 50, "accuracy": 80}'),
+('accuracy_90', 'Perfect', '💯', 'Độ chính xác 90% trên 100 câu', 'epic', 'accuracy', '{"minQuestions": 100, "accuracy": 90}'),
+('mistake_learner', 'Học từ sai lầm', '📝', 'Ôn tập 10 lỗi sai', 'rare', 'mistakes', '{"count": 10}'),
+('mistake_master', 'Thầy giáo lỗi sai', '📚', 'Ôn tập 50 lỗi sai', 'epic', 'mistakes', '{"count": 50}'),
+('first_quiz', 'Bước đầu', '👶', 'Hoàn thành bài quiz đầu tiên', 'common', 'milestone', '{"firstQuiz": true}'),
+('night_owl', 'Cú mèo', '🦉', 'Học sau 23h', 'rare', 'time', '{"hour": 23}'),
+('early_bird', 'Sớm mai', '🌅', 'Học trước 6h sáng', 'rare', 'time', '{"hour": 6}'),
+('weekend_warrior', 'Cuối tuần hăng say', '🏰', 'Học cả thứ 7 và CN', 'rare', 'time', '{"weekend": true}')
 ON CONFLICT (id) DO NOTHING;
 
 -- =========================================
@@ -659,10 +597,6 @@ SELECT
     p.username,
     p.full_name,
     p.avatar_url,
-    g.level,
-    g.total_xp,
-    g.current_xp,
-    g.xp_to_next_level,
     g.streak,
     g.longest_streak,
     g.badges,
@@ -672,8 +606,7 @@ SELECT
             'chapterId', c.id,
             'chapterNumber', c.number,
             'chapterTitle', c.title,
-            'mastery', COALESCE(lp.mastery, 0),
-            'xpEarned', 0
+            'mastery', COALESCE(lp.mastery, 0)
         ))
         FROM chapters c
         LEFT JOIN user_level_progress lp ON lp.user_id = p.id AND lp.chapter_id = c.id
@@ -700,5 +633,4 @@ GRANT ALL ON profiles, user_lesson_progress, user_learning_progress, user_level_
 GRANT EXECUTE ON FUNCTION get_user_progress_summary(UUID) TO authenticated;
 GRANT EXECUTE ON FUNCTION get_user_mistakes(UUID, TEXT, INTEGER, BOOLEAN, INTEGER) TO authenticated;
 GRANT EXECUTE ON FUNCTION update_level_progress(UUID, TEXT, INTEGER, INTEGER, INTEGER, INTEGER) TO authenticated;
-GRANT EXECUTE ON FUNCTION add_user_xp(UUID, BIGINT) TO authenticated;
 GRANT EXECUTE ON FUNCTION update_user_streak(UUID) TO authenticated;

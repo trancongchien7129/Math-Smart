@@ -8,6 +8,7 @@
   <script src="../js/theme.js"></script>
   <link rel="stylesheet" href="../css/design-system.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/mistakes.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
 </head>
 <body>
@@ -115,6 +116,25 @@
         </div>
       </section>
 
+      <section class="mistake-insights card" aria-labelledby="mistakeInsightsTitle">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="mistakeInsightsTitle">Phân tích lỗi sai</h2>
+            <p class="section-subtitle">Theo dõi chuyên đề cần ôn và những câu thường sai lặp lại</p>
+          </div>
+        </div>
+        <div class="mistake-insights-grid">
+          <div>
+            <h3>Chuyên đề cần ôn</h3>
+            <div class="mistake-insight-list" id="mistakeTopicInsights"></div>
+          </div>
+          <div>
+            <h3>Câu sai lặp lại</h3>
+            <div class="mistake-insight-list" id="mistakeRepeatInsights"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- Mistakes List -->
       <section class="mistakes-section" aria-labelledby="mistakesTitle">
         <div class="section-header">
@@ -147,7 +167,6 @@
           </div>
           <div class="modal-footer">
             <button class="btn btn-secondary" id="closeMistakeModalBtn">Đóng</button>
-            <button class="btn btn-primary" id="markResolvedBtn">Đã khắc phục</button>
           </div>
         </div>
       </div>

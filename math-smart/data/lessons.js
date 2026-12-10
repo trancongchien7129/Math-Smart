@@ -101,7 +101,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c01_t01",
       difficulty: "easy",
-      xpReward: 20,
       estimatedTime: 25
     },
     {
@@ -141,7 +140,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c01_t02",
       difficulty: "medium",
-      xpReward: 40,
       estimatedTime: 25
     }
   ],
@@ -183,7 +181,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c02_t03",
       difficulty: "medium",
-      xpReward: 40,
       estimatedTime: 25
     },
     {
@@ -219,7 +216,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c02_t04",
       difficulty: "hard",
-      xpReward: 60,
       estimatedTime: 25
     }
   ],
@@ -262,7 +258,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c03_t05",
       difficulty: "medium",
-      xpReward: 40,
       estimatedTime: 25
     },
     {
@@ -305,7 +300,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c03_t06",
       difficulty: "hard",
-      xpReward: 60,
       estimatedTime: 25
     }
   ],
@@ -346,7 +340,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c04_t07",
       difficulty: "easy",
-      xpReward: 20,
       estimatedTime: 25
     },
     {
@@ -388,7 +381,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c04_t08",
       difficulty: "medium",
-      xpReward: 40,
       estimatedTime: 25
     },
     {
@@ -430,7 +422,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c04_t09",
       difficulty: "hard",
-      xpReward: 60,
       estimatedTime: 25
     },
     {
@@ -474,7 +465,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c04_t10",
       difficulty: "hard",
-      xpReward: 60,
       estimatedTime: 25
     },
     {
@@ -515,7 +505,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c04_t11",
       difficulty: "hard",
-      xpReward: 60,
       estimatedTime: 25
     }
   ],
@@ -556,7 +545,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c05_t12",
       difficulty: "easy",
-      xpReward: 20,
       estimatedTime: 25
     },
     {
@@ -594,7 +582,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c05_t13",
       difficulty: "medium",
-      xpReward: 40,
       estimatedTime: 25
     },
     {
@@ -634,7 +621,6 @@ const DEFAULT_MS_LESSONS = {
       ],
       practiceTopic: "c05_t14",
       difficulty: "hard",
-      xpReward: 60,
       estimatedTime: 25
     }
   ]
@@ -685,7 +671,6 @@ window.MS_LessonsUtils = {
   getAll: () => Object.values(window.MS_LESSONS).flat(),
   getPracticeTopic: (lessonId) => window.MS_LessonsUtils.getLesson(lessonId)?.practiceTopic || "",
   getTotalLessons: () => window.MS_LessonsUtils.getAll().length,
-  getTotalXP: () => window.MS_LessonsUtils.getAll().reduce((sum, lesson) => sum + (lesson.xpReward || 0), 0),
   saveChapters: (chapters) => {
     window.MS_CHAPTERS = chapters;
     return writeLocalContent('mathsmart:v1:content:chapters', chapters);

@@ -190,15 +190,26 @@ async function getUserDashboard(userId) {
 
 /**
  * Complete practice atomically via RPC
- * Handles: quiz_results insert + XP + level progress + streak + badges
+ * Handles: quiz result + level progress + streak + badges
  */
+// Local content uses zero-padded IDs; the existing Supabase seed uses legacy IDs.
+function toDatabaseChapterId(chapterId) {
+  const match = /^chapter_(\d+)$/.exec(chapterId || '');
+  return match ? `chapter-${Number(match[1])}` : chapterId;
+}
+
+function toAppChapterId(chapterId) {
+  const match = /^chapter-(\d+)$/.exec(chapterId || '');
+  return match ? `chapter_${String(Number(match[1])).padStart(2, '0')}` : chapterId;
+}
+
 async function completePractice(practiceData) {
   if (!supabaseClient) return { data: null, error: { message: 'Supabase not initialized' } };
 
   const { data, error } = await supabaseClient
     .rpc('complete_practice', {
       p_user_id: practiceData.userId,
-      p_chapter_id: practiceData.chapterId,
+      p_chapter_id: toDatabaseChapterId(practiceData.chapterId),
       p_level: practiceData.level,
       p_score: practiceData.score,
       p_correct_count: practiceData.correctCount,
@@ -211,7 +222,7 @@ async function completePractice(practiceData) {
 }
 
 /**
- * Get user gamification profile (XP, Level, Streak, Badges)
+ * Get user gamification profile (Streak, Badges)
  */
 async function getUserGamification(userId) {
   if (!supabaseClient) return { data: null, error: { message: 'Supabase not initialized' } };
@@ -235,7 +246,7 @@ async function getUserLevelProgress(userId, chapterId) {
     .from('user_level_progress')
     .select('*')
     .eq('user_id', userId)
-    .eq('chapter_id', chapterId)
+    .eq('chapter_id', toDatabaseChapterId(chapterId))
     .order('level');
 
   return { data: data || [], error };
@@ -247,16 +258,25 @@ async function getUserLevelProgress(userId, chapterId) {
 async function getMistakes(userId, options = {}) {
   if (!supabaseClient) return { data: [], error: { message: 'Supabase not initialized' } };
 
-  const { data, error } = await supabaseClient
-    .rpc('get_user_mistakes', {
-      p_user_id: userId,
-      p_chapter_id: options.chapterId || null,
-      p_level: options.level || null,
-      p_resolved: options.resolved !== undefined ? options.resolved : null,
-      p_limit: options.limit || 50
-    });
+  let query = supabaseClient
+    .from('mistakes')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
 
-  return { data: data || [], error };
+  if (options.chapterId) query = query.eq('chapter_id', toDatabaseChapterId(options.chapterId));
+  if (options.level) query = query.eq('level', options.level);
+  if (options.resolved !== undefined) query = query.eq('resolved', options.resolved);
+  if (options.limit) query = query.limit(options.limit);
+
+  const { data, error } = await query;
+  return {
+    data: (data || []).map(mistake => ({
+      ...mistake,
+      chapter_id: toAppChapterId(mistake.chapter_id)
+    })),
+    error
+  };
 }
 
 /**
@@ -269,7 +289,7 @@ async function recordMistake(mistakeData) {
     .from('mistakes')
     .insert({
       user_id: mistakeData.userId,
-      chapter_id: mistakeData.chapterId,
+      chapter_id: toDatabaseChapterId(mistakeData.chapterId),
       level: mistakeData.level,
       question_id: mistakeData.questionId,
       question_content: mistakeData.questionContent,
@@ -280,6 +300,47 @@ async function recordMistake(mistakeData) {
     })
     .select()
     .single();
+
+  return { data, error };
+}
+
+/**
+ * Persist incorrect answers and resolve previously recorded questions answered correctly.
+ */
+async function recordQuizMistakes(result) {
+  if (!supabaseClient) return { data: null, error: { message: 'Supabase not initialized' } };
+
+  const current = await getCurrentSessionUser();
+  if (current.error) return { data: null, error: current.error };
+  if (!current.user) return { data: null, error: { message: 'Authentication required' } };
+
+  const wrongAnswers = result.answers
+    .filter(answer => !answer.isCorrect && answer.userAnswer !== null && answer.userAnswer !== undefined)
+    .map(answer => ({
+      question_id: answer.questionId,
+      question_content: answer.questionContent,
+      topic: answer.topic || null,
+      difficulty: answer.difficulty || 'medium',
+      options: answer.options || [],
+      user_answer: answer.userAnswer,
+      correct_answer: answer.correctAnswer,
+      explanation: answer.explanation || '',
+      tags: answer.tags || []
+    }));
+  const correctQuestionIds = result.answers
+    .filter(answer => answer.isCorrect)
+    .map(answer => answer.questionId);
+
+  if (wrongAnswers.length === 0 && correctQuestionIds.length === 0) {
+    return { data: null, error: null };
+  }
+
+  const { data, error } = await supabaseClient.rpc('record_quiz_mistakes', {
+    p_chapter_id: toDatabaseChapterId(result.chapterId),
+    p_level: result.level,
+    p_wrong_answers: wrongAnswers,
+    p_correct_question_ids: correctQuestionIds
+  });
 
   return { data, error };
 }
@@ -313,7 +374,7 @@ async function getBadges() {
     .from('badges')
     .select('*')
     .eq('is_active', true)
-    .order('xp_reward');
+    .order('name');
 
   return { data: data || [], error };
 }
@@ -329,18 +390,6 @@ async function getUserBadges(userId) {
     .select('*, badges(*)')
     .eq('user_id', userId)
     .order('earned_at', { ascending: false });
-
-  return { data: data || [], error };
-}
-
-/**
- * Get leaderboard
- */
-async function getLeaderboard(limit = 10) {
-  if (!supabaseClient) return { data: [], error: { message: 'Supabase not initialized' } };
-
-  const { data, error } = await supabaseClient
-    .rpc('get_leaderboard', { p_limit: limit });
 
   return { data: data || [], error };
 }
@@ -584,6 +633,7 @@ window.MS_Supabase = {
   init: initSupabase,
   ready: waitForSupabase,
   getClient: () => supabaseClient,
+  isConfigured: isSupabaseConfigured,
   config: SUPABASE_CONFIG,
   setRememberSession,
   subscribeAuthState,
@@ -597,10 +647,10 @@ window.MS_Supabase = {
   getUserLevelProgress,
   getMistakes,
   recordMistake,
+  recordQuizMistakes,
   fixMistake,
   getBadges,
   getUserBadges,
-  getLeaderboard,
   updateStreak,
   getUserLearningProgress,
   getCurrentSessionUser,

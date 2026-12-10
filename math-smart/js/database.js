@@ -60,8 +60,7 @@ const MS_Database = (function() {
       formulas: dbLesson.formulas || [],
       examples: dbLesson.examples || [],
       content: dbLesson.content,
-      estimatedTime: dbLesson.estimated_time,
-      xpReward: dbLesson.xp_reward
+      estimatedTime: dbLesson.estimated_time
     };
   }
 
@@ -90,8 +89,7 @@ const MS_Database = (function() {
       explanation: dbQuestion.explanation,
       tags: dbQuestion.tags || [],
       difficulty: dbQuestion.difficulty,
-      estimatedTime: dbQuestion.estimated_time,
-      xpReward: dbQuestion.xp_reward
+      estimatedTime: dbQuestion.estimated_time
     };
   }
 
@@ -181,8 +179,6 @@ const MS_Database = (function() {
       correctQuestions,
       accuracy: totalQuestions > 0 ? Math.round((correctQuestions / totalQuestions) * 100) : 0,
       avgScore,
-      totalXP: gamification?.total_xp || 0,
-      currentLevel: gamification?.level || 1,
       streak: gamification?.streak || 0,
       longestStreak: gamification?.longest_streak || 0
     };
@@ -265,7 +261,6 @@ const MS_Database = (function() {
           correct_count: result.correctCount,
           total_questions: result.totalQuestions,
           time_spent: result.timeSpent,
-          xp_earned: result.xpEarned,
           answers: result.answers
         });
 

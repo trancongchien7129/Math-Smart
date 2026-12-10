@@ -30,7 +30,6 @@
       <a href="../index.html" class="sidebar-link" role="listitem" data-page="dashboard">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
         <span class="label">Tổng quan</span>
-        <span class="badge badge-primary sidebar-xp" id="sidebarXP">0 XP</span>
       </a>
       <a href="hoc-toan.html" class="sidebar-link" role="listitem" data-page="learning">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -69,7 +68,7 @@
         <div class="user-avatar avatar-sm" id="userAvatar">?</div>
         <div class="user-info">
           <p class="user-name" id="userName">Khách</p>
-          <p class="user-level" id="userLevel">Cấp 1 · 0 XP</p>
+          <p class="user-role" id="userLevel">Học sinh</p>
         </div>
       </div>
       <div class="sidebar-actions">
@@ -83,19 +82,8 @@
       <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-label="Mở menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
-      <h1 class="page-title page-title-with-icon"><svg class="icon-sprite page-title-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#icon-level"/></svg>Cài đặt</h1>
+      <h1 class="page-title">Cài đặt</h1>
       <div class="top-bar-actions">
-        <div class="xp-bar-container top-xp-bar" id="topXPBar">
-          <div class="xp-bar">
-            <div class="xp-bar-fill" id="topXPFill"></div>
-          </div>
-          <div class="xp-bar-labels">
-            <span class="xp-current" id="topXPCurrent">0</span>
-            <span class="xp-separator">/</span>
-            <span class="xp-next" id="topXPNext">100</span>
-            <span class="xp-level" id="topXPLevel">Cấp 1</span>
-          </div>
-        </div>
         <div class="user-menu" id="userMenu">
           <button class="user-menu-trigger icon-btn" aria-label="Menu người dùng" aria-expanded="false" aria-haspopup="true">
             <div class="user-avatar avatar-sm" id="topUserAvatar">?</div>
@@ -483,15 +471,6 @@
               <h3 class="settings-subtitle">Mục tiêu học tập</h3>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="dailyGoal" class="form-label">Mục tiêu XP hàng ngày</label>
-                  <select id="dailyGoal" class="form-select">
-                    <option value="50">50 XP (Nhẹ nhàng)</option>
-                    <option value="100" selected>100 XP (Vừa phải)</option>
-                    <option value="200">200 XP (Căm phác)</option>
-                    <option value="300">300 XP (Siêng năng)</option>
-                  </select>
-                </div>
-                <div class="form-group">
                   <label for="weeklyGoal" class="form-label">Mục tiêu bài học/tuần</label>
                   <select id="weeklyGoal" class="form-select">
                     <option value="1">1 bài/tuần</option>
@@ -569,7 +548,7 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   <div>
                     <strong>Tiến độ học tập</strong>
-                    <span class="text-muted">JSON - XP, level, streak, chapter progress</span>
+                    <span class="text-muted">JSON - tiến độ bài học, streak và huy hiệu</span>
                   </div>
                 </button>
                 <button type="button" class="btn btn-secondary export-btn" id="exportMistakesBtn">

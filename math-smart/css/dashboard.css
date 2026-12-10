@@ -64,13 +64,8 @@
   margin-bottom: 0;
 }
 
-.dashboard-progress-grid .xp-card,
 .dashboard-progress-grid .dashboard-streak-card {
   height: 100%;
-}
-
-.dashboard-progress-grid .xp-card .xp-bar-fill {
-  width: 0;
 }
 
 .dashboard-section {
@@ -303,10 +298,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dashboard-quick-card,
-  .dashboard-progress-grid .xp-card .xp-bar-fill {
-    transition: none;
-  }
-
   .dashboard-quick-card:hover,
   .dashboard-quick-card:active {
     transform: none;
